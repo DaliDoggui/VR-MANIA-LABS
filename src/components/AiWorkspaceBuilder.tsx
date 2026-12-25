@@ -1,22 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
-  Code2,
-  ExternalLink,
-  FileCode2,
   Globe,
   History,
-  Layers,
   Loader2,
   Lock,
   Maximize2,
   Minimize2,
   Monitor,
   Plus,
-  Search,
   Send,
   Smartphone,
   Sparkles,
@@ -24,7 +19,6 @@ import {
   Terminal,
   X,
 } from "lucide-react";
-import { FigmaConceptionBoard } from "@/components/FigmaConceptionBoard";
 import type {
   AiSiteBuildResponse,
   BuildFileStep,
@@ -34,7 +28,6 @@ import type { ProductAppType } from "@/lib/llm-coder";
 import type { PromptEnhancementResult } from "@/lib/prompt-architect";
 import { usePlatform } from "@/lib/platform-store";
 import { formatMoney } from "@/lib/pricing-engine";
-import type { ForgePrototypeAST, OnlineInspirationRef } from "@/types/forge";
 
 interface ChatMessage {
   id: string;
@@ -98,72 +91,7 @@ const FOLLOWUP_CHIPS = [
   { label: { en: "Convert to Arabic RTL", ar: "تحويل للعربية" }, prompt: "Convert the entire website to native Arabic RTL" },
 ];
 
-type RightTab = "preview" | "figma" | "research";
 type DeviceMode = "desktop" | "tablet" | "mobile";
-
-function adaptToFigmaPrototype(
-  build: AiSiteBuildResponse
-): ForgePrototypeAST {
-  const s = build.spec;
-  return {
-    sessionId: s.sessionId,
-    signedToken: "protected",
-    expiresAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
-    generatedBy: "vrmania-neural-compiler",
-    generationMs: build.generationMs,
-    promptUsed: build.searchQuery,
-    searchQuery: build.searchQuery,
-    onlineReferences: build.onlineReferences,
-    agentTrace: [],
-    figmaConception: build.figmaConception,
-    brand: {
-      name: s.brandName,
-      industry: s.industry,
-      city: s.city,
-      designStyle: s.style,
-      theme: s.theme,
-      primaryColor: s.primaryColor,
-      secondaryColor: s.secondaryColor,
-      surfaceColor: s.theme === "light" ? "#FFFFFF" : "#0F1320",
-      tagline: { en: s.heroBadge, ar: s.heroBadge },
-      heroHeadline: { en: s.heroHeadline, ar: s.heroHeadline },
-      heroSubheadline: { en: s.heroSubheadline, ar: s.heroSubheadline },
-      primaryCta: { en: s.primaryCta, ar: s.primaryCta },
-      secondaryCta: { en: s.secondaryCta, ar: s.secondaryCta },
-      metrics: s.stats.map((st) => ({
-        value: st.value,
-        label: { en: st.label, ar: st.label },
-      })),
-    },
-    interactiveMode:
-      s.interactiveMode === "cart" ? "commerce_cart" : "booking_scheduler",
-    catalogTitle: { en: s.catalogTitle, ar: s.catalogTitle },
-    items: s.items.slice(0, 4).map((i) => ({
-      id: i.id,
-      name: { en: i.title, ar: i.title },
-      description: { en: i.description, ar: i.description },
-      priceKwd: parseFloat(i.price.replace(/[^0-9.]/g, "")) || 15,
-      tag: { en: i.badge, ar: i.badge },
-      durationOrMeta: i.meta,
-    })),
-    bookingSlots: s.bookingSlots,
-    dashboardKpis: [
-      { label: { en: "Live Daily Revenue", ar: "إيرادات اليوم" }, value: "1,480 KWD", delta: "+28%" },
-      { label: { en: "Direct Orders", ar: "طلبات مباشرة" }, value: "76%", delta: "+19%" },
-      { label: { en: "VIP Members", ar: "أعضاء VIP" }, value: "3,410", delta: "+320" },
-    ],
-    recommendedServices: s.recommendedServices,
-    recommendedFeatures: s.recommendedFeatures,
-    xrayAnnotations: {
-      hero: { moduleCode: "MOD-01", layer: "Edge RSC", techSpec: "60 FPS", featureId: "web-custom-ui", setupKwd: 280 },
-      interactive: { moduleCode: "MOD-02", layer: "Realtime", techSpec: "Live Filter", featureId: "rest-online-order", setupKwd: 260 },
-      checkout: { moduleCode: "MOD-03", layer: "Payments", techSpec: "KNET", featureId: "ecom-payments", setupKwd: 190 },
-      dashboard: { moduleCode: "MOD-04", layer: "POS", techSpec: "Sync", featureId: "pos-sales", setupKwd: 380 },
-    },
-    pricingKwd: build.pricingKwd,
-    pricingAed: build.pricingAed,
-  };
-}
 
 export function AiWorkspaceBuilder() {
   const searchParams = useSearchParams();
@@ -176,11 +104,9 @@ export function AiWorkspaceBuilder() {
     (AiSiteBuildResponse & { resolvedImages?: Record<string, string> })[]
   >([]);
   const [activeVersionIdx, setActiveVersionIdx] = useState<number>(-1);
-  const [onlineRefs, setOnlineRefs] = useState<OnlineInspirationRef[]>([]);
 
   const [isBuilding, setIsBuilding] = useState(false);
   const [liveStage, setLiveStage] = useState(0);
-  const [rightTab, setRightTab] = useState<RightTab>("preview");
   const [device, setDevice] = useState<DeviceMode>("desktop");
   const [productType, setProductType] = useState<ProductAppType>("auto");
   const [autoEnhance, setAutoEnhance] = useState(true);
@@ -209,11 +135,6 @@ export function AiWorkspaceBuilder() {
 
   const activeBuild =
     activeVersionIdx >= 0 ? versions[activeVersionIdx] ?? null : null;
-
-  const figmaAdapter = useMemo(
-    () => (activeBuild ? adaptToFigmaPrototype(activeBuild) : null),
-    [activeBuild]
-  );
 
   useEffect(() => {
     const el = chatContainerRef.current;
@@ -324,10 +245,6 @@ export function AiWorkspaceBuilder() {
         });
       }
 
-      if (data.onlineReferences && data.onlineReferences.length > 0) {
-        setOnlineRefs(data.onlineReferences);
-      }
-
       setVersions((prev) => {
         const nextList = options?.resetProject ? [data] : [...prev, data];
         setActiveVersionIdx(nextList.length - 1);
@@ -346,7 +263,6 @@ export function AiWorkspaceBuilder() {
           promptEnhancement: data.promptEnhancement,
         },
       ]);
-      setRightTab("preview");
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -562,7 +478,6 @@ export function AiWorkspaceBuilder() {
               setMessages([]);
               setVersions([]);
               setActiveVersionIdx(-1);
-              setOnlineRefs([]);
               setInput("");
             }}
             className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-300 hover:border-[#00E5FF]/50 hover:text-white transition cursor-pointer"
@@ -572,44 +487,10 @@ export function AiWorkspaceBuilder() {
           </button>
         </div>
 
-        {/* Center Stage View Switcher */}
-        <div className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-black/40 p-1">
-          <button
-            type="button"
-            onClick={() => setRightTab("preview")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              rightTab === "preview"
-                ? "bg-[#751FFF] text-white shadow"
-                : "text-slate-300 hover:text-white"
-            }`}
-          >
-            <Monitor className="w-3.5 h-3.5" />
-            {isAr ? "المعاينة الحية" : "Live Preview"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setRightTab("figma")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              rightTab === "figma"
-                ? "bg-[#751FFF] text-white shadow"
-                : "text-slate-300 hover:text-white"
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            {isAr ? "لوحة Figma" : "Figma Board"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setRightTab("research")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              rightTab === "research"
-                ? "bg-[#751FFF] text-white shadow"
-                : "text-slate-300 hover:text-white"
-            }`}
-          >
-            <Code2 className="w-3.5 h-3.5" />
-            {isAr ? "الملفات والبحث" : "Files & Research"}
-          </button>
+        {/* Center Clean Live Preview Label */}
+        <div className="hidden md:inline-flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3.5 py-1.5 text-xs font-semibold text-white">
+          <Monitor className="w-3.5 h-3.5 text-[#00E5FF]" />
+          <span>{isAr ? "المعاينة الحية" : "Live Preview"}</span>
         </div>
 
         {/* Right: Estimate + Ship CTA */}
@@ -1056,69 +937,63 @@ export function AiWorkspaceBuilder() {
               )}
             </div>
 
-            {rightTab === "preview" ? (
-              <div className="flex items-center gap-2">
-                <div className="inline-flex rounded-lg border border-white/10 bg-black/40 p-0.5 text-xs">
-                  {(
-                    [
-                      { id: "desktop", icon: Monitor, label: "Desktop" },
-                      { id: "tablet", icon: Tablet, label: "Tablet" },
-                      { id: "mobile", icon: Smartphone, label: "Mobile" },
-                    ] as const
-                  ).map((d) => {
-                    const Icon = d.icon;
-                    return (
-                      <button
-                        key={d.id}
-                        type="button"
-                        onClick={() => setDevice(d.id)}
-                        className={`inline-flex items-center gap-1 rounded-md px-2 py-1 transition cursor-pointer ${
-                          device === d.id
-                            ? "bg-white/15 text-white"
-                            : "text-slate-400 hover:text-white"
-                        }`}
-                        title={d.label}
-                      >
-                        <Icon className="w-3.5 h-3.5" />
-                      </button>
-                    );
-                  })}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsFullscreenBrowser((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                    isFullscreenBrowser
-                      ? "border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[#00E5FF]"
-                      : "border-white/15 bg-white/[0.06] text-white hover:border-[#00E5FF]/60"
-                  }`}
-                  title={isFullscreenBrowser ? "Exit Fullscreen Browser (Esc)" : "Open Pure Fullscreen Built-In Browser"}
-                >
-                  {isFullscreenBrowser ? (
-                    <>
-                      <Minimize2 className="w-3.5 h-3.5" />
-                      <span>{isAr ? "العودة للشات" : "Back to Chat"}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Maximize2 className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">{isAr ? "ملء الشاشة" : "Fullscreen"}</span>
-                    </>
-                  )}
-                </button>
-                <span className="hidden md:inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 font-mono text-[10px] text-emerald-300">
-                  <Lock className="w-3 h-3" />
-                  INSPECT ONLY
-                </span>
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-lg border border-white/10 bg-black/40 p-0.5 text-xs">
+                {(
+                  [
+                    { id: "desktop", icon: Monitor, label: "Desktop" },
+                    { id: "tablet", icon: Tablet, label: "Tablet" },
+                    { id: "mobile", icon: Smartphone, label: "Mobile" },
+                  ] as const
+                ).map((d) => {
+                  const Icon = d.icon;
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => setDevice(d.id)}
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 transition cursor-pointer ${
+                        device === d.id
+                          ? "bg-white/15 text-white"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                      title={d.label}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                    </button>
+                  );
+                })}
               </div>
-            ) : (
-              <span className="font-mono text-[10px] text-[#00E5FF]">
-                {rightTab === "figma" ? "FIGMA AUTO-LAYOUT CANVAS" : "PROTECTED ARCHITECTURE"}
+              <button
+                type="button"
+                onClick={() => setIsFullscreenBrowser((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  isFullscreenBrowser
+                    ? "border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[#00E5FF]"
+                    : "border-white/15 bg-white/[0.06] text-white hover:border-[#00E5FF]/60"
+                }`}
+                title={isFullscreenBrowser ? "Exit Fullscreen Browser (Esc)" : "Open Pure Fullscreen Built-In Browser"}
+              >
+                {isFullscreenBrowser ? (
+                  <>
+                    <Minimize2 className="w-3.5 h-3.5" />
+                    <span>{isAr ? "العودة للشات" : "Back to Chat"}</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{isAr ? "ملء الشاشة" : "Fullscreen"}</span>
+                  </>
+                )}
+              </button>
+              <span className="hidden md:inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 font-mono text-[10px] text-emerald-300">
+                <Lock className="w-3 h-3" />
+                INSPECT ONLY
               </span>
-            )}
+            </div>
           </div>
 
-          {/* Stage Content Area */}
+          {/* Pure Live Preview Stage */}
           <div className="flex-1 overflow-auto bg-[#06080E] relative">
             {!activeBuild ? (
               <div className="flex h-full min-h-[500px] items-center justify-center p-8 text-center">
@@ -1129,7 +1004,7 @@ export function AiWorkspaceBuilder() {
                       <p className="text-sm font-semibold text-white">
                         {isAr
                           ? "الذكاء الاصطناعي يكتب موقعك ويجلب الصور HD الآن..."
-                          : "Live AI is coding your website & fetching HD photos..."}
+                          : "Live AI is coding your product & fetching HD photos..."}
                       </p>
                     </>
                   ) : (
@@ -1143,13 +1018,13 @@ export function AiWorkspaceBuilder() {
                       <p className="text-xs text-slate-400">
                         {isAr
                           ? "اكتب فكرتك في الشات على اليسار وسيبنيها الذكاء الاصطناعي بالكامل مع صور HD حقيقية."
-                          : "Describe any website or app in the chat on the left — the AI will build it complete with real HD photography."}
+                          : "Describe any website, SaaS, mobile app, or POS in the chat — the live interactive result renders right here."}
                       </p>
                     </>
                   )}
                 </div>
               </div>
-            ) : rightTab === "preview" ? (
+            ) : (
               <div
                 className={`flex justify-center h-full ${
                   isFullscreenBrowser
@@ -1176,125 +1051,6 @@ export function AiWorkspaceBuilder() {
                       : "w-[390px] max-w-full rounded-[32px] border-[6px] border-slate-800 shadow-2xl"
                   }`}
                 />
-              </div>
-            ) : rightTab === "figma" && figmaAdapter ? (
-              <div className="p-4">
-                <FigmaConceptionBoard prototype={figmaAdapter} locale={locale} />
-              </div>
-            ) : (
-              <div className="p-5 space-y-5">
-                {/* Online Inspiration References */}
-                {onlineRefs.length > 0 && (
-                  <div>
-                    <div className="flex items-center gap-2 font-mono text-xs text-[#00E5FF] mb-3">
-                      <Search className="w-3.5 h-3.5" />
-                      <span>
-                        {isAr
-                          ? "مراجع الإلهام المكتشفة أونلاين"
-                          : "LIVE ONLINE DESIGN INSPIRATION"}
-                      </span>
-                    </div>
-                    <div className="grid sm:grid-cols-3 gap-3">
-                      {onlineRefs.map((ref) => (
-                        <div
-                          key={ref.domain}
-                          className="rounded-xl border border-white/10 bg-[#101423] p-3.5 space-y-2"
-                        >
-                          <div className="flex items-center justify-between text-[11px] font-mono">
-                            <span className="text-[#00E5FF] truncate">{ref.domain}</span>
-                            <a
-                              href={ref.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-slate-400 hover:text-white"
-                            >
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          </div>
-                          <div className="text-xs font-bold text-white line-clamp-1">
-                            {ref.title}
-                          </div>
-                          <p className="text-[11px] text-slate-400 leading-relaxed">
-                            {ref.designTakeaway[locale]}
-                          </p>
-                          <div className="flex items-center gap-1.5 pt-1">
-                            {ref.extractedColors.map((hex) => (
-                              <span
-                                key={hex}
-                                className="h-3.5 w-3.5 rounded-full border border-white/20"
-                                style={{ backgroundColor: hex }}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Protected Architecture File Tree (Zero Raw Code Theft) */}
-                <div className="rounded-2xl border border-white/10 bg-[#0E1220] overflow-hidden">
-                  <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/10 bg-[#13182A] text-xs">
-                    <span className="inline-flex items-center gap-2 font-mono text-white">
-                      <FileCode2 className="w-4 h-4 text-[#00E5FF]" />
-                      {activeBuild.spec.brandName} · Protected Source Tree
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-400/30 px-2.5 py-0.5 font-mono text-[10px] text-amber-300">
-                      <Lock className="w-3 h-3" />
-                      EXPORT LOCKED · INSPECT ONLY
-                    </span>
-                  </div>
-
-                  <div className="grid md:grid-cols-12">
-                    <div className="md:col-span-5 border-b md:border-b-0 md:border-e border-white/10 p-3 space-y-1.5 font-mono text-[11px]">
-                      {activeBuild.fileSteps.map((f, i) => (
-                        <div
-                          key={`${f.path}-${i}`}
-                          className="rounded-lg bg-white/[0.03] px-2.5 py-2 border border-white/5"
-                        >
-                          <div className="text-white truncate">{f.path}</div>
-                          <div className="text-[10px] text-slate-400 mt-0.5">
-                            {f.summary}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="md:col-span-7 relative p-4 select-none overflow-hidden">
-                      <pre className="text-[11px] font-mono text-slate-400 blur-[4px] opacity-60 pointer-events-none leading-6">
-{`export default function ${activeBuild.spec.brandName.replace(/[^A-Za-z]/g, "") || "App"}() {
-  const theme = { primary: "${activeBuild.spec.primaryColor}", mode: "${activeBuild.spec.theme}" };
-  const sections = ${JSON.stringify(activeBuild.spec.sections)};
-  // VR Mania Labs Protected Runtime Compiler v${activeBuild.spec.version}
-  return <ProductionEdgeRuntime tokens={theme} sections={sections} />;
-}`}
-                      </pre>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#090C16]/65 backdrop-blur-[1px] p-5 text-center">
-                        <Lock className="w-7 h-7 text-[#00E5FF] mb-2" />
-                        <div className="text-sm font-bold text-white">
-                          {isAr
-                            ? "الكود المصدري وملفات Figma محمية"
-                            : "Source Code & Figma Files Protected"}
-                        </div>
-                        <p className="text-xs text-slate-300 mt-1 max-w-xs">
-                          {isAr
-                            ? "يمكنك تجربة الموقع وتعديله بالـ Prompt بحرية كاملة هنا. يتم تسليم الكود الكامل وملف Figma عند بدء التنفيذ مع VR Mania Labs."
-                            : "Inspect and iterate freely live right here. Full production codebase & editable Figma files unlock when you build with VR Mania Labs."}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShipped(false);
-                            setShowShipModal(true);
-                          }}
-                          className="mt-3 rounded-full bg-gradient-to-r from-[#751FFF] to-[#00E5FF] px-4 py-2 text-xs font-bold text-white cursor-pointer"
-                        >
-                          {isAr ? "اطلب التنفيذ الكامل" : "Build Production Version →"}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
             )}
           </div>
