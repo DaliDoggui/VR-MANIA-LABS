@@ -21,7 +21,7 @@ RULES:
    - Brand identity: keep user's exact brand name (only invent one if none given), city & local currency (Kuwait -> KWD, Dubai/UAE -> AED, Tunisia -> TND, Saudi -> SAR, general -> USD).
    - Product type: choose the best fit ("website" | "saas" | "mobile-app" | "ecommerce" | "pos-system").
    - 3D Interactive Inspection & Exact Asset Search: whenever the user asks for 3D OR builds a showroom/e-commerce/real-estate/VR/watch/car/hardware product, name the EXACT real-world physical 3D object to search on Sketchfab (e.g., "BMW M3 E30", "Rolex Submariner", "Modern Villa", "La Marzocco Espresso Machine"), AND specify exact concrete visual photo subjects for each card/section so every photo matches its card 100%.
-   - UI/UX Excellence: specify clear visual hierarchy, exact 2-color palette (#HEX), responsive mobile navigation (hamburger/bottom bar on <768px), exact interactive flows (filters, booking/cart drawer, calculators, charts, modals), and 4-6 authentic domain-specific items with realistic prices.
+   - UI/UX Excellence & Authentic Art Direction: specify an industry-authentic 2-color palette (#HEX — e.g. warm espresso/gold for cafes, obsidian/titanium for supercars/watches, alabaster/champagne for real estate, Linear obsidian for SaaS — NOT generic purple/cyan!), Lucide vector icons (zero clunky emojis), Chart.js for dashboards/telemetry, Leaflet clean map if locations matter, responsive mobile navigation (<768px), exact interactive flows (filters, drawers, calculators, modals), and 4-6 authentic domain-specific items with realistic prices.
    - Explicit language instruction matching the user's request.
 3. Keep "enhancedPrompt" crisp, dense, and actionable (110 to 180 words max).
 4. Return ONLY valid JSON (no markdown fences):

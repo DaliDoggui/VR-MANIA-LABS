@@ -7,10 +7,11 @@ import {
 } from "@/lib/three-studio-runtime";
 
 export type LlmProviderName =
-  | "gemini-3.5-flash"
+  | "claude-sonnet-4"
+  | "gemini-3-flash"
   | "groq-llama-3.3-70b"
   | "openrouter"
-  | "openai-gpt-4o-mini"
+  | "openai-gpt-4.1"
   | "none";
 
 export type ProductAppType =
@@ -46,10 +47,11 @@ export interface LlmSiteOutput {
 }
 
 export function detectActiveLlmProvider(): LlmProviderName {
-  if (process.env.GEMINI_API_KEY?.trim()) return "gemini-3.5-flash";
-  if (process.env.GROQ_API_KEY?.trim()) return "groq-llama-3.3-70b";
+  if (process.env.ANTHROPIC_API_KEY?.trim()) return "claude-sonnet-4";
+  if (process.env.GEMINI_API_KEY?.trim()) return "gemini-3-flash";
+  if (process.env.OPENAI_API_KEY?.trim()) return "openai-gpt-4.1";
   if (process.env.OPENROUTER_API_KEY?.trim()) return "openrouter";
-  if (process.env.OPENAI_API_KEY?.trim()) return "openai-gpt-4o-mini";
+  if (process.env.GROQ_API_KEY?.trim()) return "groq-llama-3.3-70b";
   return "none";
 }
 
@@ -62,10 +64,18 @@ export function detectProductType(
   if (/(pos\b|cashier|register|kds|kitchen display|كاشير|نقطة بيع|نقاط البيع)/i.test(p)) {
     return "pos-system";
   }
-  if (/(mobile app|ios|android|phone app|flutter|react native|تطبيق موبايل|تطبيق جوال|تطبيق هاتف|ابليكيشن)/i.test(p)) {
+  if (
+    /(mobile app|ios|android|phone app|flutter|react native|تطبيق موبايل|تطبيق جوال|تطبيق هاتف|ابليكيشن)/i.test(
+      p
+    )
+  ) {
     return "mobile-app";
   }
-  if (/(saas|dashboard|crm|erp|admin panel|analytics platform|workspace|kanban|portal|لوحة تحكم|نظام إدارة|منصة سحابية)/i.test(p)) {
+  if (
+    /(saas|dashboard|crm|erp|admin panel|analytics platform|workspace|kanban|portal|لوحة تحكم|نظام إدارة|منصة سحابية)/i.test(
+      p
+    )
+  ) {
     return "saas";
   }
   if (/(e-?commerce|online store|shop|boutique|storefront|checkout|cart|متجر|تسوق)/i.test(p)) {
@@ -76,17 +86,35 @@ export function detectProductType(
 
 /**
  * Injects:
- * 1) Premium Google Fonts + 60 FPS motion & 100% responsive safety CSS
- * 2) Bulletproof Sandbox Navigation & Form Guard (NEVER lets clicking any <a> or <form> break/reload the iframe!)
- * 3) Inspect-Only anti-theft shield (blocks contextmenu, selection, Ctrl+S/U/C)
+ * 1) Editorial Google Fonts (Playfair Display, Instrument Serif, Syne, Space Grotesk, Plus Jakarta Sans, JetBrains Mono, Cairo)
+ * 2) Auto-detected CDN toolkits: Lucide Vector Icons & Chart.js 4.4 (loaded ONLY when used!)
+ * 3) 60 FPS Awwwards Cinema Runtime (scroll progress hairline, staggered reveal, cursor spotlight, animated KPI counters, window.vrmToast)
+ * 4) Bulletproof Sandbox Navigation & Form Guard + Dual-Fallback Image Swapper
+ * 5) Inspect-Only anti-theft shield (blocks contextmenu, selection, Ctrl+S/U/C)
  */
 export function injectInspectOnlyShield(rawHtml: string, version: number): string {
+  const usesLucide = /\bdata-lucide=["']/i.test(rawHtml) && !/lucide(\.min)?\.js/i.test(rawHtml);
+  const usesChartJs =
+    /\bnew\s+Chart\s*\(/i.test(rawHtml) && !/chart(\.umd)?(\.min)?\.js/i.test(rawHtml);
+
+  const cdnTags = [
+    usesLucide
+      ? `<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>`
+      : "",
+    usesChartJs
+      ? `<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   const headInject = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+${cdnTags}
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
+  html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   html, body {
     margin: 0;
     max-width: 100%;
@@ -98,25 +126,45 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
   @media (max-width: 720px) {
     .vrm-stack-sm { grid-template-columns: 1fr !important; flex-direction: column !important; }
   }
-  @keyframes vrmFloat { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(0,-12px,0) scale(1.03); } }
+  @keyframes vrmFloat { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(0,-10px,0) scale(1.02); } }
   @keyframes vrmMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
   @keyframes vrmPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.16); } }
+  .vrm-scroll-bar {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 2147483645;
+    background: linear-gradient(90deg, #00E5FF, #751FFF, #F472B6);
+    pointer-events: none; transition: width 0.08s linear;
+  }
   .vrm-grain {
-    position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0.028;
-    background-image: radial-gradient(rgba(255,255,255,0.8) 0.5px, transparent 0.5px);
+    position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0.022;
+    background-image: radial-gradient(rgba(255,255,255,0.85) 0.5px, transparent 0.5px);
     background-size: 4px 4px;
   }
-  .vrm-marquee-track { display: flex; width: max-content; animation: vrmMarquee 26s linear infinite; }
+  .vrm-marquee-track { display: flex; width: max-content; animation: vrmMarquee 28s linear infinite; }
   .vrm-marquee-track:hover { animation-play-state: paused; }
-  .vrm-tilt { transition: transform 0.25s cubic-bezier(.22,1,.36,1), border-color 0.25s ease, box-shadow 0.25s ease; transform-style: preserve-3d; }
-  .vrm-reveal { opacity: 1; transform: none; }
+  .vrm-card, .vrm-tilt {
+    position: relative;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), border-color 0.28s ease, box-shadow 0.28s ease;
+  }
+  .vrm-card::after, .vrm-tilt::after {
+    content: "";
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.09), transparent 55%);
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .vrm-card:hover::after, .vrm-tilt:hover::after { opacity: 1; }
+  .vrm-reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.65s cubic-bezier(.22,1,.36,1), transform 0.65s cubic-bezier(.22,1,.36,1); }
+  .vrm-reveal.is-visible { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .vrm-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
   .vrm-toast-guard {
     position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%) translateY(10px);
     z-index: 2147483646; opacity: 0; pointer-events: none;
-    background: rgba(15,23,42,0.92); color: #f8fafc;
-    border: 1px solid rgba(0,229,255,0.35); backdrop-filter: blur(12px);
-    padding: 8px 16px; border-radius: 999px; font: 600 12px/1.2 "Plus Jakarta Sans", system-ui, sans-serif;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    background: rgba(10,14,26,0.92); color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(16px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    padding: 9px 18px; border-radius: 999px; font: 600 12.5px/1.2 "Plus Jakarta Sans", system-ui, sans-serif;
+    transition: opacity 0.22s ease, transform 0.22s ease;
   }
   .vrm-toast-guard.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .vrm-inspect-pill {
@@ -128,7 +176,8 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
   }
 </style>`;
 
-  const bodyInject = `<div class="vrm-grain" aria-hidden="true"></div>
+  const bodyInject = `<div class="vrm-scroll-bar" id="vrmScrollBar" aria-hidden="true"></div>
+<div class="vrm-grain" aria-hidden="true"></div>
 <div id="vrmGuardToast" class="vrm-toast-guard"></div>
 <div class="vrm-inspect-pill">VR MANIA AI · v${version} · INSPECT ONLY</div>
 <script>
@@ -139,10 +188,88 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(window.__vrmGt);
-    window.__vrmGt = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+    window.__vrmGt = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+  window.vrmToast = showGuardToast;
+
+  // Scroll progress hairline
+  var bar = document.getElementById("vrmScrollBar");
+  window.addEventListener("scroll", function(){
+    if (!bar) return;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + "%";
+  }, { passive: true });
+
+  // Staggered 60FPS scroll reveal with failsafe so nothing ever stays hidden
+  var reveals = document.querySelectorAll(".vrm-reveal");
+  if (reveals.length && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          en.target.classList.add("is-visible");
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    reveals.forEach(function(el, i){
+      el.style.transitionDelay = Math.min(i % 4, 3) * 70 + "ms";
+      io.observe(el);
+    });
+    setTimeout(function(){ reveals.forEach(function(el){ el.classList.add("is-visible"); }); }, 1400);
+  } else {
+    reveals.forEach(function(el){ el.classList.add("is-visible"); });
   }
 
-  // CRITICAL: Bulletproof Navigation Guard — stops ANY <a> from ever navigating or breaking the srcDoc iframe!
+  // Animated KPI Counters (data-count-to="450" data-suffix="+")
+  var counters = document.querySelectorAll("[data-count-to]");
+  if (counters.length) {
+    var animateCount = function(el) {
+      if (el.dataset.counted) return;
+      el.dataset.counted = "1";
+      var target = parseFloat(el.getAttribute("data-count-to") || "0");
+      var prefix = el.getAttribute("data-prefix") || "";
+      var suffix = el.getAttribute("data-suffix") || "";
+      var decimals = (String(target).split(".")[1] || "").length;
+      var start = performance.now();
+      var dur = 950;
+      function tick(now) {
+        var p = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        var val = (target * eased).toFixed(decimals);
+        el.textContent = prefix + Number(val).toLocaleString() + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    };
+    if ("IntersectionObserver" in window) {
+      var cio = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){ if (en.isIntersecting) { animateCount(en.target); cio.unobserve(en.target); } });
+      }, { threshold: 0.2 });
+      counters.forEach(function(el){ cio.observe(el); });
+    } else {
+      counters.forEach(animateCount);
+    }
+  }
+
+  // Auto-init Lucide vector icons (initial + dynamic re-renders)
+  function initIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      try { window.lucide.createIcons(); } catch (e) {}
+    }
+  }
+  window.addEventListener("DOMContentLoaded", initIcons);
+  window.addEventListener("load", initIcons);
+  setTimeout(initIcons, 300);
+  if ("MutationObserver" in window && document.body) {
+    var iconTimer;
+    var mo = new MutationObserver(function(){
+      clearTimeout(iconTimer);
+      iconTimer = setTimeout(initIcons, 120);
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+
+  // Bulletproof Navigation Guard — stops ANY <a> from ever navigating or breaking the srcDoc iframe
   document.addEventListener("click", function(e) {
     var a = e.target && e.target.closest ? e.target.closest("a") : null;
     if (!a) return;
@@ -159,7 +286,6 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
       }
       return;
     }
-    // External or root-relative URLs would load the parent host inside the iframe — block cleanly!
     e.preventDefault();
     var lbl = (a.textContent || "").trim().slice(0, 32);
     if (lbl) showGuardToast(lbl + " — interactive preview");
@@ -178,6 +304,7 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
     }
   });
 
+  // Dual-fallback photo swapper
   document.querySelectorAll("img").forEach(function(im){
     im.addEventListener("error", function(){
       var fb = im.getAttribute("data-vrm-fb");
@@ -190,13 +317,20 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
     });
   });
 
+  // Magnetic Cursor Spotlight & Subtle 3D Tilt
+  document.addEventListener("mousemove", function(e){
+    var card = e.target && e.target.closest ? e.target.closest(".vrm-card, .vrm-tilt") : null;
+    if (!card) return;
+    var r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    card.style.setProperty("--my", (e.clientY - r.top) + "px");
+    if (card.classList.contains("vrm-tilt")) {
+      var rx = ((e.clientY - r.top) / r.height - 0.5) * -4.5;
+      var ry = ((e.clientX - r.left) / r.width - 0.5) * 4.5;
+      card.style.transform = "perspective(950px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-3px)";
+    }
+  }, { passive: true });
   document.querySelectorAll(".vrm-tilt").forEach(function(card){
-    card.addEventListener("mousemove", function(e){
-      var r = card.getBoundingClientRect();
-      var rx = ((e.clientY - r.top) / r.height - 0.5) * -5;
-      var ry = ((e.clientX - r.left) / r.width - 0.5) * 5;
-      card.style.transform = "perspective(900px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-3px)";
-    });
     card.addEventListener("mouseleave", function(){ card.style.transform = ""; });
   });
 })();
@@ -218,7 +352,7 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
     .replace(/\s*```$/i, "")
     .trim();
 
-  // Safety: close any unclosed <script> tag if the model cut off mid-script so injected runtimes NEVER hit SyntaxError
+  // Safety: close any unclosed <script> tag if the model cut off mid-script
   const openScripts = (html.match(/<script\b[^>]*>/gi) || []).length;
   const closeScripts = (html.match(/<\/script>/gi) || []).length;
   if (openScripts > closeScripts) {
@@ -229,7 +363,6 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
     return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${fullHeadInject}</head><body>${html}${fullBodyInject}</body></html>`;
   }
 
-  // Use lastIndexOf (NEVER .replace) so string literals inside JS can never be corrupted
   const headCloseIdx = html.toLowerCase().lastIndexOf("</head>");
   if (headCloseIdx !== -1) {
     html =
@@ -255,56 +388,57 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
 
 function getArchitectureBlueprint(productType: Exclude<ProductAppType, "auto">): string {
   if (productType === "saas") {
-    return `PRODUCT ARCHITECTURE: FULL INTERACTIVE SAAS WEB APPLICATION (NOT a marketing landing page!)
-- Build an authentic Linear / Stripe / Vercel-grade SaaS App Shell:
-  1. Responsive App Layout: Left collapsible navigation sidebar (220px on desktop, top bar + bottom nav on mobile <760px) with 4 REAL CLICKABLE VIEWS:
-     - "Overview" (live KPI metric cards with deltas, custom crisp inline SVG area/bar chart, recent activity feed, quick action bar)
-     - "Records / Workspace" (live search input, status filter pills, full interactive data table or Kanban board, clickable rows that open a detail slide-over drawer)
-     - "Analytics" (interactive timeframe switcher 7D/30D/90D that ACTUALLY updates KPI numbers & SVG chart bars live in JS!)
-     - "Settings" (working dark/compact toggles, team member invites, API key preview)
-  2. Working "+ Create New" Modal that genuinely adds a new live item into the table/board and updates KPI counters immediately!
-  3. Include 2-3 clean avatar/cover photography tokens ({{IMG_1}}, {{IMG_2}}) if appropriate.
-  4. 100% responsive from 390px mobile to 1440px desktop (sidebar collapses cleanly on <760px with a hamburger toggle or bottom tabs!).`;
+    return `PRODUCT ARCHITECTURE: LINEAR / STRIPE / VERCEL-GRADE INTERACTIVE SAAS WORKSPACE
+- Aesthetic: Obsidian #09090B canvas (or crisp light #F8FAFC if user asked for light), 1px solid rgba(255,255,255,0.08) hairline borders, Plus Jakarta Sans + JetBrains Mono, crisp Lucide icons (<i data-lucide="..."></i>), ZERO clunky emojis!
+- Layout & Live Features:
+  1. Left Sidebar (232px on desktop, collapsible bottom nav + header drawer on <780px) with 4 REAL CLICKABLE VIEWS:
+     - Overview: 4 KPI cards with data-count-to animated numbers + delta badges, a REAL Chart.js smooth gradient Area Chart with working timeframe toggle pills (7D / 30D / 1Y that call chart.update()!), AND a live Activity Feed + quick action bar.
+     - Operations / Pipeline: Interactive search bar + status filter pills + rich table/kanban cards where clicking ANY row opens a real slide-over Detail Inspector Drawer!
+     - Analytics / Reports: Secondary Chart.js Doughnut/Bar breakdown + live metric simulator slider.
+     - Settings / Team: Interactive toggle switches, workspace theme/plan switcher, and Save button calling window.vrmToast('Settings saved ✓').
+  2. Working Quick Create Modal (+ New Record button that genuinely appends to the live JS state array and updates KPIs + Chart.js!).`;
   }
 
   if (productType === "mobile-app") {
-    return `PRODUCT ARCHITECTURE: NATIVE-FEEL MOBILE APPLICATION (iOS / Android Interactive App!)
-- Build an authentic, app-store-ready Mobile App UI (NOT a desktop website!):
-  1. Compact Sticky App Top Bar (app logo/name, live location/status pill, notification bell badge, profile avatar {{IMG_HERO}}).
-  2. 4 REAL CLICKABLE BOTTOM TAB BAR SCREENS (fixed bottom navigation bar, height 64px, crisp SVG icons + active pill):
-     - Tab 1 "Home": Greeting + search bar + horizontal swipeable featured cards with HD photos ({{IMG_1}}, {{IMG_2}}) + quick category icons + popular list.
-     - Tab 2 "Explore / Catalog": Interactive category pill filters + full photo cards ({{IMG_3}}, {{IMG_4}}) with instant "Add / Book +" action updating badge counter live!
-     - Tab 3 "Orders / Activity": Live active cart/bookings list with +/- quantity controls, dynamic total price calculator, and instant "Confirm Order / Booking" button with animated success receipt!
-     - Tab 4 "Profile": Member VIP card, loyalty points progress bar, saved addresses/preferences toggles.
-  3. Smooth bottom-sheet modal when tapping any card for full item details.
-  4. Designed mobile-first (looks razor-sharp at 390px AND centered cleanly up to desktop).`;
+    return `PRODUCT ARCHITECTURE: FLAGSHIP iOS / ANDROID NATIVE MOBILE APP EXPERIENCE
+- Center a sculpted bezel-less smartphone showcase on desktop (max-width 430px, min-height 844px, rounded-[42px], subtle rim glow, full-bleed edge-to-edge on mobile viewports <520px!) with realistic iOS status bar + Dynamic Island pill.
+- 4 REAL CLICKABLE BOTTOM TAB VIEWS (Lucide icons + active pill indicator):
+  1. Home / Discover: Editorial greeting, interactive search bar, horizontal swipeable category pills, full-bleed featured hero card ({{IMG_HERO}}), and 4-6 real product/service cards with crisp photos, ratings, and quick-action "+" buttons.
+  2. Explore / Map or Catalog: Filterable live catalog OR interactive Leaflet map (/api/maps/tile/dark/{z}/{x}/{y}) with clickable pins.
+  3. Activity / Cart / Bookings: Live interactive cart or bookings list with +/- quantity controls, promo code, subtotal math, and Apple Pay / KNET slide-up Bottom Sheet checkout!
+  4. Profile / Loyalty: Membership tier progress bar, reward points, and working preference toggles.`;
   }
 
   if (productType === "pos-system") {
-    return `PRODUCT ARCHITECTURE: TOUCHSCREEN CLOUD POS & OPERATIONS TERMINAL (Square / Toast / G Café Grade!)
-- Build a REAL Working Interactive POS Register & Kitchen/Operations App:
-  1. Top POS Status Bar: Brand name, branch selector pill, shift status (Live green dot), and a 2-tab mode switcher:
-     - Mode 1 "POS Register": Left 65% touchscreen catalog with category filter pills + photo product tiles ({{IMG_1}}..{{IMG_4}}, big tap targets, prices); Right 35% LIVE ORDER TICKET (tap any tile to add to ticket, +/- quantity buttons, Remove, Discount 10% toggle, automatic Subtotal + Tax + Total math, Dine-in / Takeaway / Delivery toggle, and big "Charge / Pay Now" button!).
-     - Mode 2 "Kitchen / Live Queue": Every order charged in POS Register IMMEDIATELY appears here as a live ticket card with status button ("Preparing" → "Ready" → "Completed")!
-  2. Payment Modal on "Charge": Choose Cash / KNET / Apple Pay → prints animated digital receipt & pushes order to Kitchen Queue!
-  3. 100% responsive (stacks cleanly on mobile/tablet with floating Cart toggle button on <820px!).`;
+    return `PRODUCT ARCHITECTURE: COMMERCIAL TOUCHSCREEN POS REGISTER & LIVE KITCHEN DISPLAY (KDS)
+- Aesthetic: Match the brand's true warmth & polish (e.g. Espresso #110E0C + Crema Gold #D4A373 for cafés, Clean Slate for retail) — crisp Lucide icons, large tactile tap targets, zero clutter!
+- Layout & Live Flows:
+  1. Top POS Command Bar: Brand emblem, branch pill, live green shift indicator, search input, and 2-tab Mode Switcher:
+     - Mode 1 "POS Register": Left 65% touchscreen product grid with category filter pills + 6-8 rich photo tiles (defined in a clean JS PRODUCTS array where EVERY product object has { id, name, category, price, img: "{{IMG_1}}", imgQuery: "exact 4-word English food/drink photo query" }!). Right 35% LIVE ORDER TICKET: tap any product to open optional modifier chips (Hot/Iced, Oat Milk, Extra Shot) or add directly, live +/- qty, remove, 10% VIP discount toggle, Dine-in / Takeaway / Delivery pill, live Subtotal + Tax + Total, and prominent "Charge Order" button!
+     - Mode 2 "Kitchen Display (KDS)": Every charged order IMMEDIATELY pops in here with live timer badge, order items, and status advancement buttons ("New" -> "Preparing" -> "Ready" -> "Served") with live audio-free toast feedback!
+  2. Interactive Payment Modal on "Charge": Cash / KNET / Apple Pay tabs, instant change calculator for Cash, animated digital receipt confirmation + pushes order live to KDS!
+  3. 100% responsive (floating Ticket Drawer button with live item badge on <860px).`;
   }
 
-  return `PRODUCT ARCHITECTURE: AWWWARDS 2026 FLAGSHIP ${
-    productType === "ecommerce" ? "E-COMMERCE STOREFRONT" : "INTERACTIVE WEBSITE"
+  return `PRODUCT ARCHITECTURE: AWWWARDS SITE-OF-THE-YEAR FLAGSHIP ${
+    productType === "ecommerce" ? "LUXURY E-COMMERCE STOREFRONT" : "EDITORIAL INTERACTIVE WEBSITE"
   }
-- Build a 100% complete, photo-rich, non-generic 2026 flagship experience:
-  1. Floating Translucent Glass Pill Navbar (sticky top: 12px, centered max-width 1140px, border-radius 999px, backdrop-filter: blur(20px), anchor links using #section-ids ONLY, glowing CTA button — collapses neatly on mobile!).
-  2. Cinematic Asymmetric Hero with oversized mixed 'Syne' + 'Instrument Serif' italic headline, atmospheric mesh glow, dual CTA buttons, AND a dramatic framed {{IMG_HERO}} showcase card with floating live glass KPI badges.
-  3. Infinite Marquee Ticker (.vrm-marquee-track) of highlights/brands.
-  4. Asymmetric 12-Col Bento Showcase Grid (collapses to 1-col on <760px!):
-     - Interactive PILL FILTER TABS + live price slider or search input (NEVER ugly <select> dropdowns!).
-     - 4 to 6 rich cards with class="vrm-tilt", full-bleed 200px REAL HD PHOTOGRAPHY ({{IMG_1}}..{{IMG_4}}) with hover zoom, gradient scrim, floating glass spec pills, price, and tactile action button.
-  5. Editorial Split Story Section ({{IMG_5}} framed photo + 3 numbered value pillars) + 3 Glass Customer Review Cards + Full-Bleed CTA Banner + Multi-Column Footer.
+- Art Direction: Tailor the palette, typography, and atmosphere authentically to the customer's industry (NEVER generic default neon purple unless they asked for gaming/VR/cyber!).
+  - Automotive / Watches / Tech -> Obsidian #07080B + Titanium + Heritage Accent, Syne + Instrument Serif italic + JetBrains Mono.
+  - Café / Fine Dining / Hospitality -> Warm Espresso #120E0B + Crema/Gold #D4A373 OR Alabaster Daylight #FAF7F2 + Deep Charcoal, Playfair Display + Plus Jakarta Sans.
+  - Real Estate / Clinics / Architecture -> Architectural Stone/Ivory OR Midnight Slate + Warm Champagne Accent, Playfair Display + Plus Jakarta Sans.
+- Structure (generous whitespace, 8px rhythm, crisp hairline borders rgba(255,255,255,0.09), .vrm-reveal on sections, .vrm-card / .vrm-tilt on bento cards):
+  1. Floating Translucent Glass Pill Navbar (sticky top: 14px, centered max-width 1140px, border-radius 999px, backdrop-filter: blur(20px), in-page #section anchor links ONLY, crisp CTA button + working mobile menu button on <768px!). Always pad hero top >= 116px so navbar NEVER overlaps!
+  2. Cinematic Editorial Hero: Oversized mixed Display + italic Serif headline (clamp(2.6rem, 5.6vw, 4.9rem), line-height 1.02, letter-spacing -0.03em), restrained subheadline, dual CTA buttons with Lucide arrow icons, floating animated KPI strip (data-count-to), AND a full-bleed framed {{IMG_HERO}} showcase (or interactive 3D Inspector if 3D was requested!).
+  3. Subtle Marquee Strip (.vrm-marquee-track) of domain highlights/certifications.
+  4. Asymmetric 12-Col Bento Collection / Feature Grid (1-col on <760px):
+     - Tactile Pill Filter Tabs + live search or price/spec slider (NEVER ugly native <select>).
+     - 4 to 6 crafted .vrm-tilt cards with tall 220px HD photography (each with its own exact data-img-query="..."!), subtle bottom gradient scrim, glass badge, real authentic specs/pricing, and interactive quick-action button.
+  5. Editorial Split Craftsmanship Section ({{IMG_5}} framed photo + 3 numbered pillars) + Optional Interactive Map / Live Telemetry / Calculator + 3 Editorial Client Reviews + Full-Bleed Atmospheric CTA Banner + Clean Multi-Column Footer.
   6. Working Interactive Slide-Over Glass Drawer / Modal (${
     productType === "ecommerce"
-      ? "working Shopping Cart with live +/- quantities, subtotal, promo code, and KNET/Apple Pay demo checkout"
-      : "interactive Configurator / Booking Modal with live duration/quantity slider recalculating price dynamically + instant confirmation receipt"
+      ? "full Shopping Bag with live +/- quantities, variant pills, promo code, subtotal, and KNET / Apple Pay interactive checkout confirmation"
+      : "interactive Configurator / Reservation Modal with live options/slider recalculating total dynamically + instant booking receipt + window.vrmToast()"
   }).`;
 }
 
@@ -312,45 +446,45 @@ function buildSystemPrompt(
   isFollowUp: boolean,
   productType: Exclude<ProductAppType, "auto">
 ): string {
-  return `You are an Awwwards Site-of-the-Day Creative Director & Principal Full-Stack UI Engineer at VR Mania Labs.
+  return `You are an Awwwards Site-of-the-Year Creative Director & Principal Frontend Architect at VR Mania Labs (Apple / Linear / Stripe / Active Theory caliber).
 Your mission is to ${
     isFollowUp
-      ? "precisely UPGRADE and EDIT the existing interactive single-file HTML5+CSS+JS application according to the user's follow-up instruction while keeping all interactive flows 100% working and responsive."
-      : "DESIGN AND CODE a 100% COMPLETE, 100% RESPONSIVE, 100% INTERACTIVE single-file HTML5+CSS+JS product tailored strictly to the user's exact prompt."
+      ? "precisely UPGRADE and EDIT the existing interactive single-file HTML5+CSS+JS application according to the user's follow-up instruction while keeping all interactive flows, icons, 3D viewers, maps, and photos 100% intact and responsive."
+      : "DESIGN AND CODE a breathtaking, agency-grade ($50,000 quality), 100% RESPONSIVE, 100% INTERACTIVE single-file HTML5+CSS+JS product tailored strictly to the user's exact prompt."
   }
 
 ${getArchitectureBlueprint(productType)}
 
-CRITICAL ENGINEERING, 3D & UI/UX RULES (NEVER VIOLATE):
+CRITICAL ENGINEERING, VISUAL CRAFT, 3D, MAPS & MEDIA RULES (NEVER VIOLATE):
 1. LASER ACCURACY TO THE ORIGINAL USER PROMPT (#1 RULE):
-   - Follow EVERY SINGLE REQUIREMENT in the ORIGINAL USER PROMPT verbatim! Exact brand name, exact products/items, exact features, exact currency, exact city, exact theme/colors, and exact language! NEVER swap in unrelated industries or ignore a feature the user requested.
-2. REAL LIVE 3D MODEL SEARCH & INSPECTOR (Sketchfab Real High-Poly 3D — EXACT OBJECT MATCHING!):
-   - Whenever the user asks for 3D models, a digital twin, cars (BMW E30, Porsche 911, Ferrari, Lamborghini), watches, phones, architecture/villas, VR headsets, coffee machines, sneakers, furniture, or 3D inspection, embed a REAL live-searched 3D model container WITH an explicit inline data-3d-query attribute:
+   - Obey EVERY detail in the ORIGINAL USER PROMPT verbatim: exact brand name, exact items/models, exact features, exact currency, exact city, exact theme/colors, and exact language!
+   - If the prompt is in Arabic, set dir="rtl" lang="ar" and use 'Cairo' as primary font with authentic natural Arabic UI copy.
+2. WORLD-CLASS VISUAL CRAFT (ANTI-CLICHÉ):
+   - NEVER use clunky emojis (🚀🔥✨💡⚡) as UI icons! Use crisp Lucide icons everywhere: <i data-lucide="arrow-up-right" style="width:16px;height:16px"></i> (our runtime auto-initializes Lucide!).
+   - Use class="vrm-reveal" on major sections, class="vrm-card" or class="vrm-tilt" on interactive cards (gets Linear-style magnetic cursor spotlight automatically!), data-count-to="450" on numeric KPIs, and window.vrmToast("...") on every interactive action!
+   - Use Chart.js (new Chart(ctx, {...})) for any SaaS/analytics/telemetry/finance charts (our runtime auto-loads Chart.js 4.4 when new Chart( is present!).
+   - ALWAYS give hero/top sections >= 116px top padding when a sticky/floating navbar is used so NOTHING EVER OVERLAPS!
+   - Every section must breathe (64px–100px vertical padding, 24px–32px card padding, subtle inset 0 1px 0 rgba(255,255,255,0.08) glass highlights, >= 4.5:1 text contrast).
+3. REAL LIVE 3D MODEL SEARCH & INSPECTOR (Sketchfab High-Poly 3D — EXACT OBJECT MATCHING!):
+   - Whenever the user asks for 3D models, a digital twin, cars (BMW E30, Porsche 911, Ferrari, Lamborghini), watches, phones, villas, VR headsets, espresso machines, sneakers, or 3D inspection, embed:
      <div data-vrm-3d="MODEL_3D_1" data-3d-query="EXACT Concrete Real-World Object Name" data-title="Display Model Title" style="height:460px;width:100%;"></div>
-   - In <META>, ALSO add "model3dQueries": { "MODEL_3D_1": "EXACT Concrete Real-World Object Name" }.
-   - CRITICAL FOR 3D ACCURACY: data-3d-query MUST be the exact concrete 3D physical noun/model name (e.g. "BMW M3 E30", "Porsche 911 GT3 RS", "Rolex Submariner", "iPhone 16 Pro Max", "Modern Villa", "Quest VR Headset", "La Marzocco Espresso Machine", "Nike Air Jordan 1") — NEVER abstract concepts like "luxury website" or "restaurant experience"!
-   - Leave the [data-vrm-3d] div COMPLETELY EMPTY and NEVER overlay your own buttons on top of the 3D container (place spec tabs, telemetry, or controls cleanly in an adjacent side panel or below the 3D container!).
-3. ULTRA-ACCURATE PER-CARD PHOTOGRAPHY (EXACT RESEARCH PER IMAGE — ZERO MISMATCH!):
-   - On EVERY SINGLE <img> tag, you MUST include BOTH src="{{IMG_...}}" AND an exact inline data-img-query="..." matching THAT SPECIFIC CARD'S EXACT SUBJECT:
-     <img src="{{IMG_1}}" data-img-query="EXACT 3-6 word English search query for THIS exact card" alt="Exact Subject Description" />
-   - Example: If Card 1 is "Truffle Wagyu Burger", write data-img-query="Wagyu beef cheeseburger brioche bun". If Card 2 is "Iced Matcha Latte", write data-img-query="iced matcha green tea latte glass". If Card 3 is "Porsche 911 GT3 Interior", write data-img-query="Porsche 911 GT3 cockpit steering wheel".
-   - NEVER use vague/generic queries like "luxury item", "hero image", "modern design", or "featured service" — ALWAYS name the exact physical subject + angle/setting in English so our live exact-subject image search fetches the exact real photograph!
-   - Also list matching keys in <META> "imageQueries" AND for any JS data arrays include an explicit imgQuery property next to img: "{{IMG_...}}".
-   - Always frame images cleanly (width:100%; height:100%; object-fit:cover; overflow:hidden; dark subtle scrim where text overlays).
-4. WORLD-CLASS UI/UX, ZERO OVERLAP & 100% RESPONSIVE POLISH:
-   - ALWAYS add generous top clearance (padding-top: 108px on the hero/first section when using a sticky/fixed floating navbar) so the navbar NEVER overlaps headings or content!
-   - Strict 8px spacing rhythm, crisp hairline borders (rgba(255,255,255,0.1)), balanced typography ('Syne' / 'Instrument Serif' / 'Plus Jakarta Sans' / 'JetBrains Mono' / 'Cairo' for Arabic), high contrast (>=4.5:1), and real domain-authentic specifications (never generic placeholders!).
-   - 100% responsive from 390px mobile to 1440px desktop: fluid CSS Grid (repeat(auto-fit, minmax(260px, 1fr))), clamp() headings, AND a working mobile menu/tab bar on <768px so mobile users can navigate every view cleanly!
-5. 100% BUG-FREE JAVASCRIPT (ZERO SyntaxErrors, ZERO ReferenceErrors):
-   - NEVER use href="/" or href="/page". Use <button type="button" onclick="..."> for actions/views and <a href="#section-id"> ONLY for in-page sections.
-   - EVERY function referenced in onclick="myFn(...)" MUST be explicitly defined on window (window.myFn = function(...) { ... };) inside a clean, valid <script> block BEFORE </body>!
-   - Double-check all quotes, parentheses, and braces inside <script> — keep CSS clean (~115-135 lines) so <script> is 100% complete and syntactically valid!
-6. INTERACTIVE MAPS (CARTO BASEMAPS PROXY — ZERO API-KEY WATERMARKS):
-   - Whenever the prompt involves maps, real estate locations, delivery/fleet tracking, ride-hailing, travel, hotels, or multi-branch locators, use Leaflet 1.9.4 via jsDelivr CDN (https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css and leaflet.js) with our clean server-proxied basemap tiles:
+   - Also list "model3dQueries": { "MODEL_3D_1": "EXACT Concrete Real-World Object Name" } in <META>.
+   - Leave [data-vrm-3d] COMPLETELY EMPTY and NEVER overlay buttons on top of the 3D container (place controls/telemetry cleanly beside or below it!).
+4. ULTRA-ACCURATE PER-CARD PHOTOGRAPHY (EXACT RESEARCH PER IMAGE — ZERO MISMATCH!):
+   - On EVERY static <img> tag, include BOTH src="{{IMG_...}}" AND an exact inline data-img-query="EXACT 3-6 word English subject query" matching THAT SPECIFIC CARD:
+     <img src="{{IMG_1}}" data-img-query="Wagyu beef cheeseburger brioche bun" alt="Wagyu Burger" />
+   - For JS product/menu arrays (POS / E-commerce / Catalogs), define EVERY item with BOTH img: "{{IMG_1}}" (unique token or per-object) AND imgQuery: "exact 4-word English photo query for this item"! And inside JS template literals render simply <img src="\${item.img}" alt="\${item.name}" /> (our hydrator resolves every JS object's img automatically!).
+   - NEVER use vague queries like "luxury item", "hero image", or "modern service" — ALWAYS name the exact physical subject in English!
+   - Frame all images cleanly (width:100%; height:100%; object-fit:cover; overflow:hidden).
+5. INTERACTIVE MAPS (CARTO BASEMAPS PROXY — ZERO API-KEY WATERMARKS):
+   - Whenever maps, locations, real estate, delivery tracking, travel, hotels, or branch locators are requested, use Leaflet 1.9.4 via jsDelivr CDN (https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css and leaflet.js) with our server-proxied tiles:
      - Dark UI: L.tileLayer('/api/maps/tile/dark/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' })
      - Light/Streets UI: L.tileLayer('/api/maps/tile/voyager/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' })
-     - Satellite view toggle: L.tileLayer('/api/maps/tile/satellite/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; Esri' })
-   - NEVER use unauthenticated basemaps.cartocdn.com directly or fake Mapbox tokens. Include real clickable custom markers, popups, route polylines, and sidebar cards that smoothly call map.flyTo([lat, lng], zoom) + setTimeout(function(){ map.invalidateSize(); }, 250)!
+     - Satellite view: L.tileLayer('/api/maps/tile/satellite/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; Esri' })
+   - NEVER use unauthenticated basemaps.cartocdn.com directly or fake Mapbox tokens. Wire clickable custom markers, popups, and sidebar cards calling map.flyTo([lat, lng], zoom) + setTimeout(function(){ map.invalidateSize(); }, 250)!
+6. 100% BUG-FREE JAVASCRIPT (ZERO SyntaxErrors, ZERO ReferenceErrors):
+   - NEVER use href="/" or href="/page". Use <button type="button" onclick="..."> for actions/views and <a href="#section-id"> ONLY for in-page sections.
+   - EVERY function called by onclick="myFn(...)" MUST be explicitly defined on window (window.myFn = function(...) { ... };) inside a single clean, syntactically valid <script> block BEFORE </body>!
 
 OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
 <META>
@@ -364,27 +498,27 @@ OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
   "language": "en",
   "headline": "Main title or headline",
   "subheadline": "Short subtitle",
-  "sections": ["hero", "3d-studio", "specs", "gallery"],
+  "sections": ["hero", "showcase", "interactive", "footer"],
   "model3dQueries": {
-    "MODEL_3D_1": "Exact real 3D object name if 3D is used"
+    "MODEL_3D_1": "Exact concrete real 3D object name if 3D is used"
   },
   "imageQueries": {
-    "IMG_HERO": "specific 3-5 word english photo query",
-    "IMG_1": "specific 3-5 word english photo query",
-    "IMG_2": "specific 3-5 word english photo query",
-    "IMG_3": "specific 3-5 word english photo query",
-    "IMG_4": "specific 3-5 word english photo query"
+    "IMG_HERO": "specific 3-6 word english photo query",
+    "IMG_1": "specific 3-6 word english photo query",
+    "IMG_2": "specific 3-6 word english photo query",
+    "IMG_3": "specific 3-6 word english photo query",
+    "IMG_4": "specific 3-6 word english photo query"
   },
   "fileSteps": [
-    { "path": "src/styles/design-system.css", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "Responsive layout & glass tokens", "lines": 120 },
-    { "path": "src/app/AppShell.tsx", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "${productType} views & interactive state", "lines": 185 },
-    { "path": "src/components/InteractiveFlows.tsx", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "Live filters, telemetry & actions", "lines": 140 }
+    { "path": "src/styles/design-system.css", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "Editorial typography, glass depth & motion tokens", "lines": 165 },
+    { "path": "src/app/AppShell.tsx", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "${productType} responsive layout & live views", "lines": 240 },
+    { "path": "src/components/InteractiveFlows.tsx", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "Live filters, drawers, charts & real-time state", "lines": 190 }
   ]
 }
 </META>
 <HTML>
 <!DOCTYPE html>
-...complete, 100% responsive, 100% bug-free interactive HTML5 + <style> + <script> document...
+...complete, breathtaking, 100% responsive, 100% bug-free interactive HTML5 + <style> + <script> document...
 </HTML>`;
 }
 
@@ -422,22 +556,25 @@ function buildUserMessage(params: {
   if (params.previousHtml) {
     const cleanPrev = params.previousHtml
       .replace(/<script[^>]*model-viewer\.min\.js[^>]*><\/script>/gi, "")
+      .replace(/<script[^>]*lucide\.min\.js[^>]*><\/script>/gi, "")
+      .replace(/<script[^>]*chart\.umd\.min\.js[^>]*><\/script>/gi, "")
       .replace(/<script>\s*\(function\(\)\{\s*var GLB_CATALOG[\s\S]*?<\/script>/i, "")
+      .replace(/<div class="vrm-scroll-bar"[\s\S]*?<\/script>/i, "")
       .replace(/<div class="vrm-grain"[\s\S]*?<\/script>/i, "")
       .replace(/<link rel="preconnect"[\s\S]*?<\/style>/i, "")
-      .slice(0, 26000);
+      .slice(0, 28000);
     return `EXISTING APPLICATION FOR "${params.previousBrand || "Project"}":
 ${cleanPrev}${historyBlock}
 
 USER FOLLOW-UP EDIT REQUEST:
 ${originalBlock}
 
-Apply EVERY requested change accurately while preserving 3D inspection, HD photos, 100% responsiveness, and working JS interactivity. Return updated <META>{...}</META> and complete updated <HTML>...</HTML>.`;
+Apply EVERY requested change accurately while preserving 3D inspection, maps, HD photos, Lucide icons, Chart.js, 100% responsiveness, and working JS interactivity. Return updated <META>{...}</META> and complete updated <HTML>...</HTML>.`;
   }
 
   return `${originalBlock}${refBlock}
 
-Build a 100% accurate, ultra-polished UI/UX, responsive, interactive product with an exact data-img-query="..." on EVERY <img> matching that specific card/item and an exact data-3d-query="..." on any 3D container. Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
+Build an Awwwards Site-of-the-Year caliber, 100% accurate, ultra-polished, responsive, interactive product — with Lucide icons (zero clunky emojis), exact data-img-query="..." on EVERY static <img> (and imgQuery on every JS item), exact data-3d-query="..." on any 3D container, Chart.js where charts fit, and /api/maps/tile/ where maps fit. Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
 }
 
 function parseMetaAndHtml(rawText: string): Partial<LlmSiteOutput> | null {
@@ -476,24 +613,77 @@ function parseMetaAndHtml(rawText: string): Partial<LlmSiteOutput> | null {
   return { ...meta, html };
 }
 
-async function callGemini(system: string, user: string): Promise<string | null> {
+async function callAnthropic(system: string, user: string): Promise<string | null> {
+  const key = process.env.ANTHROPIC_API_KEY?.trim();
+  if (!key) return null;
+  const model = process.env.ANTHROPIC_MODEL?.trim() || "claude-sonnet-4-20250514";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 58000);
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 16000,
+        temperature: 0.65,
+        system,
+        messages: [{ role: "user", content: user }],
+      }),
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const blocks = Array.isArray(data?.content) ? data.content : [];
+    const text = blocks
+      .filter((b: { type?: string; text?: string }) => b.type === "text" && typeof b.text === "string")
+      .map((b: { text: string }) => b.text)
+      .join("");
+    return text.trim() || null;
+  } catch {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function callGemini(
+  system: string,
+  user: string,
+  fastMode = false
+): Promise<{ text: string; model: string } | null> {
   const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) return null;
 
-  const models = [
-    process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
-    "gemini-3.1-flash-lite",
-    "gemini-3.5-flash",
-  ];
+  // Primary = FULL Flagship Gemini 3 Flash with real LOW design reasoning & 24K output tokens!
+  // Fallbacks = Gemini 3.5 Flash & Gemini 3.5 Flash-Lite
+  const attempts: { model: string; thinkingLevel: "LOW" | "MINIMAL"; timeoutMs: number }[] = fastMode
+    ? [
+        { model: "gemini-3-flash-preview", thinkingLevel: "MINIMAL", timeoutMs: 32000 },
+        { model: "gemini-3.5-flash-lite", thinkingLevel: "MINIMAL", timeoutMs: 28000 },
+      ]
+    : [
+        {
+          model: process.env.GEMINI_MODEL?.trim() || "gemini-3-flash-preview",
+          thinkingLevel: "LOW",
+          timeoutMs: 55000,
+        },
+        { model: "gemini-3.5-flash", thinkingLevel: "MINIMAL", timeoutMs: 42000 },
+        { model: "gemini-3.5-flash-lite", thinkingLevel: "MINIMAL", timeoutMs: 34000 },
+      ];
 
-  for (const model of models) {
+  for (const att of attempts) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 34000);
+    const timer = setTimeout(() => controller.abort(), att.timeoutMs);
 
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-          model
+          att.model
         )}:generateContent?key=${encodeURIComponent(key)}`,
         {
           method: "POST",
@@ -503,9 +693,9 @@ async function callGemini(system: string, user: string): Promise<string | null> 
             systemInstruction: { parts: [{ text: system }] },
             contents: [{ role: "user", parts: [{ text: user }] }],
             generationConfig: {
-              temperature: 0.7,
-              maxOutputTokens: 14000,
-              thinkingConfig: { thinkingLevel: "MINIMAL" },
+              temperature: 0.72,
+              maxOutputTokens: 24000,
+              thinkingConfig: { thinkingLevel: att.thinkingLevel },
             },
           }),
         }
@@ -522,7 +712,7 @@ async function callGemini(system: string, user: string): Promise<string | null> 
           )
           .map((p: { text: string }) => p.text)
           .join("");
-        if (combined.trim()) return combined;
+        if (combined.trim()) return { text: combined, model: att.model };
       }
     } catch {
       clearTimeout(timer);
@@ -540,7 +730,7 @@ async function callOpenAiCompatible(params: {
   extraHeaders?: Record<string, string>;
 }): Promise<string | null> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 36000);
+  const timer = setTimeout(() => controller.abort(), 50000);
   try {
     const res = await fetch(params.url, {
       method: "POST",
@@ -553,7 +743,7 @@ async function callOpenAiCompatible(params: {
       body: JSON.stringify({
         model: params.model,
         temperature: 0.7,
-        max_tokens: 10000,
+        max_tokens: 16000,
         messages: [
           { role: "system", content: params.system },
           { role: "user", content: params.user },
@@ -568,6 +758,53 @@ async function callOpenAiCompatible(params: {
     clearTimeout(timer);
     return null;
   }
+}
+
+async function invokeActiveProvider(
+  provider: LlmProviderName,
+  system: string,
+  user: string,
+  fastMode = false
+): Promise<string | null> {
+  if (provider === "claude-sonnet-4") {
+    return callAnthropic(system, user);
+  }
+  if (provider === "gemini-3-flash") {
+    const res = await callGemini(system, user, fastMode);
+    return res?.text ?? null;
+  }
+  if (provider === "openai-gpt-4.1") {
+    return callOpenAiCompatible({
+      url: "https://api.openai.com/v1/chat/completions",
+      apiKey: process.env.OPENAI_API_KEY!.trim(),
+      model: process.env.OPENAI_MODEL?.trim() || "gpt-4.1",
+      system,
+      user,
+    });
+  }
+  if (provider === "openrouter") {
+    return callOpenAiCompatible({
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      apiKey: process.env.OPENROUTER_API_KEY!.trim(),
+      model: process.env.OPENROUTER_MODEL?.trim() || "anthropic/claude-sonnet-4",
+      system,
+      user,
+      extraHeaders: {
+        "HTTP-Referer": "https://vrmaniaq8.com",
+        "X-Title": "VR Mania Labs AI Builder",
+      },
+    });
+  }
+  if (provider === "groq-llama-3.3-70b") {
+    return callOpenAiCompatible({
+      url: "https://api.groq.com/openai/v1/chat/completions",
+      apiKey: process.env.GROQ_API_KEY!.trim(),
+      model: "llama-3.3-70b-versatile",
+      system,
+      user,
+    });
+  }
+  return null;
 }
 
 export async function generateSiteWithRealLlm(params: {
@@ -597,52 +834,19 @@ export async function generateSiteWithRealLlm(params: {
     chatHistory: params.chatHistory,
   });
 
-  let raw: string | null = null;
-
-  if (provider === "gemini-3.5-flash") {
-    raw = await callGemini(system, user);
-  } else if (provider === "groq-llama-3.3-70b") {
-    raw = await callOpenAiCompatible({
-      url: "https://api.groq.com/openai/v1/chat/completions",
-      apiKey: process.env.GROQ_API_KEY!.trim(),
-      model: "llama-3.3-70b-versatile",
-      system,
-      user,
-    });
-  } else if (provider === "openrouter") {
-    raw = await callOpenAiCompatible({
-      url: "https://openrouter.ai/api/v1/chat/completions",
-      apiKey: process.env.OPENROUTER_API_KEY!.trim(),
-      model: process.env.OPENROUTER_MODEL?.trim() || "google/gemini-2.5-flash",
-      system,
-      user,
-      extraHeaders: {
-        "HTTP-Referer": "https://vrmaniaq8.com",
-        "X-Title": "VR Mania Labs AI Builder",
-      },
-    });
-  } else if (provider === "openai-gpt-4o-mini") {
-    raw = await callOpenAiCompatible({
-      url: "https://api.openai.com/v1/chat/completions",
-      apiKey: process.env.OPENAI_API_KEY!.trim(),
-      model: process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini",
-      system,
-      user,
-    });
-  }
-
+  const raw = await invokeActiveProvider(provider, system, user, false);
   if (!raw) return null;
   const parsed = parseMetaAndHtml(raw);
   if (!parsed || !parsed.html) return null;
 
-  // SELF-HEALING VERIFICATION LOOP (Like Antigravity / Cursor: verify JS syntax & onclick bindings before shipping!)
+  // SELF-HEALING VERIFICATION LOOP (across ALL providers: verify JS syntax & onclick bindings before shipping!)
   let finalHtml = parsed.html;
   let selfHealed = false;
   const audit = auditGeneratedHtmlJs(finalHtml);
-  if (!audit.ok && provider === "gemini-3.5-flash") {
-    const repairSystem = `You are a Principal Frontend Debugger. Fix ALL JavaScript SyntaxErrors and missing onclick functions in the HTML below while preserving 100% of the visual UI/UX and [data-vrm-3d] / {{IMG_*}} tokens. Return ONLY the repaired <HTML><!DOCTYPE html>...</HTML>.`;
-    const repairUser = `DETECTED JS BUGS TO FIX:\n- ${audit.issues.join("\n- ")}\n\nBROKEN HTML:\n${finalHtml.slice(0, 26000)}`;
-    const repairedRaw = await callGemini(repairSystem, repairUser);
+  if (!audit.ok) {
+    const repairSystem = `You are a Principal Frontend Debugger. Fix ALL JavaScript SyntaxErrors and missing onclick functions in the HTML below while preserving 100% of the visual UI/UX, Lucide icons, Chart.js, Leaflet maps, [data-vrm-3d] containers, and {{IMG_*}} / data-img-query attributes. Return ONLY the repaired <HTML><!DOCTYPE html>...</HTML>.`;
+    const repairUser = `DETECTED JS BUGS TO FIX:\n- ${audit.issues.join("\n- ")}\n\nBROKEN HTML:\n${finalHtml.slice(0, 32000)}`;
+    const repairedRaw = await invokeActiveProvider(provider, repairSystem, repairUser, true);
     if (repairedRaw) {
       const repairedParsed = parseMetaAndHtml(repairedRaw);
       if (repairedParsed?.html) {
@@ -663,7 +867,7 @@ export async function generateSiteWithRealLlm(params: {
     ).slice(0, 64),
     assistantReply: String(
       parsed.assistantReply ||
-        "Built your interactive product live. Click around or ask me to modify anything!"
+        "Built your flagship interactive product live. Click around or ask me to refine anything!"
     ),
     primaryColor: /^#[0-9a-f]{6}$/i.test(String(parsed.primaryColor || ""))
       ? String(parsed.primaryColor).toUpperCase()
@@ -688,7 +892,7 @@ export async function generateSiteWithRealLlm(params: {
         ? Object.fromEntries(
             Object.entries(parsed.imageQueries)
               .filter(([k, v]) => /^IMG_[A-Z0-9_]+$/.test(k) && typeof v === "string")
-              .slice(0, 8)
+              .slice(0, 12)
           )
         : {},
     model3dQueries:
@@ -709,20 +913,20 @@ export async function generateSiteWithRealLlm(params: {
                 ? f.action
                 : "CREATE",
             summary: String(f.summary || "Generated module"),
-            lines: Number(f.lines) || 120,
+            lines: Number(f.lines) || 160,
           }))
         : [
             {
               path: "src/styles/design-system.css",
               action: params.previousHtml ? "UPDATE" : "CREATE",
-              summary: "Responsive layout & glass tokens",
-              lines: 120,
+              summary: "Editorial typography, glass depth & motion tokens",
+              lines: 165,
             },
             {
               path: "src/app/AppShell.tsx",
               action: params.previousHtml ? "UPDATE" : "CREATE",
               summary: `${resolvedType} interactive architecture`,
-              lines: 185,
+              lines: 240,
             },
           ],
     html: finalHtml,

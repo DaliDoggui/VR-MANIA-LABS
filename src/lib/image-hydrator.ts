@@ -120,6 +120,49 @@ async function verifyImageReachable(url: string): Promise<string | null> {
   }
 }
 
+async function searchUnsplashOfficial(query: string): Promise<string[]> {
+  const key = process.env.UNSPLASH_ACCESS_KEY?.trim();
+  if (!key) return [];
+  try {
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 2800);
+    const res = await fetch(
+      `https://api.unsplash.com/search/photos?query=${encodeURIComponent(
+        query
+      )}&per_page=8&orientation=landscape&content_filter=high`,
+      {
+        signal: controller.signal,
+        headers: {
+          Authorization: `Client-ID ${key}`,
+          "Accept-Version": "v1",
+        },
+      }
+    );
+    clearTimeout(t);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const tokens = extractCoreTokens(query);
+    return (data.results || [])
+      .map(
+        (p: {
+          alt_description?: string;
+          description?: string;
+          urls?: { regular?: string; full?: string };
+        }) => {
+          const url = p.urls?.regular || p.urls?.full || "";
+          const desc = `${p.alt_description || ""} ${p.description || ""}`;
+          const rel = scorePhotoRelevance(tokens, url, desc);
+          return { url, ...rel };
+        }
+      )
+      .filter((x: { url: string; hits: number }) => Boolean(x.url) && x.hits > 0)
+      .sort((a: { score: number }, b: { score: number }) => b.score - a.score)
+      .map((x: { url: string }) => x.url);
+  } catch {
+    return [];
+  }
+}
+
 async function searchPexels(query: string): Promise<string[]> {
   const key = process.env.PEXELS_API_KEY?.trim();
   if (!key) return [];
@@ -372,8 +415,11 @@ async function resolveCandidatesForQuery(rawQuery: string): Promise<string[]> {
   const cached = queryCache.get(cacheKey);
   if (cached && cached.length > 0) return cached;
 
-  // 1. Pexels Studio (if API key configured)
-  let urls = await searchPexels(cleaned);
+  // 1. Official Unsplash & Pexels Studio APIs (if keys configured — ultra-clean Awwwards photography)
+  let urls = await searchUnsplashOfficial(cleaned);
+  if (urls.length === 0) {
+    urls = await searchPexels(cleaned);
+  }
 
   // 2. Bing Large+Landscape+Photo-Only Exact-Subject Search (primary — fast, zero vqd throttle, 28 scored results!)
   if (urls.length === 0) {
