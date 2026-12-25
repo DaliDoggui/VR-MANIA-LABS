@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        font-family: Inter, system-ui, sans-serif;
+        background: #08090f;
+        color: #f8fafc;
+        margin: 0;
+        padding: 16px;
+      }
+      h3 { margin: 0 0 6px; font-size: 14px; color: #00e5ff; }
+      p { margin: 0 0 12px; font-size: 12px; color: #94a3b8; }
+      textarea {
+        width: 100%;
+        height: 170px;
+        box-sizing: border-box;
+        background: #0f111c;
+        color: #e2e8f0;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        padding: 10px;
+        font-family: monospace;
+        font-size: 11px;
+      }
+      button {
+        margin-top: 12px;
+        width: 100%;
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #751fff, #00e5ff);
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #status { margin-top: 8px; font-size: 11px; color: #34d399; }
+    </style>
+  </head>
+  <body>
+    <h3>VR Mania Labs — Figma Blueprint Bridge</h3>
+    <p>Paste the client Blueprint JSON copied from VR Mania Admin CRM to generate editable Desktop, Mobile &amp; POS artboards.</p>
+    <textarea id="json" placeholder='{"brandName":"...","primaryColor":"#751FFF",...}'></textarea>
+    <button id="run">Generate Editable Figma Artboards</button>
+    <div id="status"></div>
+    <script>
+      document.getElementById("run").onclick = () => {
+        const payload = document.getElementById("json").value.trim();
+        if (!payload) return;
+        parent.postMessage({ pluginMessage: { type: "import-blueprint", payload } }, "*");
+      };
+      window.onmessage = (e) => {
+        const msg = e.data.pluginMessage;
+        if (!msg) return;
+        document.getElementById("status").textContent = msg.ok
+          ? "Created " + msg.count + " artboards on your Figma canvas."
+          : "Error: " + msg.error;
+      };
+    </script>
+  </body>
+</html>

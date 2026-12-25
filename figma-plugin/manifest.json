@@ -1,0 +1,9 @@
+{
+  "name": "VR Mania Labs — AI Blueprint to Figma",
+  "id": "vrmania-labs-blueprint-importer",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page"
+}

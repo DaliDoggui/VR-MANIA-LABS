@@ -1,0 +1,351 @@
+import crypto from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { INDUSTRIES } from "@/data/catalog";
+import { analyzeBusinessPrompt } from "@/lib/ai-consultant";
+import type {
+  AiSiteBuildResponse,
+  GeneratedSiteSpec,
+  SiteSectionType,
+} from "@/lib/ai-site-builder";
+import {
+  detectActiveLlmProvider,
+  generateSiteWithRealLlm,
+} from "@/lib/llm-coder";
+import { hydrateHtmlWithRealPhotos } from "@/lib/image-hydrator";
+import { calculatePricing } from "@/lib/pricing-engine";
+import { parsePromptHints, researchOnlineInspiration } from "@/lib/web-research";
+import type { FigmaConceptionSpec, OnlineInspirationRef } from "@/types/forge";
+
+const ipBuckets = new Map<string, { count: number; resetAt: number }>();
+const MAX_REQUESTS_PER_HOUR = 45;
+
+export async function GET() {
+  const provider = detectActiveLlmProvider();
+  return NextResponse.json({
+    connected: provider !== "none",
+    provider,
+  });
+}
+
+function buildFigmaFromLlm(params: {
+  brandName: string;
+  version: number;
+  primaryColor: string;
+  secondaryColor: string;
+  theme: "dark" | "light";
+  sections: string[];
+}): FigmaConceptionSpec {
+  const isLight = params.theme === "light";
+  return {
+    documentName: `${params.brandName} v${params.version} — AI Figma Architecture.fig`,
+    gridSystem: "12-Col Fluid · 8pt Auto-Layout",
+    radiusToken: "16px / 24px",
+    componentCount: 12 + params.sections.length * 2,
+    colorTokens: [
+      { name: "brand/primary", role: "Primary CTA & Accent", hex: params.primaryColor },
+      { name: "brand/secondary", role: "Secondary Accent", hex: params.secondaryColor },
+      { name: "surface/canvas", role: "Base Viewport", hex: isLight ? "#F8FAFC" : "#07090F" },
+      { name: "surface/card", role: "Elevated Surface", hex: isLight ? "#FFFFFF" : "#0F1320" },
+      { name: "text/primary", role: "Primary Copy", hex: isLight ? "#0F172A" : "#F8FAFC" },
+      { name: "status/live", role: "Live Sync", hex: "#10B981" },
+    ],
+    typographyScale: [
+      { style: "Display / Hero", font: "Space Grotesk / Cairo", size: "52px", weight: "700 Bold", lineHeight: "1.08" },
+      { style: "H1 / Section", font: "Space Grotesk / Cairo", size: "32px", weight: "700 Bold", lineHeight: "1.18" },
+      { style: "H2 / Card", font: "Inter / Cairo", size: "18px", weight: "600 SemiBold", lineHeight: "1.30" },
+      { style: "Body / UI", font: "Inter / Cairo", size: "15px", weight: "400 Regular", lineHeight: "1.60" },
+      { style: "Mono / Meta", font: "JetBrains Mono", size: "12px", weight: "500 Medium", lineHeight: "1.40" },
+    ],
+    artboards: [
+      {
+        id: "ab-desktop",
+        code: "01",
+        name: "Desktop Flagship",
+        viewport: "1440 × 900",
+        width: 1440,
+        height: 900,
+        autoLayout: "Vertical · 12-Col Responsive",
+        layers: params.sections.slice(0, 6).map((s) => ({
+          name: `Section / ${s}`,
+          type: "COMPONENT",
+          spec: `Live LLM Section · ${params.theme.toUpperCase()}`,
+        })),
+      },
+      {
+        id: "ab-mobile",
+        code: "02",
+        name: "Mobile Native",
+        viewport: "390 × 844",
+        width: 390,
+        height: 844,
+        autoLayout: "Vertical · Mobile Stack",
+        layers: [
+          { name: "Header / Sticky Mobile", type: "COMPONENT", spec: "H 56px" },
+          { name: "Hero / Mobile Focus", type: "FRAME", spec: "1-Col Responsive" },
+          { name: "Interactive / Core Flow", type: "INSTANCE", spec: "Touch Optimized" },
+        ],
+      },
+      {
+        id: "ab-ops",
+        code: "03",
+        name: "Owner & Ops Dashboard",
+        viewport: "1024 × 768",
+        width: 1024,
+        height: 768,
+        autoLayout: "Sidebar + Live Telemetry",
+        layers: [
+          { name: "KPI Strip / Live Metrics", type: "COMPONENT", spec: "Realtime Sync" },
+          { name: "Orders & Leads Queue", type: "FRAME", spec: "Live CRM Stream" },
+        ],
+      },
+    ],
+    userFlow: [
+      { from: "01 Desktop / 02 Mobile", to: "Interactive Core Action", trigger: "User Click" },
+      { from: "Interactive Core Action", to: "Confirmation & WhatsApp", trigger: "Submit" },
+      { from: "Confirmation", to: "03 Owner & Ops Dashboard", trigger: "Live Sync" },
+    ],
+  };
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      "local-client";
+    const now = Date.now();
+    const bucket = ipBuckets.get(ip);
+    if (bucket && now < bucket.resetAt) {
+      if (bucket.count >= MAX_REQUESTS_PER_HOUR) {
+        return NextResponse.json(
+          {
+            error:
+              "Hourly AI Studio build limit reached. Contact VR Mania Labs for unlimited sessions.",
+          },
+          { status: 429 }
+        );
+      }
+      bucket.count += 1;
+    } else {
+      ipBuckets.set(ip, { count: 1, resetAt: now + 60 * 60 * 1000 });
+    }
+
+    const body = (await request.json()) as {
+      prompt?: string;
+      currentSpec?: GeneratedSiteSpec | null;
+      previousHtml?: string | null;
+      existingImages?: Record<string, string>;
+      chatHistory?: { role: "user" | "assistant"; content: string }[];
+      explicitBrandName?: string;
+      explicitPrimary?: string;
+      explicitSecondary?: string;
+    };
+
+    const cleanPrompt = (body.prompt || "").trim();
+    if (!cleanPrompt) {
+      return NextResponse.json(
+        { error: "Please enter a prompt describing what to build or edit." },
+        { status: 400 }
+      );
+    }
+
+    const activeProvider = detectActiveLlmProvider();
+    if (activeProvider === "none") {
+      return NextResponse.json(
+        {
+          llmRequired: true,
+          error:
+            "No live LLM API key is connected yet. Add a FREE GEMINI_API_KEY (from aistudio.google.com/apikey) or GROQ_API_KEY (from console.groq.com/keys) into .env.local so the AI builds 100% custom sites matching every prompt.",
+        },
+        { status: 503 }
+      );
+    }
+
+    const start = Date.now();
+    const nextVersion = (body.currentSpec?.version ?? 0) + 1;
+    const isFollowUp = Boolean(body.previousHtml && body.currentSpec);
+
+    const intent = analyzeBusinessPrompt(cleanPrompt);
+    const hints = parsePromptHints(
+      cleanPrompt,
+      body.explicitBrandName || body.currentSpec?.brandName,
+      intent.industry
+    );
+
+    // Run live web inspiration search on new projects
+    let onlineReferences: OnlineInspirationRef[] = [];
+    if (!isFollowUp) {
+      const research = await researchOnlineInspiration({
+        searchQuery: hints.searchQuery,
+        industry: intent.industry,
+      });
+      onlineReferences = research.references;
+    }
+
+    // Call the REAL LLM to write / edit bespoke HTML+CSS+JS code for this exact prompt
+    const llmResult = await generateSiteWithRealLlm({
+      prompt: body.explicitBrandName
+        ? `${cleanPrompt}\nBrand Name: ${body.explicitBrandName}\nPrimary Color: ${body.explicitPrimary || ""}\nSecondary Color: ${body.explicitSecondary || ""}`
+        : cleanPrompt,
+      version: nextVersion,
+      previousHtml: isFollowUp ? body.previousHtml : null,
+      previousBrand: body.currentSpec?.brandName ?? body.explicitBrandName ?? null,
+      references: onlineReferences,
+      chatHistory: body.chatHistory,
+    });
+
+    if (!llmResult) {
+      return NextResponse.json(
+        {
+          error: `The connected LLM (${activeProvider}) timed out or returned invalid output. Please check your API key quota or retry your prompt.`,
+        },
+        { status: 502 }
+      );
+    }
+
+    // Hydrate {{IMG_HERO}}, {{IMG_1}}..{{IMG_5}} tokens with real verified HD online photography
+    const hydrated = await hydrateHtmlWithRealPhotos({
+      html: llmResult.html,
+      imageQueries: llmResult.imageQueries,
+      existingImages: body.existingImages,
+    });
+
+    const profile =
+      INDUSTRIES.find((i) => i.id === intent.industry) ?? INDUSTRIES[0];
+    const services = Array.from(
+      new Set([
+        ...profile.recommendedServices,
+        ...(intent.needsAi ? (["ai"] as const) : []),
+        ...(intent.needsMobile ? (["mobile"] as const) : []),
+      ])
+    ).slice(0, 3);
+    const features = Array.from(
+      new Set([...profile.recommendedFeatures, "web-custom-ui", "web-multilingual"])
+    );
+
+    const pricingKwd = calculatePricing({
+      selectedServices: services,
+      selectedFeatures: features,
+      branches: 1,
+      currency: "KWD",
+    });
+    const pricingAed = calculatePricing({
+      selectedServices: services,
+      selectedFeatures: features,
+      branches: 1,
+      currency: "AED",
+    });
+
+    const sessionId =
+      body.currentSpec?.sessionId ||
+      `VRM-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+
+    const figmaConception = buildFigmaFromLlm({
+      brandName: llmResult.brandName,
+      version: nextVersion,
+      primaryColor: llmResult.primaryColor,
+      secondaryColor: llmResult.secondaryColor,
+      theme: llmResult.theme,
+      sections: llmResult.sections,
+    });
+
+    const spec: GeneratedSiteSpec = {
+      version: nextVersion,
+      sessionId,
+      brandName: llmResult.brandName,
+      industry: intent.industry,
+      city: body.currentSpec?.city || "Kuwait City",
+      language: llmResult.language,
+      theme: llmResult.theme,
+      style: "futuristic",
+      primaryColor: llmResult.primaryColor,
+      secondaryColor: llmResult.secondaryColor,
+      fontFamily: "sans",
+      navLinks: llmResult.sections.slice(0, 4),
+      heroBadge: `${llmResult.brandName} · Built by ${llmResult.provider}`,
+      heroHeadline: llmResult.headline,
+      heroSubheadline: llmResult.subheadline,
+      primaryCta: llmResult.language === "ar" ? "ابدأ الآن" : "Get Started",
+      secondaryCta: llmResult.language === "ar" ? "اكتشف المزيد" : "Explore",
+      promoBanner: null,
+      interactiveMode: "booking",
+      stats: [
+        { value: "< 0.6s", label: "Speed" },
+        { value: "100%", label: "Custom AI" },
+        { value: "24/7", label: "Live Ready" },
+      ],
+      catalogTitle: llmResult.brandName,
+      catalogSubtitle: llmResult.subheadline,
+      items: [],
+      features: [],
+      pricingTiers: [],
+      testimonials: [],
+      faqs: [],
+      sections: llmResult.sections as SiteSectionType[],
+      bookingSlots: [],
+      recommendedServices: services,
+      recommendedFeatures: features,
+    };
+
+    const responsePayload: AiSiteBuildResponse & {
+      llmProvider: string;
+      resolvedImages: Record<string, string>;
+    } = {
+      spec,
+      previewHtml: hydrated.html,
+      assistantReply: llmResult.assistantReply,
+      changedSummary: llmResult.fileSteps.map((f) => `${f.action} ${f.path}`),
+      fileSteps: [
+        ...(onlineReferences.length > 0
+          ? [
+              {
+                path: "research/online-inspiration.json",
+                action: "INSPECT" as const,
+                summary: `Analyzed ${onlineReferences.map((r) => r.domain).join(", ")}`,
+                lines: 42,
+              },
+            ]
+          : []),
+        ...(hydrated.photoCount > 0
+          ? [
+              {
+                path: `assets/hd-photography (${hydrated.photoCount} photos)`,
+                action: "CREATE" as const,
+                summary: `Verified live HD online visuals injected`,
+                lines: hydrated.photoCount * 12,
+              },
+            ]
+          : []),
+        ...llmResult.fileSteps,
+        {
+          path: `figma/${llmResult.brandName.replace(/\s+/g, "_")}_v${nextVersion}.fig`,
+          action: isFollowUp ? ("UPDATE" as const) : ("CREATE" as const),
+          summary: `Synced Figma Board (${figmaConception.artboards.length} artboards)`,
+          lines: 120,
+        },
+      ],
+      onlineReferences,
+      searchQuery: hints.searchQuery,
+      figmaConception,
+      pricingKwd,
+      pricingAed,
+      generationMs: Math.max(200, Date.now() - start),
+      generatedBy: llmResult.provider,
+      llmProvider: llmResult.provider,
+      resolvedImages: hydrated.resolvedImages,
+    };
+
+    return NextResponse.json(responsePayload, {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-VRMania-Protection": "inspect-only-sandbox",
+      },
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Unexpected error during LLM code generation. Please retry." },
+      { status: 500 }
+    );
+  }
+}
