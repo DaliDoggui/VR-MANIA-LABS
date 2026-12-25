@@ -63,7 +63,7 @@ export default function RootLayout({
           <AmbientField />
           <div className="studio-grain fixed inset-0 z-0" aria-hidden="true" />
           <Navbar />
-          <main className="relative z-10">{children}</main>
+          <main className="relative">{children}</main>
         </PlatformProvider>
       </body>
     </html>
