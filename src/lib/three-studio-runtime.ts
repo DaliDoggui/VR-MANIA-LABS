@@ -4,12 +4,14 @@
  * or uses Three.js. Supports 360° drag orbit, zoom, auto-spin, wireframe X-ray,
  * live material color swatches, and 9 multi-mesh PBR 3D models at 60 FPS.
  */
+export const THREE_CDN_HEAD_TAG = `<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>`;
+
 export const THREE_STUDIO_RUNTIME_SNIPPET = `
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (function(){
-  if (typeof window.THREE === "undefined") return;
-  var THREE = window.THREE;
+  function boot3D(){
+    if (typeof window.THREE === "undefined") return;
+    var THREE = window.THREE;
 
   function buildProceduralModel(kind, mainHex, accentHex) {
     var root = new THREE.Group();
@@ -384,7 +386,13 @@ export const THREE_STUDIO_RUNTIME_SNIPPET = `
     animate();
   }
 
-  window.VRMania3D = { mount: mount3DStudio };
-  document.querySelectorAll("[data-vrm-3d]").forEach(mount3DStudio);
+    window.VRMania3D = { mount: mount3DStudio };
+    document.querySelectorAll("[data-vrm-3d]").forEach(mount3DStudio);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot3D);
+  } else {
+    boot3D();
+  }
 })();
 </script>`;

@@ -1,6 +1,9 @@
 import type { OnlineInspirationRef } from "@/types/forge";
 import type { ThemeMode } from "@/types/platform";
-import { THREE_STUDIO_RUNTIME_SNIPPET } from "@/lib/three-studio-runtime";
+import {
+  THREE_CDN_HEAD_TAG,
+  THREE_STUDIO_RUNTIME_SNIPPET,
+} from "@/lib/three-studio-runtime";
 
 export type LlmProviderName =
   | "gemini-3.5-flash"
@@ -188,8 +191,11 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
 })();
 </script>`;
 
-  var uses3D = /data-vrm-3d|VRMania3D|\bTHREE\./i.test(rawHtml);
-  var threeInject = uses3D ? THREE_STUDIO_RUNTIME_SNIPPET : "";
+  const uses3D = /data-vrm-3d|VRMania3D|\bTHREE\./i.test(rawHtml);
+  const fullHeadInject = uses3D ? `${THREE_CDN_HEAD_TAG}\n${headInject}` : headInject;
+  const fullBodyInject = uses3D
+    ? `${THREE_STUDIO_RUNTIME_SNIPPET}\n${bodyInject}`
+    : bodyInject;
 
   let html = rawHtml
     .trim()
@@ -197,20 +203,36 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
     .replace(/\s*```$/i, "")
     .trim();
 
+  // Safety: close any unclosed <script> tag if the model cut off mid-script so injected runtimes NEVER hit SyntaxError
+  const openScripts = (html.match(/<script\b[^>]*>/gi) || []).length;
+  const closeScripts = (html.match(/<\/script>/gi) || []).length;
+  if (openScripts > closeScripts) {
+    html += "\n</script>";
+  }
+
   if (!/<html[\s>]/i.test(html)) {
-    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${headInject}</head><body>${html}${threeInject}${bodyInject}</body></html>`;
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${fullHeadInject}</head><body>${html}${fullBodyInject}</body></html>`;
   }
 
-  if (/<\/head>/i.test(html)) {
-    html = html.replace(/<\/head>/i, `${headInject}\n</head>`);
+  // Use lastIndexOf (NEVER .replace) so string literals inside JS can never be corrupted
+  const headCloseIdx = html.toLowerCase().lastIndexOf("</head>");
+  if (headCloseIdx !== -1) {
+    html =
+      html.slice(0, headCloseIdx) +
+      `${fullHeadInject}\n` +
+      html.slice(headCloseIdx);
   } else {
-    html = `${headInject}\n${html}`;
+    html = `${fullHeadInject}\n${html}`;
   }
 
-  if (/<\/body>/i.test(html)) {
-    html = html.replace(/<\/body>/i, `${threeInject}\n${bodyInject}\n</body>`);
+  const bodyCloseIdx = html.toLowerCase().lastIndexOf("</body>");
+  if (bodyCloseIdx !== -1) {
+    html =
+      html.slice(0, bodyCloseIdx) +
+      `${fullBodyInject}\n` +
+      html.slice(bodyCloseIdx);
   } else {
-    html = `${html}\n${threeInject}\n${bodyInject}`;
+    html = `${html}\n${fullBodyInject}`;
   }
 
   return html;
@@ -288,10 +310,10 @@ CRITICAL ENGINEERING, 3D & UI/UX RULES (NEVER VIOLATE):
 1. LASER ACCURACY TO THE ORIGINAL USER PROMPT (#1 RULE):
    - Follow EVERY SINGLE REQUIREMENT in the ORIGINAL USER PROMPT verbatim! Exact brand name, exact products/items, exact features, exact currency, exact city, exact theme/colors, and exact language! NEVER swap in unrelated industries or ignore a feature the user requested.
 2. BUILT-IN 3D MODEL INSPECTOR STUDIO (3D-FRIENDLY!):
-   - Whenever the user asks for 3D models, 3D inspection, product showcase, cars, watches, real estate, VR headsets, phones, perfumes, coffee, sneakers, or futuristic SaaS/AI, embed a REAL interactive 360° Three.js PBR 3D Inspector using:
+   - Whenever the user asks for 3D models, 3D inspection, product showcase, cars, watches, real estate, VR headsets, phones, perfumes, coffee, sneakers, or futuristic SaaS/AI, embed a REAL interactive 360° Three.js PBR 3D Inspector using an EMPTY self-mounting container:
      <div data-vrm-3d="MODEL_TYPE" data-color="#HEX" data-accent="#HEX" data-title="Model Name" data-swatches="#HEX1,#HEX2,#HEX3,#HEX4" style="height:380px;width:100%;"></div>
    - Available built-in multi-mesh PBR 3D models: "supercar", "watch", "architecture", "vr-headset", "device", "bottle", "coffee", "sneaker", "globe".
-   - Visitors can drag 360°, scroll-zoom, toggle Wireframe X-Ray Mesh, Auto-Spin, and live-recolor the 3D model! You may ALSO pair multiple tabs/buttons that update the 3D stage or combine it with Three.js (window.THREE is auto-loaded!).
+   - IMPORTANT: Leave the [data-vrm-3d] div EMPTY — our built-in Three.js Studio Runtime AUTOMATICALLY renders the interactive 60 FPS 3D WebGL canvas + Drag 360° orbit + Spin + X-Ray Mesh + Zoom + Reset + Live Color Swatches inside it! Do NOT write manual Three.js init or duplicate external wireframe/color buttons targeting that div.
 3. ACCURATE HD PHOTOGRAPHY TOKENS (EXACT SUBJECT MATCH):
    - Use {{IMG_HERO}}, {{IMG_1}}, {{IMG_2}}, {{IMG_3}}, {{IMG_4}}, {{IMG_5}} inside <img src="{{IMG_...}}" alt="Exact Subject" />.
    - In <META> "imageQueries", write EXACT, SPECIFIC English Wikipedia/editorial subjects matching each card (e.g. "Lamborghini Revuelto", "Ferrari SF90 Stradale", "Porsche 911", "Rolex watch", "Sushi platter", "Latte art", "Dubai Marina", "Virtual reality headset") — NEVER vague words like "modern" or "luxury"!
