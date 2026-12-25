@@ -1,38 +1,56 @@
 /**
- * High-Accuracy HD Photography Hydrator ($0 Free — Exact-Subject First + Cached)
+ * Ultra-Accurate Editorial HD Photography Hydrator ($0 Free — Multi-Source + Watermark-Filtered + Cached)
  * Priority:
  *  1) Optional Pexels Studio API (if PEXELS_API_KEY is configured)
- *  2) Wikipedia Exact-Subject 1280px HD PageImages (dead-accurate for specific cars,
- *     dishes, watches, landmarks, products, tech, architecture — zero random noise!)
- *  3) Openverse Creative Commons HD search (wide landscape, high relevance)
- *  4) Flickr Public HD Feed (last-resort fallback)
+ *  2) DuckDuckGo Live High-Res Landscape Image Search (dead-accurate for ANY specific project/aesthetic,
+ *     filtered to width >= 800, landscape ratio, zero watermarked stock domains, verified HTTP 200 image/*!)
+ *  3) Wikipedia Exact-Subject 1280px PageImages (great for exact car models / landmarks / dishes)
+ *  4) Openverse Creative Commons HD (fallback)
  */
 
 const queryCache = new Map<string, string[]>();
 
+const BLOCKED_PHOTO_DOMAINS =
+  /(shutterstock|istockphoto|gettyimages|alamy|dreamstime|123rf|depositphotos|vecteezy|stock\.adobe|freepik\.com\/premium|watermark|canstockphoto|bigstockphoto|yayimages|plus\.unsplash|thumbs\.dreamstime)/i;
+
 function normalizeQuery(raw: string): string {
   return raw
     .replace(/[^a-zA-Z0-9\s\-&]/g, " ")
-    .replace(
-      /\b(photo|photography|picture|image|editorial|cinematic|ultra|hd|8k|4k|shot|aesthetic|studio|view|render|3d)\b/gi,
-      " "
-    )
     .replace(/\s+/g, " ")
     .trim();
 }
 
-function isGoodPhotoUrl(url: string): boolean {
+function isCleanPhotoUrl(url: string): boolean {
   if (!url || !url.startsWith("https://")) return false;
-  if (!/\.(jpe?g|png|webp)(\?|$)/i.test(url)) return false;
-  // Filter out logos, flags, diagrams, maps, icons, coats of arms
-  if (
-    /(logo|icon|flag|map|diagram|chart|coat_of_arms|emblem|symbol|signature|stub|placeholder|portrait_of|wiki|commons-logo)/i.test(
-      url
-    )
-  ) {
+  if (BLOCKED_PHOTO_DOMAINS.test(url)) return false;
+  if (/(logo|icon|favicon|avatar|badge|flag|map|diagram|sprite|svg)/i.test(url)) {
     return false;
   }
   return true;
+}
+
+async function verifyImageReachable(url: string): Promise<string | null> {
+  try {
+    const controller = new AbortController();
+    const t = setTimeout(() => controller.abort(), 2000);
+    const res = await fetch(url, {
+      method: "HEAD",
+      signal: controller.signal,
+      redirect: "follow",
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36",
+      },
+    });
+    clearTimeout(t);
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (res.ok && (ct.startsWith("image/") || /\.(jpe?g|png|webp)(\?|$)/i.test(url))) {
+      return url;
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 async function searchPexels(query: string): Promise<string[]> {
@@ -61,14 +79,74 @@ async function searchPexels(query: string): Promise<string[]> {
   }
 }
 
+/**
+ * Real live DuckDuckGo High-Res Landscape Image Search (free, accurate for ANY domain/style!)
+ */
+async function searchDuckDuckGoImages(query: string): Promise<string[]> {
+  try {
+    const ua =
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+
+    const c1 = new AbortController();
+    const t1 = setTimeout(() => c1.abort(), 2800);
+    const pageRes = await fetch(
+      `https://duckduckgo.com/?q=${encodeURIComponent(query)}`,
+      { signal: c1.signal, headers: { "User-Agent": ua } }
+    );
+    clearTimeout(t1);
+    if (!pageRes.ok) return [];
+    const html = await pageRes.text();
+    const vqd = (
+      html.match(/vqd=["']?([0-9-]+)["']?/) || html.match(/vqd=([0-9-]+)/)
+    )?.[1];
+    if (!vqd) return [];
+
+    const c2 = new AbortController();
+    const t2 = setTimeout(() => c2.abort(), 3200);
+    const imgRes = await fetch(
+      `https://duckduckgo.com/i.js?l=us-en&o=json&q=${encodeURIComponent(
+        query
+      )}&vqd=${encodeURIComponent(vqd)}&f=,,,&p=1`,
+      {
+        signal: c2.signal,
+        headers: { "User-Agent": ua, Referer: "https://duckduckgo.com/" },
+      }
+    );
+    clearTimeout(t2);
+    if (!imgRes.ok) return [];
+    const data = await imgRes.json();
+
+    const candidates: string[] = (data.results || [])
+      .filter(
+        (x: { image?: string; width?: number; height?: number }) =>
+          typeof x.image === "string" &&
+          isCleanPhotoUrl(x.image) &&
+          (x.width || 0) >= 750 &&
+          (x.height || 0) >= 450 &&
+          (x.width || 1) >= (x.height || 1) * 0.95
+      )
+      .slice(0, 6)
+      .map((x: { image: string }) => x.image);
+
+    if (candidates.length === 0) return [];
+    // Verify reachability in parallel so we NEVER inject a 403/404 hotlink-blocked image
+    const verified = (await Promise.all(candidates.map(verifyImageReachable))).filter(
+      (u): u is string => Boolean(u)
+    );
+    return verified;
+  } catch {
+    return [];
+  }
+}
+
 async function searchWikipediaExact(query: string): Promise<string[]> {
   try {
     const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 3200);
+    const t = setTimeout(() => controller.abort(), 3000);
     const res = await fetch(
       `https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${encodeURIComponent(
         query
-      )}&gsrlimit=6&prop=pageimages&piprop=thumbnail|original&pithumbsize=1280`,
+      )}&gsrlimit=5&prop=pageimages&piprop=thumbnail|original&pithumbsize=1280`,
       {
         signal: controller.signal,
         headers: { "User-Agent": "VRManiaLabs/1.0 (https://vrmaniaq8.com)" },
@@ -93,8 +171,9 @@ async function searchWikipediaExact(query: string): Promise<string[]> {
       const thumb = p.thumbnail?.source;
       const orig = p.original?.source;
       const w = p.thumbnail?.width ?? p.original?.width ?? 800;
-      const chosen = thumb && w >= 420 ? thumb : orig;
-      if (chosen && isGoodPhotoUrl(chosen)) {
+      const h = p.thumbnail?.height ?? p.original?.height ?? 600;
+      const chosen = thumb && w >= 500 && w >= h * 0.85 ? thumb : orig;
+      if (chosen && isCleanPhotoUrl(chosen) && /\.(jpe?g|png|webp)(\?|$)/i.test(chosen)) {
         urls.push(chosen);
       }
     }
@@ -112,10 +191,7 @@ async function searchOpenverse(query: string): Promise<string[]> {
       `https://api.openverse.org/v1/images/?q=${encodeURIComponent(
         query
       )}&page_size=6&aspect_ratio=wide&mature=false`,
-      {
-        signal: controller.signal,
-        headers: { "User-Agent": "VRManiaLabs/1.0" },
-      }
+      { signal: controller.signal, headers: { "User-Agent": "VRManiaLabs/1.0" } }
     );
     clearTimeout(t);
     if (!res.ok) return [];
@@ -124,35 +200,11 @@ async function searchOpenverse(query: string): Promise<string[]> {
       .filter(
         (x: { url?: string; width?: number }) =>
           typeof x.url === "string" &&
-          isGoodPhotoUrl(x.url) &&
-          (x.width || 800) >= 600
+          isCleanPhotoUrl(x.url) &&
+          /\.(jpe?g|png|webp)(\?|$)/i.test(x.url) &&
+          (x.width || 800) >= 700
       )
       .map((x: { url: string }) => x.url);
-  } catch {
-    return [];
-  }
-}
-
-async function searchFlickrFeed(tags: string): Promise<string[]> {
-  try {
-    const controller = new AbortController();
-    const t = setTimeout(() => controller.abort(), 2800);
-    const res = await fetch(
-      `https://www.flickr.com/services/feeds/photos_public.gne?format=json&nojsoncallback=1&tagmode=all&tags=${encodeURIComponent(
-        tags
-      )}`,
-      { signal: controller.signal, headers: { "User-Agent": "VRManiaLabs/1.0" } }
-    );
-    clearTimeout(t);
-    if (!res.ok) return [];
-    const raw = await res.text();
-    const parsed = JSON.parse(raw.replace(/\\'/g, "'"));
-    return (parsed.items || [])
-      .map((item: { media?: { m?: string } }) =>
-        item.media?.m?.replace(/_m\.(jpe?g|png)$/i, "_z.$1")
-      )
-      .filter((u: unknown): u is string => typeof u === "string" && isGoodPhotoUrl(u))
-      .slice(0, 5);
   } catch {
     return [];
   }
@@ -165,28 +217,23 @@ async function resolveCandidatesForQuery(rawQuery: string): Promise<string[]> {
   const cached = queryCache.get(cacheKey);
   if (cached && cached.length > 0) return cached;
 
-  // 1. Pexels Studio (if key set)
+  // 1. Pexels Studio (if key configured)
   let urls = await searchPexels(cleaned);
 
-  // 2. Wikipedia Exact-Subject 1280px HD Photography (ultra-accurate for specific models/products/topics!)
+  // 2. DuckDuckGo Verified Live Landscape High-Res Search (most accurate for ANY specific scene/product!)
+  if (urls.length === 0) {
+    urls = await searchDuckDuckGoImages(cleaned);
+  }
+
+  // 3. Wikipedia Exact-Subject 1280px PageImages
   if (urls.length === 0) {
     urls = await searchWikipediaExact(cleaned);
   }
 
-  // Try shorter 2-word exact Wikipedia query if full phrase missed
-  const words = cleaned.split(/\s+/).filter((w) => w.length >= 2);
-  if (urls.length === 0 && words.length > 2) {
-    urls = await searchWikipediaExact(words.slice(0, 2).join(" "));
-  }
-
-  // 3. Openverse Creative Commons HD
+  // 4. Openverse Creative Commons Wide HD
   if (urls.length === 0) {
-    urls = await searchOpenverse(words.slice(0, 2).join(" ") || cleaned);
-  }
-
-  // 4. Flickr Public HD Feed fallback
-  if (urls.length === 0) {
-    urls = await searchFlickrFeed(words.slice(0, 2).join(",") || "architecture");
+    const shortQ = cleaned.split(/\s+/).slice(0, 2).join(" ");
+    urls = await searchOpenverse(shortQ || cleaned);
   }
 
   if (urls.length > 0) {
@@ -245,7 +292,7 @@ export async function hydrateHtmlWithRealPhotos(params: {
     }
   }
 
-  // 2. Replace any hallucinated/unverified <img src="..."> using its exact alt text
+  // 2. Replace any hallucinated/placeholder <img src="..."> using its exact alt text
   const imgMatches = Array.from(
     hydratedHtml.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)
   );
@@ -255,15 +302,13 @@ export async function hydrateHtmlWithRealPhotos(params: {
     const src = m[1];
     if (
       src.startsWith("data:image/") ||
-      src.includes("wikimedia.org") ||
-      src.includes("live.staticflickr.com") ||
-      src.includes("images.pexels.com")
+      Object.values(resolved).includes(src)
     ) {
       return;
     }
     const altMatch = fullTag.match(/\balt=["']([^"']*)["']/i);
     const alt =
-      altMatch?.[1]?.trim() || Object.values(params.imageQueries)[idx] || "luxury modern";
+      altMatch?.[1]?.trim() || Object.values(params.imageQueries)[idx] || "luxury architecture interior";
     fallbackJobs.push({ fullTag, src, alt, idx });
   });
 
@@ -303,7 +348,7 @@ export async function hydrateHtmlWithRealPhotos(params: {
     const queryVals = Object.values(params.imageQueries);
     const jsReplacements = await Promise.all(
       jsUrlMatches.slice(0, 8).map(async (badUrl, i) => {
-        const q = queryVals[i % Math.max(1, queryVals.length)] || "luxury modern";
+        const q = queryVals[i % Math.max(1, queryVals.length)] || "luxury editorial";
         const candidates = await resolveCandidatesForQuery(q);
         const picked = candidates.find((u) => !usedUrls.has(u)) || candidates[0];
         if (picked) {

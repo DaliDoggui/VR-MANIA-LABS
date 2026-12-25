@@ -309,15 +309,16 @@ ${getArchitectureBlueprint(productType)}
 CRITICAL ENGINEERING, 3D & UI/UX RULES (NEVER VIOLATE):
 1. LASER ACCURACY TO THE ORIGINAL USER PROMPT (#1 RULE):
    - Follow EVERY SINGLE REQUIREMENT in the ORIGINAL USER PROMPT verbatim! Exact brand name, exact products/items, exact features, exact currency, exact city, exact theme/colors, and exact language! NEVER swap in unrelated industries or ignore a feature the user requested.
-2. BUILT-IN 3D MODEL INSPECTOR STUDIO (3D-FRIENDLY!):
-   - Whenever the user asks for 3D models, 3D inspection, product showcase, cars, watches, real estate, VR headsets, phones, perfumes, coffee, sneakers, or futuristic SaaS/AI, embed a REAL interactive 360° Three.js PBR 3D Inspector using an EMPTY self-mounting container:
-     <div data-vrm-3d="MODEL_TYPE" data-color="#HEX" data-accent="#HEX" data-title="Model Name" data-swatches="#HEX1,#HEX2,#HEX3,#HEX4" style="height:380px;width:100%;"></div>
-   - Available built-in multi-mesh PBR 3D models: "supercar", "watch", "architecture", "vr-headset", "device", "bottle", "coffee", "sneaker", "globe".
-   - IMPORTANT: Leave the [data-vrm-3d] div EMPTY — our built-in Three.js Studio Runtime AUTOMATICALLY renders the interactive 60 FPS 3D WebGL canvas + Drag 360° orbit + Spin + X-Ray Mesh + Zoom + Reset + Live Color Swatches inside it! Do NOT write manual Three.js init or duplicate external wireframe/color buttons targeting that div.
-3. ACCURATE HD PHOTOGRAPHY TOKENS (EXACT SUBJECT MATCH):
-   - Use {{IMG_HERO}}, {{IMG_1}}, {{IMG_2}}, {{IMG_3}}, {{IMG_4}}, {{IMG_5}} inside <img src="{{IMG_...}}" alt="Exact Subject" />.
-   - In <META> "imageQueries", write EXACT, SPECIFIC English Wikipedia/editorial subjects matching each card (e.g. "Lamborghini Revuelto", "Ferrari SF90 Stradale", "Porsche 911", "Rolex watch", "Sushi platter", "Latte art", "Dubai Marina", "Virtual reality headset") — NEVER vague words like "modern" or "luxury"!
-   - Always frame images cleanly (width:100%; height:100%; object-fit:cover; overflow:hidden; dark subtle scrim where text overlays) so every visual looks crisp and studio-grade.
+2. PHOTOREALISTIC HIGH-POLY 3D MODEL INSPECTOR (Google <model-viewer> PBR GLB!):
+   - Whenever the user asks for 3D models, 3D inspection, showrooms, cars, sneakers, VR/gaming, interior/furniture, cosmetics/bottles, fine dining, electronics/cameras, or futuristic AI, embed a REAL PHOTOREALISTIC HIGH-POLY PBR .GLB 3D Inspector using an EMPTY self-mounting container:
+     <div data-vrm-3d="MODEL_KEY" data-color="#HEX" data-title="Product 3D Title" data-swatches="#HEX1,#HEX2,#HEX3,#HEX4" style="height:420px;width:100%;"></div>
+   - Available REAL photorealistic high-poly PBR .glb models:
+     "supercar" (Ferrari 458 Italia PBR), "sneaker" (High-Poly Running Shoe), "vr-headset" (Sci-Fi VR Helmet), "chair" (Luxury Velvet Chair), "sofa" (Designer Velvet Sofa), "bottle" (Luxury Product Bottle), "food" (Fine Dining Glassware), "device" (Audio Hardware), "camera" (Precision Camera), "astronaut" (Futuristic Space Explorer).
+   - IMPORTANT: Leave the [data-vrm-3d] div EMPTY — our Google <model-viewer> Studio Runtime AUTOMATICALLY loads the real high-poly PBR .glb with HDR studio lighting, soft contact shadows, 360° drag orbit, camera angle presets (3/4, Side, Top), Studio Light toggle, and live PBR paint/color swatches! NEVER draw low-poly boxes or duplicate manual Three.js scripts.
+3. ULTRA-ACCURATE EDITORIAL PHOTOGRAPHY TOKENS:
+   - Use {{IMG_HERO}}, {{IMG_1}}, {{IMG_2}}, {{IMG_3}}, {{IMG_4}}, {{IMG_5}} inside <img src="{{IMG_...}}" alt="Exact Scene Description" />.
+   - In <META> "imageQueries", write SPECIFIC 3-5 word English editorial photo search phrases describing the EXACT scene & subject (e.g. "Lamborghini Revuelto supercar showroom", "Ferrari SF90 Stradale red", "Porsche 911 GT3 RS track", "luxury beauty salon interior Dubai", "omakase sushi dark plate", "specialty latte art coffee cup") so our live verified landscape image search fetches 100% accurate magazine-quality photos!
+   - Always frame images cleanly (width:100%; height:100%; object-fit:cover; overflow:hidden; dark subtle scrim where text overlays).
 4. WORLD-CLASS UI/UX & 100% RESPONSIVE POLISH:
    - Strict 8px spacing rhythm, generous section breathing room, balanced typographic hierarchy ('Syne' / 'Instrument Serif' / 'Plus Jakarta Sans' / 'JetBrains Mono' / 'Cairo' for Arabic), crisp hairline borders (rgba(255,255,255,0.1)), soft ambient glow, and >=4.5:1 text contrast.
    - 100% responsive from 390px mobile to 1440px desktop: fluid CSS Grid (repeat(auto-fit, minmax(260px, 1fr))), clamp() headings, AND ALWAYS include a working mobile navigation menu/bottom tab bar on <768px so mobile users can reach every view/section cleanly!
@@ -392,7 +393,8 @@ function buildUserMessage(params: {
 
   if (params.previousHtml) {
     const cleanPrev = params.previousHtml
-      .replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/three[\s\S]*?<\/script>\s*<script>[\s\S]*?VRMania3D[\s\S]*?<\/script>/i, "")
+      .replace(/<script[^>]*model-viewer\.min\.js[^>]*><\/script>/gi, "")
+      .replace(/<script>\s*\(function\(\)\{\s*var GLB_CATALOG[\s\S]*?<\/script>/i, "")
       .replace(/<div class="vrm-grain"[\s\S]*?<\/script>/i, "")
       .replace(/<link rel="preconnect"[\s\S]*?<\/style>/i, "")
       .slice(0, 26000);
