@@ -162,16 +162,18 @@ export async function hydrateHtmlWithRealPhotos(params: {
   const resolved: Record<string, string> = { ...(params.existingImages ?? {}) };
   const usedUrls = new Set<string>(Object.values(resolved));
 
-  // Find all {{IMG_...}} placeholders actually present in the HTML
+  // 1. Find all {{IMG_...}} placeholders actually present in the HTML (case-insensitive)
   const htmlTokens = Array.from(
     new Set(
-      Array.from(params.html.matchAll(/\{\{(IMG_[A-Z0-9_]+)\}\}/g)).map((m) => m[1])
+      Array.from(params.html.matchAll(/\{\{\s*(IMG_[A-Z0-9_]+)\s*\}\}/gi)).map((m) =>
+        m[1].toUpperCase()
+      )
     )
   );
 
   const keysToFetch = htmlTokens.filter((k) => !resolved[k]);
 
-  // Fetch all missing image tokens in parallel
+  // Fetch all missing token photos in parallel
   await Promise.all(
     keysToFetch.map(async (token) => {
       const query = params.imageQueries[token] || token.replace(/^IMG_/, "").toLowerCase();
@@ -190,8 +192,86 @@ export async function hydrateHtmlWithRealPhotos(params: {
   for (const token of htmlTokens) {
     const url = resolved[token];
     if (url) {
-      hydratedHtml = hydratedHtml.split(`{{${token}}}`).join(url);
+      hydratedHtml = hydratedHtml.replace(
+        new RegExp(`\\{\\{\\s*${token}\\s*\\}\\}`, "gi"),
+        url
+      );
       photoCount += 1;
+    }
+  }
+
+  // 2. Universal fallback: if the LLM wrote direct <img src="..."> URLs (e.g. hallucinated unsplash/placeholder/relative paths)
+  // instead of {{IMG_...}} tokens, automatically replace unverified src URLs with real verified HD photography using their alt text!
+  const imgMatches = Array.from(
+    hydratedHtml.matchAll(/<img\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)
+  );
+
+  const fallbackJobs: { fullTag: string; src: string; alt: string; idx: number }[] = [];
+  imgMatches.forEach((m, idx) => {
+    const fullTag = m[0];
+    const src = m[1];
+    // Skip already verified live.staticflickr.com / images.pexels.com / data:image URIs
+    if (
+      src.startsWith("data:image/") ||
+      src.includes("live.staticflickr.com") ||
+      src.includes("images.pexels.com")
+    ) {
+      return;
+    }
+    const altMatch = fullTag.match(/\balt=["']([^"']*)["']/i);
+    const alt = altMatch?.[1]?.trim() || Object.values(params.imageQueries)[idx] || "luxury modern";
+    fallbackJobs.push({ fullTag, src, alt, idx });
+  });
+
+  if (fallbackJobs.length > 0) {
+    const replacements = await Promise.all(
+      fallbackJobs.slice(0, 8).map(async (job) => {
+        const candidates = await resolveCandidatesForQuery(job.alt);
+        const picked = candidates.find((u) => !usedUrls.has(u)) || candidates[0];
+        if (picked) {
+          usedUrls.add(picked);
+          resolved[`IMG_AUTO_${job.idx + 1}`] = picked;
+        }
+        return { ...job, picked };
+      })
+    );
+
+    for (const rep of replacements) {
+      if (rep.picked) {
+        const updatedTag = rep.fullTag.replace(rep.src, rep.picked);
+        hydratedHtml = hydratedHtml.replace(rep.fullTag, updatedTag);
+        photoCount += 1;
+      }
+    }
+  }
+
+  // 3. Also replace any unverified/hallucinated Unsplash or placeholder URLs inside JS data arrays
+  const jsUrlMatches = Array.from(
+    new Set(
+      Array.from(
+        hydratedHtml.matchAll(/https?:\/\/(?:images\.unsplash\.com|source\.unsplash\.com|via\.placeholder\.com|placehold\.co)[^"'\s)]+/gi)
+      ).map((m) => m[0])
+    )
+  );
+  if (jsUrlMatches.length > 0) {
+    const queryVals = Object.values(params.imageQueries);
+    const jsReplacements = await Promise.all(
+      jsUrlMatches.slice(0, 8).map(async (badUrl, i) => {
+        const q = queryVals[i % Math.max(1, queryVals.length)] || "luxury modern";
+        const candidates = await resolveCandidatesForQuery(q);
+        const picked = candidates.find((u) => !usedUrls.has(u)) || candidates[0];
+        if (picked) {
+          usedUrls.add(picked);
+          resolved[`IMG_JS_${i + 1}`] = picked;
+        }
+        return { badUrl, picked };
+      })
+    );
+    for (const r of jsReplacements) {
+      if (r.picked) {
+        hydratedHtml = hydratedHtml.split(r.badUrl).join(r.picked);
+        photoCount += 1;
+      }
     }
   }
 
