@@ -1,0 +1,286 @@
+import type { ProductAppType } from "@/lib/llm-coder";
+
+export interface PromptEnhancementResult {
+  originalPrompt: string;
+  enhancedPrompt: string;
+  architectModel: string;
+  detectedProductType: Exclude<ProductAppType, "auto">;
+  suggestedBrand: string;
+  keyUpgrades: string[];
+  durationMs: number;
+  wasEnhanced: boolean;
+}
+
+const ARCHITECT_SYSTEM_PROMPT = `You are a Principal AI Product Manager & Prompt Architect (ChatGPT-4o / Linear PM caliber) sitting BEFORE a Code-Generation AI.
+The user enters a short, casual, or rough idea (often in English, Arabic, French, or Tunisian Darija).
+Your ONLY job is to reformulate and upgrade their rough prompt into a crystal-clear, ultra-specific, high-craft software specification prompt so the downstream AI Code Engineer builds a 10x more accurate, jaw-dropping interactive product.
+
+RULES:
+1. NEVER change the user's core intent, industry, brand name (if provided), city, or requested language.
+2. Expand vague ideas into concrete details:
+   - Brand identity: sharp brand name (keep user's if given, otherwise invent a classy domain-authentic name), city & local currency (Kuwait -> KWD, Dubai/UAE -> AED, Tunisia -> TND, Saudi -> SAR, general -> USD).
+   - Product type: choose the best fit ("website" | "saas" | "mobile-app" | "ecommerce" | "pos-system").
+   - Visual direction: specific color palette (2 hex codes), theme (dark or light), typography feel.
+   - Exact screens/sections & interactive flows (filters, booking/cart drawer, calculators, charts, modals, tabs).
+   - Concrete realistic sample items/data (4-6 authentic named products, dishes, deals, or services with realistic prices — NEVER lorem ipsum).
+   - Explicit language instruction: if user wrote in Arabic, request an Arabic RTL app; if French, French; if Tunisian Darija, clean French or English/Arabic matching their request; if English, English.
+3. Keep "enhancedPrompt" crisp, dense, and actionable (110 to 180 words max) so the downstream coder executes it with laser accuracy and speed.
+4. Return ONLY valid JSON (no markdown fences):
+{
+  "enhancedPrompt": "Full upgraded architectural prompt...",
+  "detectedProductType": "website" | "saas" | "mobile-app" | "ecommerce" | "pos-system",
+  "suggestedBrand": "Brand Name",
+  "keyUpgrades": ["Upgrade 1 (short)", "Upgrade 2 (short)", "Upgrade 3 (short)"]
+}`;
+
+const FOLLOWUP_ARCHITECT_PROMPT = `You are a Principal AI Product Manager & Prompt Architect sitting BEFORE a Code-Generation AI.
+The user wrote a short follow-up edit request on an existing live app (possibly in English, Arabic, French, or Tunisian Darija).
+Reformulate their edit into a crisp, unambiguous technical diff instruction (40-80 words) specifying exact visual, layout, content, and interactive JS updates while preserving all working functionality.
+
+Return ONLY valid JSON (no markdown fences):
+{
+  "enhancedPrompt": "Precise technical edit instruction...",
+  "detectedProductType": "website",
+  "suggestedBrand": "",
+  "keyUpgrades": ["Change 1", "Change 2"]
+}`;
+
+function parseArchitectJson(raw: string): Partial<PromptEnhancementResult> | null {
+  try {
+    const clean = raw
+      .trim()
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    const parsed = JSON.parse(clean);
+    if (parsed && typeof parsed.enhancedPrompt === "string" && parsed.enhancedPrompt.length > 20) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    const first = raw.indexOf("{");
+    const last = raw.lastIndexOf("}");
+    if (first !== -1 && last > first) {
+      try {
+        const parsed = JSON.parse(raw.slice(first, last + 1));
+        if (parsed && typeof parsed.enhancedPrompt === "string") return parsed;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+async function callOpenAiCompatArchitect(params: {
+  url: string;
+  apiKey: string;
+  model: string;
+  system: string;
+  user: string;
+  extraHeaders?: Record<string, string>;
+}): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch(params.url, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${params.apiKey}`,
+        ...(params.extraHeaders ?? {}),
+      },
+      body: JSON.stringify({
+        model: params.model,
+        temperature: 0.45,
+        max_tokens: 700,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: params.system },
+          { role: "user", content: params.user },
+        ],
+      }),
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data?.choices?.[0]?.message?.content ?? null;
+  } catch {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+async function callGeminiArchitect(
+  system: string,
+  user: string
+): Promise<{ text: string; model: string } | null> {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) return null;
+
+  // Use a separate fast Gemini architect model (3.1-flash-lite first so it's distinct from the 3.5 coder!)
+  const models = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
+  for (const model of models) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          model
+        )}:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: "POST",
+          signal: controller.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: "user", parts: [{ text: user }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.45,
+              maxOutputTokens: 700,
+              thinkingConfig: { thinkingLevel: "MINIMAL" },
+            },
+          }),
+        }
+      );
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts;
+      if (Array.isArray(parts)) {
+        const txt = parts
+          .filter(
+            (p: { text?: string; thought?: boolean }) =>
+              typeof p.text === "string" && !p.thought
+          )
+          .map((p: { text: string }) => p.text)
+          .join("");
+        if (txt.trim()) return { text: txt, model };
+      }
+    } catch {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+
+export async function enhanceCustomerPrompt(params: {
+  rawPrompt: string;
+  requestedType?: ProductAppType;
+  isFollowUp: boolean;
+  existingBrand?: string;
+}): Promise<PromptEnhancementResult> {
+  const t0 = Date.now();
+  const cleanRaw = params.rawPrompt.trim();
+  const fallbackType: Exclude<ProductAppType, "auto"> =
+    params.requestedType && params.requestedType !== "auto"
+      ? params.requestedType
+      : "website";
+
+  const system = params.isFollowUp
+    ? FOLLOWUP_ARCHITECT_PROMPT
+    : ARCHITECT_SYSTEM_PROMPT;
+
+  const userMsg = params.isFollowUp
+    ? `Existing Brand: ${params.existingBrand || "Current App"}\nRaw Follow-up Request: ${cleanRaw}`
+    : `Requested Product Mode: ${params.requestedType || "auto"}\nRaw Customer Prompt: ${cleanRaw}`;
+
+  let rawResponse: string | null = null;
+  let architectModel = "none";
+
+  // Priority 1: Dedicated ChatGPT (OpenAI) if OPENAI_API_KEY is present
+  if (process.env.OPENAI_API_KEY?.trim()) {
+    architectModel = process.env.OPENAI_ARCHITECT_MODEL?.trim() || "gpt-4o-mini (ChatGPT)";
+    rawResponse = await callOpenAiCompatArchitect({
+      url: "https://api.openai.com/v1/chat/completions",
+      apiKey: process.env.OPENAI_API_KEY.trim(),
+      model: process.env.OPENAI_ARCHITECT_MODEL?.trim() || "gpt-4o-mini",
+      system,
+      user: userMsg,
+    });
+  }
+
+  // Priority 2: Ultra-fast Groq Llama 3.3 70B if GROQ_API_KEY is present
+  if (!rawResponse && process.env.GROQ_API_KEY?.trim()) {
+    architectModel = "llama-3.3-70b (Groq)";
+    rawResponse = await callOpenAiCompatArchitect({
+      url: "https://api.groq.com/openai/v1/chat/completions",
+      apiKey: process.env.GROQ_API_KEY.trim(),
+      model: "llama-3.3-70b-versatile",
+      system,
+      user: userMsg,
+    });
+  }
+
+  // Priority 3: OpenRouter if OPENROUTER_API_KEY is present
+  if (!rawResponse && process.env.OPENROUTER_API_KEY?.trim()) {
+    architectModel = "openrouter-architect";
+    rawResponse = await callOpenAiCompatArchitect({
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      apiKey: process.env.OPENROUTER_API_KEY.trim(),
+      model: process.env.OPENROUTER_ARCHITECT_MODEL?.trim() || "openai/gpt-4o-mini",
+      system,
+      user: userMsg,
+      extraHeaders: {
+        "HTTP-Referer": "https://vrmaniaq8.com",
+        "X-Title": "VR Mania Prompt Architect",
+      },
+    });
+  }
+
+  // Priority 4 ($0 Free): Separate dedicated Gemini Prompt Architect model (gemini-3.1-flash-lite)
+  if (!rawResponse && process.env.GEMINI_API_KEY?.trim()) {
+    const gem = await callGeminiArchitect(system, userMsg);
+    if (gem) {
+      rawResponse = gem.text;
+      architectModel = `${gem.model} (Prompt Architect)`;
+    }
+  }
+
+  if (rawResponse) {
+    const parsed = parseArchitectJson(rawResponse);
+    if (parsed?.enhancedPrompt) {
+      const validTypes = new Set<Exclude<ProductAppType, "auto">>([
+        "website",
+        "saas",
+        "mobile-app",
+        "ecommerce",
+        "pos-system",
+      ]);
+      const chosenType =
+        params.requestedType && params.requestedType !== "auto"
+          ? params.requestedType
+          : validTypes.has(parsed.detectedProductType as Exclude<ProductAppType, "auto">)
+          ? (parsed.detectedProductType as Exclude<ProductAppType, "auto">)
+          : fallbackType;
+
+      return {
+        originalPrompt: cleanRaw,
+        enhancedPrompt: parsed.enhancedPrompt.trim(),
+        architectModel,
+        detectedProductType: chosenType,
+        suggestedBrand: String(parsed.suggestedBrand || params.existingBrand || "").trim(),
+        keyUpgrades: Array.isArray(parsed.keyUpgrades)
+          ? parsed.keyUpgrades.map(String).slice(0, 4)
+          : ["Clarified UX architecture", "Specified visual palette & real data"],
+        durationMs: Math.max(80, Date.now() - t0),
+        wasEnhanced: true,
+      };
+    }
+  }
+
+  // Safe pass-through if no architect key or brief timeout
+  return {
+    originalPrompt: cleanRaw,
+    enhancedPrompt: cleanRaw,
+    architectModel: "direct",
+    detectedProductType: fallbackType,
+    suggestedBrand: params.existingBrand || "",
+    keyUpgrades: [],
+    durationMs: Math.max(10, Date.now() - t0),
+    wasEnhanced: false,
+  };
+}

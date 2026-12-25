@@ -31,6 +31,7 @@ import type {
   GeneratedSiteSpec,
 } from "@/lib/ai-site-builder";
 import type { ProductAppType } from "@/lib/llm-coder";
+import type { PromptEnhancementResult } from "@/lib/prompt-architect";
 import { usePlatform } from "@/lib/platform-store";
 import { formatMoney } from "@/lib/pricing-engine";
 import type { ForgePrototypeAST, OnlineInspirationRef } from "@/types/forge";
@@ -42,6 +43,7 @@ interface ChatMessage {
   version?: number;
   fileSteps?: BuildFileStep[];
   generationMs?: number;
+  promptEnhancement?: PromptEnhancementResult;
 }
 
 const PRODUCT_TYPES: {
@@ -181,6 +183,7 @@ export function AiWorkspaceBuilder() {
   const [rightTab, setRightTab] = useState<RightTab>("preview");
   const [device, setDevice] = useState<DeviceMode>("desktop");
   const [productType, setProductType] = useState<ProductAppType>("auto");
+  const [autoEnhance, setAutoEnhance] = useState(true);
   const [isFullscreenBrowser, setIsFullscreenBrowser] = useState(false);
   const [llmStatus, setLlmStatus] = useState<{
     checked: boolean;
@@ -274,6 +277,7 @@ export function AiWorkspaceBuilder() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: clean,
+          enhancePrompt: autoEnhance,
           productType: options?.overrideType ?? productType,
           currentSpec,
           previousHtml: options?.resetProject ? null : activeBuild?.previewHtml ?? null,
@@ -291,6 +295,7 @@ export function AiWorkspaceBuilder() {
         llmProvider?: string;
         productType?: Exclude<ProductAppType, "auto">;
         resolvedImages?: Record<string, string>;
+        promptEnhancement?: PromptEnhancementResult;
       };
 
       if (!res.ok || data.error) {
@@ -338,6 +343,7 @@ export function AiWorkspaceBuilder() {
           version: data.spec.version,
           fileSteps: data.fileSteps,
           generationMs: data.generationMs,
+          promptEnhancement: data.promptEnhancement,
         },
       ]);
       setRightTab("preview");
@@ -499,16 +505,16 @@ export function AiWorkspaceBuilder() {
 
   const stageSteps = activeBuild
     ? [
-        isAr ? "قراءة التعديل المطلوب..." : "Parsing your edit request...",
-        isAr ? "تحديث الألوان والمكونات..." : "Updating components & tokens...",
+        isAr ? "المرحلة 1: مهندس الـ Prompt يحسّن طلب التعديل..." : "Stage 1: AI Prompt Architect refining edit brief...",
+        isAr ? "المرحلة 2: تحديث الكود والمكونات الحية..." : "Stage 2: AI Engineer updating live components...",
         isAr ? "مزامنة لوحة Figma..." : "Syncing Figma Conception Board...",
-        isAr ? "تحديث المعاينة الحية..." : "Hot-reloading live preview...",
+        isAr ? "تحديث المتصفح المدمج..." : "Hot-reloading Built-In Browser...",
       ]
     : [
-        isAr ? "البحث أونلاين عن مراجع التصميم..." : "Searching online for live design inspiration...",
-        isAr ? "استخلاص الألوان وهيكل الواجهة..." : "Extracting palette & UX architecture...",
-        isAr ? "كتابة مكونات الموقع التفاعلي..." : "Coding interactive sections & cart/booking...",
-        isAr ? "بناء لوحة Figma وتشغيل المعاينة..." : "Compiling Figma board & live preview...",
+        isAr ? "المرحلة 1: AI Prompt Architect يعيد صياغة فكرتك باحترافية..." : "Stage 1: AI Prompt Architect reformulating your prompt...",
+        isAr ? "المرحلة 2: البحث أونلاين وجلب صور HD حقيقية..." : "Stage 2: Searching inspiration & fetching HD photos...",
+        isAr ? "المرحلة 3: برمجة المنتج التفاعلي الكامل..." : "Stage 3: AI Engineer coding interactive product...",
+        isAr ? "المرحلة 4: تشغيل المتصفح المدمج ولوحة Figma..." : "Stage 4: Launching Built-In Browser & Figma Board...",
       ];
 
   return (
@@ -810,6 +816,40 @@ export function AiWorkspaceBuilder() {
 
                   <div>{msg.content}</div>
 
+                  {/* Stage-1 Reformulated Prompt Preview (Collapsible) */}
+                  {msg.promptEnhancement?.wasEnhanced && (
+                    <details className="mt-2.5 rounded-xl border border-[#00E5FF]/25 bg-[#00E5FF]/[0.05] px-2.5 py-2 text-[11px]">
+                      <summary className="cursor-pointer font-mono text-[10px] font-semibold text-[#00E5FF] flex items-center justify-between gap-2 list-none">
+                        <span>
+                          ✦ {isAr ? "الـ Prompt المحسّن (AI Architect)" : "Refined Prompt · AI Architect"}
+                        </span>
+                        <span className="text-slate-400">
+                          {msg.promptEnhancement.durationMs}ms
+                        </span>
+                      </summary>
+                      <div className="mt-2 space-y-1.5 border-t border-white/10 pt-2">
+                        <div className="font-mono text-[9.5px] text-slate-400">
+                          MODEL: {msg.promptEnhancement.architectModel}
+                        </div>
+                        {msg.promptEnhancement.keyUpgrades.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {msg.promptEnhancement.keyUpgrades.map((u, idx) => (
+                              <span
+                                key={idx}
+                                className="rounded-full bg-[#751FFF]/25 border border-[#751FFF]/40 px-2 py-0.5 text-[9.5px] text-purple-200"
+                              >
+                                + {u}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <p className="text-[10.5px] text-slate-300 leading-relaxed">
+                          {msg.promptEnhancement.enhancedPrompt}
+                        </p>
+                      </div>
+                    </details>
+                  )}
+
                   {/* Real File Execution Diff Cards */}
                   {msg.fileSteps && msg.fileSteps.length > 0 && (
                     <div className="mt-2.5 space-y-1 pt-2 border-t border-white/10">
@@ -900,21 +940,36 @@ export function AiWorkspaceBuilder() {
 
           {/* Chat Input Footer with Product Type Selector (Web / SaaS / Mobile / E-Com / POS) */}
           <div className="p-3 border-t border-white/10 bg-[#0F1322] space-y-2">
-            <div className="flex flex-wrap items-center gap-1">
-              {PRODUCT_TYPES.map((pt) => (
-                <button
-                  key={pt.id}
-                  type="button"
-                  onClick={() => setProductType(pt.id)}
-                  className={`rounded-md px-2 py-0.5 text-[10px] font-medium transition cursor-pointer ${
-                    productType === pt.id
-                      ? "bg-[#751FFF] text-white font-semibold"
-                      : "bg-white/[0.04] text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {pt.label[locale]}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div className="flex flex-wrap items-center gap-1">
+                {PRODUCT_TYPES.map((pt) => (
+                  <button
+                    key={pt.id}
+                    type="button"
+                    onClick={() => setProductType(pt.id)}
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-medium transition cursor-pointer ${
+                      productType === pt.id
+                        ? "bg-[#751FFF] text-white font-semibold"
+                        : "bg-white/[0.04] text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    {pt.label[locale]}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setAutoEnhance((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[9.5px] transition cursor-pointer ${
+                  autoEnhance
+                    ? "border-[#00E5FF]/50 bg-[#00E5FF]/10 text-[#00E5FF]"
+                    : "border-white/10 bg-white/[0.03] text-slate-500"
+                }`}
+                title="AI Prompt Architect reformulates your prompt before coding for higher accuracy"
+              >
+                <Sparkles className="w-2.5 h-2.5" />
+                <span>{autoEnhance ? "Architect: ON" : "Architect: OFF"}</span>
+              </button>
             </div>
             <div className="flex items-end gap-2 rounded-xl border border-white/15 bg-black/40 p-2 focus-within:border-[#00E5FF]/60 transition">
               <textarea

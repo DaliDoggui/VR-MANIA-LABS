@@ -13,6 +13,10 @@ import {
   generateSiteWithRealLlm,
   type ProductAppType,
 } from "@/lib/llm-coder";
+import {
+  enhanceCustomerPrompt,
+  type PromptEnhancementResult,
+} from "@/lib/prompt-architect";
 import { hydrateHtmlWithRealPhotos } from "@/lib/image-hydrator";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { parsePromptHints, researchOnlineInspiration } from "@/lib/web-research";
@@ -138,6 +142,7 @@ export async function POST(request: NextRequest) {
 
     const body = (await request.json()) as {
       prompt?: string;
+      enhancePrompt?: boolean;
       productType?: ProductAppType;
       currentSpec?: GeneratedSiteSpec | null;
       previousHtml?: string | null;
@@ -161,10 +166,44 @@ export async function POST(request: NextRequest) {
     const nextVersion = (body.currentSpec?.version ?? 0) + 1;
     const isFollowUp = Boolean(body.previousHtml && body.currentSpec);
 
-    const intent = analyzeBusinessPrompt(cleanPrompt);
+    // STAGE 1: AI Prompt Architect reformulates & upgrades the raw customer prompt FIRST
+    const promptEnhancement: PromptEnhancementResult =
+      body.enhancePrompt !== false && activeProvider !== "none"
+        ? await enhanceCustomerPrompt({
+            rawPrompt: cleanPrompt,
+            requestedType: body.productType,
+            isFollowUp,
+            existingBrand: body.currentSpec?.brandName ?? body.explicitBrandName,
+          })
+        : {
+            originalPrompt: cleanPrompt,
+            enhancedPrompt: cleanPrompt,
+            architectModel: "direct",
+            detectedProductType:
+              body.productType && body.productType !== "auto"
+                ? body.productType
+                : "website",
+            suggestedBrand: body.explicitBrandName || "",
+            keyUpgrades: [],
+            durationMs: 0,
+            wasEnhanced: false,
+          };
+
+    const effectivePrompt = promptEnhancement.enhancedPrompt || cleanPrompt;
+    const effectiveProductType: ProductAppType =
+      body.productType && body.productType !== "auto"
+        ? body.productType
+        : promptEnhancement.wasEnhanced
+        ? promptEnhancement.detectedProductType
+        : "auto";
+
+    const intent = analyzeBusinessPrompt(`${cleanPrompt} ${effectivePrompt}`);
     const hints = parsePromptHints(
-      cleanPrompt,
-      body.explicitBrandName || body.currentSpec?.brandName,
+      effectivePrompt,
+      body.explicitBrandName ||
+        body.currentSpec?.brandName ||
+        promptEnhancement.suggestedBrand ||
+        undefined,
       intent.industry
     );
 
@@ -178,15 +217,15 @@ export async function POST(request: NextRequest) {
       onlineReferences = research.references;
     }
 
-    // Try REAL LLM first when key is configured (Gemini 3.5 / Groq / OpenRouter / OpenAI)
+    // STAGE 2: AI Code Engineer builds/edits from the upgraded architectural prompt
     const llmResult =
       activeProvider !== "none"
         ? await generateSiteWithRealLlm({
             prompt: body.explicitBrandName
-              ? `${cleanPrompt}\nBrand Name: ${body.explicitBrandName}\nPrimary Color: ${body.explicitPrimary || ""}\nSecondary Color: ${body.explicitSecondary || ""}`
-              : cleanPrompt,
+              ? `${effectivePrompt}\nBrand Name: ${body.explicitBrandName}\nPrimary Color: ${body.explicitPrimary || ""}\nSecondary Color: ${body.explicitSecondary || ""}`
+              : effectivePrompt,
             version: nextVersion,
-            productType: body.productType,
+            productType: effectiveProductType,
             previousHtml: isFollowUp ? body.previousHtml : null,
             previousBrand: body.currentSpec?.brandName ?? body.explicitBrandName ?? null,
             references: onlineReferences,
@@ -308,12 +347,23 @@ export async function POST(request: NextRequest) {
       llmProvider: string;
       productType: Exclude<ProductAppType, "auto">;
       resolvedImages: Record<string, string>;
+      promptEnhancement: PromptEnhancementResult;
     } = {
       spec,
       previewHtml: hydrated.html,
       assistantReply: llmResult.assistantReply,
       changedSummary: llmResult.fileSteps.map((f) => `${f.action} ${f.path}`),
       fileSteps: [
+        ...(promptEnhancement.wasEnhanced
+          ? [
+              {
+                path: `prompt/architect-brief.md (${promptEnhancement.durationMs}ms)`,
+                action: "INSPECT" as const,
+                summary: `Reformulated by ${promptEnhancement.architectModel}`,
+                lines: Math.max(18, Math.round(promptEnhancement.enhancedPrompt.length / 28)),
+              },
+            ]
+          : []),
         ...(onlineReferences.length > 0
           ? [
               {
@@ -352,6 +402,7 @@ export async function POST(request: NextRequest) {
       llmProvider: llmResult.provider,
       productType: llmResult.productType,
       resolvedImages: hydrated.resolvedImages,
+      promptEnhancement,
     };
 
     return NextResponse.json(responsePayload, {
