@@ -140,7 +140,7 @@ function buildSketchfabStageHtml(model: Resolved3DModel, titleOverride?: string)
     src="${model.embedUrl}"
     frameborder="0"
     allowfullscreen
-    allow="autoplay; fullscreen; xr-spatial-tracking"
+    allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
     style="width:100%;height:100%;min-height:420px;border:0;display:block;"
   ></iframe>
   <div style="position:absolute;top:10px;left:10px;pointer-events:none;background:rgba(8,10,18,0.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.15);color:#f8fafc;padding:5px 11px;border-radius:999px;font:600 10.5px/1 'JetBrains Mono',ui-monospace,monospace;">

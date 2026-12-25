@@ -11,7 +11,7 @@
 const queryCache = new Map<string, string[]>();
 
 const BLOCKED_PHOTO_DOMAINS =
-  /(shutterstock|istockphoto|gettyimages|alamy|dreamstime|123rf|depositphotos|vecteezy|stock\.adobe|freepik\.com\/premium|watermark|canstockphoto|bigstockphoto|yayimages|plus\.unsplash|thumbs\.dreamstime)/i;
+  /(shutterstock|istockphoto|gettyimages|alamy|dreamstime|123rf|depositphotos|vecteezy|stock\.adobe|ftcdn\.net|vectorstock|pond5|agefotostock|storyblocks|freepik\.com\/premium|watermark|canstockphoto|bigstockphoto|yayimages|plus\.unsplash|thumbs\.dreamstime)/i;
 
 function normalizeQuery(raw: string): string {
   return raw

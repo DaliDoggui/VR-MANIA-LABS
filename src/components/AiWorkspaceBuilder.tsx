@@ -1040,6 +1040,7 @@ export function AiWorkspaceBuilder() {
                   key={`${activeBuild.spec.sessionId}-v${activeBuild.spec.version}`}
                   title={`${activeBuild.spec.brandName} Live Interactive Preview`}
                   sandbox="allow-scripts allow-same-origin"
+                  allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
                   srcDoc={activeBuild.previewHtml}
                   className={`h-full bg-black transition-all duration-300 ${
                     isFullscreenBrowser ? "min-h-[calc(100vh-48px)]" : "min-h-[560px]"
