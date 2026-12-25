@@ -482,9 +482,11 @@ CRITICAL ENGINEERING, VISUAL CRAFT, 3D, MAPS & MEDIA RULES (NEVER VIOLATE):
      - Light/Streets UI: L.tileLayer('/api/maps/tile/voyager/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' })
      - Satellite view: L.tileLayer('/api/maps/tile/satellite/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; Esri' })
    - NEVER use unauthenticated basemaps.cartocdn.com directly or fake Mapbox tokens. Wire clickable custom markers, popups, and sidebar cards calling map.flyTo([lat, lng], zoom) + setTimeout(function(){ map.invalidateSize(); }, 250)!
-6. 100% BUG-FREE JAVASCRIPT (ZERO SyntaxErrors, ZERO ReferenceErrors):
+6. 100% BUG-FREE JAVASCRIPT (ZERO SyntaxErrors, ZERO ReferenceErrors, ZERO Null TypeErrors):
    - NEVER use href="/" or href="/page". Use <button type="button" onclick="..."> for actions/views and <a href="#section-id"> ONLY for in-page sections.
    - EVERY function called by onclick="myFn(...)" MUST be explicitly defined on window (window.myFn = function(...) { ... };) inside a single clean, syntactically valid <script> block BEFORE </body>!
+   - NEVER destroy a child element with container.innerHTML = ... and then call document.getElementById('childId').classList — ALWAYS render empty states directly inside render() OR safely null-check every DOM element (const el = document.getElementById('x'); if (el) el.classList.toggle(...);)!
+   - Test every state transition mentally (adding items to cart/ticket, recalculating subtotal/tax/total, advancing Kitchen Display status, opening & closing payment/booking modals) so 100% of buttons work on the very first click!
 
 OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
 <META>

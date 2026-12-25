@@ -86,11 +86,23 @@ function scorePhotoRelevance(
   const qualityBonus = QUALITY_PHOTO_DOMAINS.test(url) ? 28 : 0;
   const youtubePenalty = /(ytimg\.com|youtube\.com|tiktok|fbcdn\.net)/i.test(url) ? -45 : 0;
   const pinterestPenalty = /pinimg\.com/i.test(url) ? -8 : 0;
+  const textBannerPenalty = /\b(what is a|how to make|difference between|vs\.?\s|infographic|recipe card|step by step|guide to)\b/i.test(
+    titleLow
+  )
+    ? -45
+    : 0;
 
   return {
     hits: totalHits,
     ratio,
-    score: titleHits * 45 + totalHits * 35 + ratio * 55 + qualityBonus + youtubePenalty + pinterestPenalty,
+    score:
+      titleHits * 45 +
+      totalHits * 35 +
+      ratio * 55 +
+      qualityBonus +
+      youtubePenalty +
+      pinterestPenalty +
+      textBannerPenalty,
   };
 }
 
@@ -448,6 +460,20 @@ async function resolveCandidatesForQuery(rawQuery: string): Promise<string[]> {
   if (urls.length === 0) {
     const coreShort = extractCoreTokens(cleaned).slice(0, 3).join(" ");
     urls = await searchOpenverse(coreShort || cleaned);
+  }
+
+  // 7. Guaranteed 2-word core retry on Bing (ensures ZERO {{IMG_*}} tokens ever stay broken!)
+  if (urls.length === 0) {
+    const twoWords = extractCoreTokens(cleaned).slice(0, 2).join(" ");
+    if (twoWords) {
+      urls = await searchBingExactPhotos(twoWords);
+    }
+  }
+  if (urls.length === 0) {
+    const lastTwo = extractCoreTokens(cleaned).slice(-2).join(" ");
+    if (lastTwo) {
+      urls = await searchBingExactPhotos(lastTwo);
+    }
   }
 
   if (urls.length > 0) {
