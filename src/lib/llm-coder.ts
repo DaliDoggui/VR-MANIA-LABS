@@ -191,8 +191,12 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
 })();
 </script>`;
 
-  const uses3D = /data-vrm-3d|VRMania3D|\bTHREE\./i.test(rawHtml);
-  const fullHeadInject = uses3D ? `${THREE_CDN_HEAD_TAG}\n${headInject}` : headInject;
+  const uses3D = /data-vrm-3d|VRMania3D|model-viewer/i.test(rawHtml);
+  const alreadyHasModelViewer = /model-viewer\.min\.js/i.test(rawHtml);
+  const fullHeadInject =
+    uses3D && !alreadyHasModelViewer
+      ? `${THREE_CDN_HEAD_TAG}\n${headInject}`
+      : headInject;
   const fullBodyInject = uses3D
     ? `${THREE_STUDIO_RUNTIME_SNIPPET}\n${bodyInject}`
     : bodyInject;

@@ -23,6 +23,9 @@ function normalizeQuery(raw: string): string {
 function isCleanPhotoUrl(url: string): boolean {
   if (!url || !url.startsWith("https://")) return false;
   if (BLOCKED_PHOTO_DOMAINS.test(url)) return false;
+  if (/([?&]dpl=|\/_next\/image|cloudflare-ipfs|wixstatic\.com\/media\/.*\/v1\/fill)/i.test(url)) {
+    return false;
+  }
   if (/(logo|icon|favicon|avatar|badge|flag|map|diagram|sprite|svg)/i.test(url)) {
     return false;
   }
