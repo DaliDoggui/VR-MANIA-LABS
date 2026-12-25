@@ -12,6 +12,8 @@ import {
   Layers,
   Loader2,
   Lock,
+  Maximize2,
+  Minimize2,
   Monitor,
   Plus,
   Search,
@@ -28,6 +30,7 @@ import type {
   BuildFileStep,
   GeneratedSiteSpec,
 } from "@/lib/ai-site-builder";
+import type { ProductAppType } from "@/lib/llm-coder";
 import { usePlatform } from "@/lib/platform-store";
 import { formatMoney } from "@/lib/pricing-engine";
 import type { ForgePrototypeAST, OnlineInspirationRef } from "@/types/forge";
@@ -41,26 +44,46 @@ interface ChatMessage {
   generationMs?: number;
 }
 
-const STARTER_IDEAS = [
+const PRODUCT_TYPES: {
+  id: ProductAppType;
+  label: { en: string; ar: string };
+}[] = [
+  { id: "auto", label: { en: "Auto AI", ar: "تلقائي" } },
+  { id: "website", label: { en: "Website", ar: "موقع" } },
+  { id: "saas", label: { en: "SaaS App", ar: "منصة SaaS" } },
+  { id: "mobile-app", label: { en: "Mobile App", ar: "تطبيق موبايل" } },
+  { id: "ecommerce", label: { en: "E-Commerce", ar: "متجر" } },
+  { id: "pos-system", label: { en: "POS System", ar: "نظام POS" } },
+];
+
+const STARTER_IDEAS: {
+  label: { en: string; ar: string };
+  type: ProductAppType;
+  prompt: string;
+}[] = [
   {
-    label: { en: "Luxury Sushi & QR POS", ar: "مطعم سوشي فاخر + QR" },
+    label: { en: "SaaS CRM & Analytics App", ar: "منصة SaaS وإدارة عملاء" },
+    type: "saas",
     prompt:
-      "Build a luxury sushi restaurant in Kuwait called Kuro Dining with dark gold aesthetic, direct QR menu ordering, and VIP table booking",
+      "Build a modern SaaS CRM & revenue analytics web app called OrbitFlow with Overview KPIs, interactive SVG charts, live searchable deals table, + New Deal modal, and Analytics tab",
   },
   {
-    label: { en: "Dubai Real Estate Portal", ar: "بوابة عقارات فاخرة دبي" },
+    label: { en: "Native Mobile Food App", ar: "تطبيق موبايل للطلب" },
+    type: "mobile-app",
     prompt:
-      "Create a sleek luxury real estate portal for Horizon Estates in Dubai with seafront penthouses, private viewing booking, and emerald accents",
+      "Build a luxury mobile app for Kuro Sushi delivery in Kuwait with 4 bottom tabs (Home, Menu, Cart, Profile), HD dish photos, live cart total calculator, and instant KNET checkout",
   },
   {
-    label: { en: "Modern Tech Store", ar: "متجر إلكترونيات حديث" },
+    label: { en: "Cloud Café POS + KDS", ar: "نظام كاشير POS ومطبخ" },
+    type: "pos-system",
     prompt:
-      "Build a futuristic electronics store called Pulse Tech in Kuwait with neon cyan accent, category filters, and KNET express checkout",
+      "Build a touchscreen Cloud POS & Kitchen Display System for Velvet Roast Café in Kuwait with category tabs, tap-to-add coffee & desserts, KWD receipt math, and live Kitchen Queue view",
   },
   {
-    label: { en: "Aesthetic Clinic App", ar: "عيادة تجميل وحجز فوري" },
+    label: { en: "Exotic Car Rental Website", ar: "موقع تأجير سيارات فاخرة" },
+    type: "website",
     prompt:
-      "Design an elegant beauty & aesthetic clinic booking platform for Maison Aura in Dubai with rose accents and instant specialist booking",
+      "Build a luxury exotic car rental website in Dubai called APEX MOTORS featuring Lamborghini, Ferrari, and Porsche with HD photos, daily AED price filter, and booking drawer",
   },
 ];
 
@@ -157,6 +180,8 @@ export function AiWorkspaceBuilder() {
   const [liveStage, setLiveStage] = useState(0);
   const [rightTab, setRightTab] = useState<RightTab>("preview");
   const [device, setDevice] = useState<DeviceMode>("desktop");
+  const [productType, setProductType] = useState<ProductAppType>("auto");
+  const [isFullscreenBrowser, setIsFullscreenBrowser] = useState(false);
   const [llmStatus, setLlmStatus] = useState<{
     checked: boolean;
     connected: boolean;
@@ -194,10 +219,21 @@ export function AiWorkspaceBuilder() {
     }
   }, [messages, isBuilding]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isFullscreenBrowser) {
+        setIsFullscreenBrowser(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isFullscreenBrowser]);
+
   const sendPrompt = async (
     rawPrompt: string,
     options?: {
       resetProject?: boolean;
+      overrideType?: ProductAppType;
       explicitBrandName?: string;
       explicitPrimary?: string;
       explicitSecondary?: string;
@@ -238,6 +274,7 @@ export function AiWorkspaceBuilder() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           prompt: clean,
+          productType: options?.overrideType ?? productType,
           currentSpec,
           previousHtml: options?.resetProject ? null : activeBuild?.previewHtml ?? null,
           existingImages: options?.resetProject ? {} : activeBuild?.resolvedImages ?? {},
@@ -252,6 +289,7 @@ export function AiWorkspaceBuilder() {
       const data = (await res.json()) as AiSiteBuildResponse & {
         error?: string;
         llmProvider?: string;
+        productType?: Exclude<ProductAppType, "auto">;
         resolvedImages?: Record<string, string>;
       };
 
@@ -265,6 +303,12 @@ export function AiWorkspaceBuilder() {
           },
         ]);
         return;
+      }
+
+      if (data.productType === "mobile-app") {
+        setDevice("mobile");
+      } else if (options?.resetProject && data.productType) {
+        setDevice("desktop");
       }
 
       if (data.llmProvider) {
@@ -718,7 +762,13 @@ export function AiWorkspaceBuilder() {
                     <button
                       key={idea.label.en}
                       type="button"
-                      onClick={() => void sendPrompt(idea.prompt, { resetProject: true })}
+                      onClick={() => {
+                        setProductType(idea.type);
+                        void sendPrompt(idea.prompt, {
+                          resetProject: true,
+                          overrideType: idea.type,
+                        });
+                      }}
                       className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-start hover:border-[#00E5FF]/50 hover:bg-white/[0.06] transition cursor-pointer"
                     >
                       <div className="text-xs font-semibold text-white">
@@ -848,8 +898,24 @@ export function AiWorkspaceBuilder() {
             </div>
           )}
 
-          {/* Chat Input Footer */}
-          <div className="p-3 border-t border-white/10 bg-[#0F1322]">
+          {/* Chat Input Footer with Product Type Selector (Web / SaaS / Mobile / E-Com / POS) */}
+          <div className="p-3 border-t border-white/10 bg-[#0F1322] space-y-2">
+            <div className="flex flex-wrap items-center gap-1">
+              {PRODUCT_TYPES.map((pt) => (
+                <button
+                  key={pt.id}
+                  type="button"
+                  onClick={() => setProductType(pt.id)}
+                  className={`rounded-md px-2 py-0.5 text-[10px] font-medium transition cursor-pointer ${
+                    productType === pt.id
+                      ? "bg-[#751FFF] text-white font-semibold"
+                      : "bg-white/[0.04] text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {pt.label[locale]}
+                </button>
+              ))}
+            </div>
             <div className="flex items-end gap-2 rounded-xl border border-white/15 bg-black/40 p-2 focus-within:border-[#00E5FF]/60 transition">
               <textarea
                 value={input}
@@ -889,9 +955,15 @@ export function AiWorkspaceBuilder() {
           </div>
         </div>
 
-        {/* RIGHT PANE: Full Live Interactive Preview / Figma Board / Files & Research */}
-        <div className="lg:col-span-8 flex flex-col rounded-2xl border border-white/10 bg-[#090B13] overflow-hidden shadow-2xl min-h-[580px]">
-          {/* Browser / Stage Top Chrome */}
+        {/* RIGHT PANE: Pure Built-In Preview Browser (Supports True Fullscreen Mode!) */}
+        <div
+          className={
+            isFullscreenBrowser
+              ? "fixed inset-0 z-[100] flex flex-col bg-[#06080E]"
+              : "lg:col-span-8 flex flex-col rounded-2xl border border-white/10 bg-[#090B13] overflow-hidden shadow-2xl min-h-[580px]"
+          }
+        >
+          {/* Built-In Browser Top Chrome */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-white/10 bg-[#111524]">
             <div className="flex items-center gap-2 min-w-0">
               <div className="flex items-center gap-1.5">
@@ -899,7 +971,7 @@ export function AiWorkspaceBuilder() {
                 <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
               </div>
-              <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-3 py-1 font-mono text-[11px] text-slate-300 truncate max-w-[280px] sm:max-w-[380px]">
+              <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-3 py-1 font-mono text-[11px] text-slate-300 truncate max-w-[240px] sm:max-w-[360px]">
                 <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
                 <span className="truncate">
                   {activeBuild
@@ -909,6 +981,24 @@ export function AiWorkspaceBuilder() {
                     : "preview.vrmania.labs/ready"}
                 </span>
               </div>
+              {isFullscreenBrowser && versions.length > 0 && (
+                <div className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/40 p-0.5 text-[11px] font-mono">
+                  {versions.map((v, idx) => (
+                    <button
+                      key={v.spec.version}
+                      type="button"
+                      onClick={() => setActiveVersionIdx(idx)}
+                      className={`rounded-md px-2 py-0.5 transition cursor-pointer ${
+                        idx === activeVersionIdx
+                          ? "bg-[#751FFF] text-white font-bold"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      v{v.spec.version}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {rightTab === "preview" ? (
@@ -939,7 +1029,29 @@ export function AiWorkspaceBuilder() {
                     );
                   })}
                 </div>
-                <span className="hidden sm:inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 font-mono text-[10px] text-emerald-300">
+                <button
+                  type="button"
+                  onClick={() => setIsFullscreenBrowser((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                    isFullscreenBrowser
+                      ? "border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[#00E5FF]"
+                      : "border-white/15 bg-white/[0.06] text-white hover:border-[#00E5FF]/60"
+                  }`}
+                  title={isFullscreenBrowser ? "Exit Fullscreen Browser (Esc)" : "Open Pure Fullscreen Built-In Browser"}
+                >
+                  {isFullscreenBrowser ? (
+                    <>
+                      <Minimize2 className="w-3.5 h-3.5" />
+                      <span>{isAr ? "العودة للشات" : "Back to Chat"}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{isAr ? "ملء الشاشة" : "Fullscreen"}</span>
+                    </>
+                  )}
+                </button>
+                <span className="hidden md:inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 font-mono text-[10px] text-emerald-300">
                   <Lock className="w-3 h-3" />
                   INSPECT ONLY
                 </span>
@@ -983,15 +1095,27 @@ export function AiWorkspaceBuilder() {
                 </div>
               </div>
             ) : rightTab === "preview" ? (
-              <div className="flex justify-center h-full min-h-[560px] p-0 sm:p-2">
+              <div
+                className={`flex justify-center h-full ${
+                  isFullscreenBrowser
+                    ? device === "desktop"
+                      ? "p-0"
+                      : "p-4 bg-[#05070D]"
+                    : device === "desktop"
+                    ? "min-h-[560px] p-0"
+                    : "min-h-[560px] p-3 bg-[#05070D]"
+                }`}
+              >
                 <iframe
                   key={`${activeBuild.spec.sessionId}-v${activeBuild.spec.version}`}
                   title={`${activeBuild.spec.brandName} Live Interactive Preview`}
                   sandbox="allow-scripts"
                   srcDoc={activeBuild.previewHtml}
-                  className={`h-full min-h-[560px] bg-black transition-all duration-300 ${
+                  className={`h-full bg-black transition-all duration-300 ${
+                    isFullscreenBrowser ? "min-h-[calc(100vh-48px)]" : "min-h-[560px]"
+                  } ${
                     device === "desktop"
-                      ? "w-full rounded-lg border border-white/10"
+                      ? "w-full border-0"
                       : device === "tablet"
                       ? "w-[768px] max-w-full rounded-2xl border-4 border-slate-800 shadow-2xl"
                       : "w-[390px] max-w-full rounded-[32px] border-[6px] border-slate-800 shadow-2xl"

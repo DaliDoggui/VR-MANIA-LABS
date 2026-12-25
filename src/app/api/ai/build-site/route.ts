@@ -11,6 +11,7 @@ import {
 import {
   detectActiveLlmProvider,
   generateSiteWithRealLlm,
+  type ProductAppType,
 } from "@/lib/llm-coder";
 import { hydrateHtmlWithRealPhotos } from "@/lib/image-hydrator";
 import { calculatePricing } from "@/lib/pricing-engine";
@@ -137,6 +138,7 @@ export async function POST(request: NextRequest) {
 
     const body = (await request.json()) as {
       prompt?: string;
+      productType?: ProductAppType;
       currentSpec?: GeneratedSiteSpec | null;
       previousHtml?: string | null;
       existingImages?: Record<string, string>;
@@ -184,6 +186,7 @@ export async function POST(request: NextRequest) {
               ? `${cleanPrompt}\nBrand Name: ${body.explicitBrandName}\nPrimary Color: ${body.explicitPrimary || ""}\nSecondary Color: ${body.explicitSecondary || ""}`
               : cleanPrompt,
             version: nextVersion,
+            productType: body.productType,
             previousHtml: isFollowUp ? body.previousHtml : null,
             previousBrand: body.currentSpec?.brandName ?? body.explicitBrandName ?? null,
             references: onlineReferences,
@@ -303,6 +306,7 @@ export async function POST(request: NextRequest) {
 
     const responsePayload: AiSiteBuildResponse & {
       llmProvider: string;
+      productType: Exclude<ProductAppType, "auto">;
       resolvedImages: Record<string, string>;
     } = {
       spec,
@@ -346,6 +350,7 @@ export async function POST(request: NextRequest) {
       generationMs: Math.max(200, Date.now() - start),
       generatedBy: llmResult.provider,
       llmProvider: llmResult.provider,
+      productType: llmResult.productType,
       resolvedImages: hydrated.resolvedImages,
     };
 

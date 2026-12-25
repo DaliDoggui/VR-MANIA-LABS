@@ -17,24 +17,24 @@ import { usePlatform } from "@/lib/platform-store";
 
 const QUICK_PROMPTS = [
   {
-    label: { en: "Luxury Sushi & QR POS", ar: "مطعم سوشي فاخر + QR" },
+    label: { en: "SaaS CRM & Analytics", ar: "منصة SaaS وتحليلات" },
     prompt:
-      "Build a luxury sushi restaurant in Kuwait called Kuro Dining with dark gold aesthetic, direct QR menu ordering, and VIP table booking",
+      "Build a modern SaaS CRM & revenue analytics web app called OrbitFlow with Overview KPIs, interactive SVG charts, live searchable deals table, + New Deal modal, and Analytics tab",
   },
   {
-    label: { en: "Dubai Real Estate", ar: "عقارات فاخرة دبي" },
+    label: { en: "Native Mobile App", ar: "تطبيق موبايل" },
     prompt:
-      "Create a sleek luxury real estate portal for Horizon Estates in Dubai with seafront penthouses, private viewing booking, and emerald accents",
+      "Build a luxury mobile app for Kuro Sushi delivery in Kuwait with 4 bottom tabs (Home, Menu, Cart, Profile), HD dish photos, live cart calculator, and instant checkout",
   },
   {
-    label: { en: "Modern Tech Store", ar: "متجر إلكترونيات" },
+    label: { en: "Cloud Café POS + KDS", ar: "نظام كاشير POS ومطبخ" },
     prompt:
-      "Build a futuristic electronics store called Pulse Tech in Kuwait with neon cyan accent, category filters, and KNET express checkout",
+      "Build a touchscreen Cloud POS & Kitchen Display System for Velvet Roast Café in Kuwait with category tabs, tap-to-add items, KWD receipt math, and live Kitchen Queue view",
   },
   {
-    label: { en: "Aesthetic Clinic App", ar: "عيادة تجميل وحجز" },
+    label: { en: "Luxury Website", ar: "موقع فاخر" },
     prompt:
-      "Design an elegant beauty & aesthetic clinic booking platform for Maison Aura in Dubai with rose accents and instant specialist booking",
+      "Build a luxury exotic car rental website in Dubai called APEX MOTORS featuring Lamborghini, Ferrari, and Porsche with HD photos, daily AED price filter, and booking drawer",
   },
 ];
 
