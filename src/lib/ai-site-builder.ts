@@ -96,7 +96,7 @@ export interface AiSiteBuildResponse {
   pricingKwd: PricingBreakdown;
   pricingAed: PricingBreakdown;
   generationMs: number;
-  generatedBy: "gemini-2.5-flash" | "vrmania-site-compiler";
+  generatedBy: string;
 }
 
 function escapeHtml(str: string): string {
