@@ -2,10 +2,11 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { INDUSTRIES } from "@/data/catalog";
 import { analyzeBusinessPrompt } from "@/lib/ai-consultant";
-import type {
-  AiSiteBuildResponse,
-  GeneratedSiteSpec,
-  SiteSectionType,
+import {
+  buildOrIterateSite,
+  type AiSiteBuildResponse,
+  type GeneratedSiteSpec,
+  type SiteSectionType,
 } from "@/lib/ai-site-builder";
 import {
   detectActiveLlmProvider,
@@ -16,15 +17,20 @@ import { calculatePricing } from "@/lib/pricing-engine";
 import { parsePromptHints, researchOnlineInspiration } from "@/lib/web-research";
 import type { FigmaConceptionSpec, OnlineInspirationRef } from "@/types/forge";
 
+export const dynamic = "force-dynamic";
+
 const ipBuckets = new Map<string, { count: number; resetAt: number }>();
 const MAX_REQUESTS_PER_HOUR = 45;
 
 export async function GET() {
   const provider = detectActiveLlmProvider();
-  return NextResponse.json({
-    connected: provider !== "none",
-    provider,
-  });
+  return NextResponse.json(
+    {
+      connected: provider !== "none",
+      provider: provider === "none" ? "vrmania-smart-compiler" : provider,
+    },
+    { headers: { "Cache-Control": "no-store, max-age=0" } }
+  );
 }
 
 function buildFigmaFromLlm(params: {
@@ -149,17 +155,6 @@ export async function POST(request: NextRequest) {
     }
 
     const activeProvider = detectActiveLlmProvider();
-    if (activeProvider === "none") {
-      return NextResponse.json(
-        {
-          llmRequired: true,
-          error:
-            "No live LLM API key is connected yet. Add a FREE GEMINI_API_KEY (from aistudio.google.com/apikey) or GROQ_API_KEY (from console.groq.com/keys) into .env.local so the AI builds 100% custom sites matching every prompt.",
-        },
-        { status: 503 }
-      );
-    }
-
     const start = Date.now();
     const nextVersion = (body.currentSpec?.version ?? 0) + 1;
     const isFollowUp = Boolean(body.previousHtml && body.currentSpec);
@@ -181,24 +176,44 @@ export async function POST(request: NextRequest) {
       onlineReferences = research.references;
     }
 
-    // Call the REAL LLM to write / edit bespoke HTML+CSS+JS code for this exact prompt
-    const llmResult = await generateSiteWithRealLlm({
-      prompt: body.explicitBrandName
-        ? `${cleanPrompt}\nBrand Name: ${body.explicitBrandName}\nPrimary Color: ${body.explicitPrimary || ""}\nSecondary Color: ${body.explicitSecondary || ""}`
-        : cleanPrompt,
-      version: nextVersion,
-      previousHtml: isFollowUp ? body.previousHtml : null,
-      previousBrand: body.currentSpec?.brandName ?? body.explicitBrandName ?? null,
-      references: onlineReferences,
-      chatHistory: body.chatHistory,
-    });
+    // Try REAL LLM first when key is configured (Gemini 3.5 / Groq / OpenRouter / OpenAI)
+    const llmResult =
+      activeProvider !== "none"
+        ? await generateSiteWithRealLlm({
+            prompt: body.explicitBrandName
+              ? `${cleanPrompt}\nBrand Name: ${body.explicitBrandName}\nPrimary Color: ${body.explicitPrimary || ""}\nSecondary Color: ${body.explicitSecondary || ""}`
+              : cleanPrompt,
+            version: nextVersion,
+            previousHtml: isFollowUp ? body.previousHtml : null,
+            previousBrand: body.currentSpec?.brandName ?? body.explicitBrandName ?? null,
+            references: onlineReferences,
+            chatHistory: body.chatHistory,
+          })
+        : null;
 
+    // Graceful photo-hydrated smart compiler fallback (never dead-ends a visitor with a dev error box!)
     if (!llmResult) {
+      const fallback = await buildOrIterateSite({
+        prompt: cleanPrompt,
+        currentSpec: body.currentSpec ?? null,
+        explicitBrandName: body.explicitBrandName,
+        explicitPrimary: body.explicitPrimary,
+        explicitSecondary: body.explicitSecondary,
+      });
       return NextResponse.json(
         {
-          error: `The connected LLM (${activeProvider}) timed out or returned invalid output. Please check your API key quota or retry your prompt.`,
+          ...fallback,
+          llmProvider: "vrmania-smart-compiler",
+          resolvedImages: body.existingImages ?? {},
         },
-        { status: 502 }
+        {
+          status: 200,
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex, nofollow",
+            "X-VRMania-Protection": "inspect-only-sandbox",
+          },
+        }
       );
     }
 

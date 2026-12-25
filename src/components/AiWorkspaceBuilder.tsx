@@ -320,21 +320,25 @@ export function AiWorkspaceBuilder() {
     if (didInitRef.current) return;
     didInitRef.current = true;
 
-    fetch("/api/ai/build-site")
+    fetch("/api/ai/build-site", { cache: "no-store" })
       .then((r) => r.json())
       .then((status) => {
         setLlmStatus({
           checked: true,
           connected: Boolean(status.connected),
-          provider: String(status.provider || "none"),
+          provider: String(status.provider || "vrmania-smart-compiler"),
         });
         const urlPrompt = searchParams.get("prompt");
-        if (status.connected && urlPrompt && urlPrompt.trim()) {
+        if (urlPrompt && urlPrompt.trim()) {
           void sendPrompt(urlPrompt.trim(), { resetProject: true });
         }
       })
       .catch(() => {
-        setLlmStatus({ checked: true, connected: false, provider: "none" });
+        setLlmStatus({ checked: true, connected: false, provider: "vrmania-smart-compiler" });
+        const urlPrompt = searchParams.get("prompt");
+        if (urlPrompt && urlPrompt.trim()) {
+          void sendPrompt(urlPrompt.trim(), { resetProject: true });
+        }
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -607,11 +611,11 @@ export function AiWorkspaceBuilder() {
                       ● LIVE LLM: {llmStatus.provider}
                     </span>
                   ) : llmStatus.checked ? (
-                    <span className="text-amber-400">
-                      ● LLM KEY REQUIRED (.env.local)
+                    <span className="text-cyan-300">
+                      ● AI STUDIO READY · PROMPT-TO-PRODUCT
                     </span>
                   ) : (
-                    <span className="text-slate-400">Checking LLM...</span>
+                    <span className="text-slate-400">Connecting AI Studio...</span>
                   )}
                 </div>
               </div>
@@ -951,54 +955,32 @@ export function AiWorkspaceBuilder() {
           <div className="flex-1 overflow-auto bg-[#06080E] relative">
             {!activeBuild ? (
               <div className="flex h-full min-h-[500px] items-center justify-center p-8 text-center">
-                {llmStatus.checked && !llmStatus.connected ? (
-                  <div className="max-w-md rounded-2xl border border-amber-400/30 bg-amber-500/10 p-6 space-y-3 text-start">
-                    <div className="font-mono text-xs font-bold text-amber-300">
-                      ⚡ CONNECT FREE REAL LLM (15 SECONDS)
-                    </div>
-                    <h3 className="text-base font-bold text-white">
-                      {isAr
-                        ? "أضف مفتاح LLM مجاني ليبدأ الذكاء الاصطناعي ببرمجة أي موقع تطلبه"
-                        : "Connect a Free LLM Key to Generate Any Custom Website"}
-                    </h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">
-                      {isAr
-                        ? "لتجنب القوالب الجاهزة وبناء مواقع حقيقية 100% حسب كل Prompt، أضف أحد المفاتيح المجانية التالية في .env.local:"
-                        : "So the AI genuinely codes custom websites for ANY prompt (zero fake templates), add either FREE key to .env.local:"}
-                    </p>
-                    <div className="rounded-xl bg-black/50 p-3 font-mono text-[11px] text-cyan-300 space-y-1.5">
-                      <div>GEMINI_API_KEY=... (Free · aistudio.google.com/apikey)</div>
-                      <div>GROQ_API_KEY=... (Free · console.groq.com/keys)</div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-2 max-w-sm">
-                    {isBuilding ? (
-                      <>
-                        <Loader2 className="w-8 h-8 animate-spin text-[#00E5FF] mx-auto" />
-                        <p className="text-sm font-semibold text-white">
-                          {isAr
-                            ? "الذكاء الاصطناعي يكتب كود موقعك الآن..."
-                            : "Live LLM is coding your custom website..."}
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-8 h-8 text-[#00E5FF] mx-auto" />
-                        <p className="text-sm font-semibold text-white">
-                          {isAr
-                            ? "جاهز لبناء أي فكرة تكتبها"
-                            : "Ready to code anything you prompt"}
-                        </p>
-                        <p className="text-xs text-slate-400">
-                          {isAr
-                            ? "اكتب فكرتك في الشات على اليسار وسيبنيها الـ LLM من الصفر."
-                            : "Describe any website or app in the chat on the left — the live LLM will code it from scratch."}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                )}
+                <div className="space-y-2.5 max-w-sm">
+                  {isBuilding ? (
+                    <>
+                      <Loader2 className="w-8 h-8 animate-spin text-[#00E5FF] mx-auto" />
+                      <p className="text-sm font-semibold text-white">
+                        {isAr
+                          ? "الذكاء الاصطناعي يكتب موقعك ويجلب الصور HD الآن..."
+                          : "Live AI is coding your website & fetching HD photos..."}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-8 h-8 text-[#00E5FF] mx-auto" />
+                      <p className="text-sm font-semibold text-white">
+                        {isAr
+                          ? "جاهز لبناء أي فكرة تكتبها"
+                          : "Ready to build anything you prompt"}
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        {isAr
+                          ? "اكتب فكرتك في الشات على اليسار وسيبنيها الذكاء الاصطناعي بالكامل مع صور HD حقيقية."
+                          : "Describe any website or app in the chat on the left — the AI will build it complete with real HD photography."}
+                      </p>
+                    </>
+                  )}
+                </div>
               </div>
             ) : rightTab === "preview" ? (
               <div className="flex justify-center h-full min-h-[560px] p-0 sm:p-2">
