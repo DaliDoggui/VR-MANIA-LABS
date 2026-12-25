@@ -1,8 +1,8 @@
 /**
  * Real Live 3D Model Hydrator powered by Sketchfab Public Search API ($0 Free, No Key Required)
  * Searches millions of real high-poly 3D models (BMW E30, Lamborghini Revuelto, iPhone 16 Pro,
- * Rolex/Watches, Modern Villas, VR Headsets, Espresso Machines, Sneakers, etc.) and embeds
- * clean, dark-themed, interactive 360° Sketchfab 3D viewers with built-in 3D Inspector tools.
+ * Rolex/Watches, Modern Villas, VR Headsets, Espresso Machines, Sneakers, etc.) with STRICT
+ * exact-object relevance scoring + anti-lowpoly/cartoon filtering so a wrong 3D model is NEVER shown.
  */
 
 export interface Resolved3DModel {
@@ -16,10 +16,16 @@ export interface Resolved3DModel {
 
 const sketchfabCache = new Map<string, Resolved3DModel>();
 
+const NOISE_3D_WORDS =
+  /\b(3d|model|models|digital|twin|interactive|viewer|inspector|showroom|high|poly|pbr|glb|render|website|app|platform|page|homepage|luxury|modern|futuristic|minimalist|premium|custom|real|authentic|for|with|and|the|our|your|studio|showcase)\b/gi;
+
+const LOWPOLY_OR_TOY_PATTERN =
+  /\b(low\s*poly|lowpoly|minecraft|roblox|voxel|pixel|lego|chibi|cartoon|blocky|stylized|toy|ps1|psx)\b/i;
+
 function clean3DQuery(raw: string): string {
   return raw
     .replace(/[^a-zA-Z0-9\s\-]/g, " ")
-    .replace(/\b(3d|model|digital|twin|interactive|viewer|inspector|showroom|high|poly|pbr|glb|render|website)\b/gi, " ")
+    .replace(NOISE_3D_WORDS, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -33,19 +39,24 @@ export async function searchSketchfab3DModel(
   const cached = sketchfabCache.get(cacheKey);
   if (cached) return { ...cached, token };
 
+  const userWantsLowPoly = LOWPOLY_OR_TOY_PATTERN.test(rawQuery);
+  const tokens = cleaned.split(/\s+/).filter((w) => w.length >= 2);
+
+  // Progressive refinement: exact phrase -> first 3 words -> first 2 words
   const attemptQueries = [
     cleaned,
-    cleaned.split(/\s+/).slice(0, 2).join(" "),
+    tokens.slice(0, 3).join(" "),
+    tokens.slice(0, 2).join(" "),
   ].filter((q, idx, arr) => q.length >= 2 && arr.indexOf(q) === idx);
 
   for (const q of attemptQueries) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
+      const timer = setTimeout(() => controller.abort(), 3800);
       const res = await fetch(
         `https://api.sketchfab.com/v3/search?type=models&q=${encodeURIComponent(
           q
-        )}&count=10`,
+        )}&count=15`,
         {
           signal: controller.signal,
           headers: { "User-Agent": "VRManiaLabs/1.0" },
@@ -71,7 +82,7 @@ export async function searchSketchfab3DModel(
             Boolean(m.uid) &&
             m.isEmbeddable !== false &&
             !m.isAgeRestricted &&
-            (m.faceCount || 0) >= 2500
+            (m.faceCount || 0) >= 3000
         )
         .map(
           (m: {
@@ -81,20 +92,43 @@ export async function searchSketchfab3DModel(
             likeCount?: number;
             tags?: { name: string }[];
           }) => {
-            const hay = `${m.name} ${(m.tags || [])
-              .map((t) => t.name)
-              .join(" ")}`.toLowerCase();
-            const exactTitleHits = words.filter((w) =>
-              m.name.toLowerCase().includes(w)
-            ).length;
+            const nameLow = (m.name || "").toLowerCase();
+            const tagsStr = (m.tags || []).map((t) => t.name).join(" ").toLowerCase();
+            const hay = `${nameLow} ${tagsStr}`;
+
+            const exactTitleHits = words.filter((w) => nameLow.includes(w)).length;
             const totalHits = words.filter((w) => hay.includes(w)).length;
-            const polyBonus = (m.faceCount || 0) >= 15000 ? 25 : 0;
+            const hitRatio = words.length > 0 ? totalHits / words.length : 0;
+
+            const polyBonus =
+              (m.faceCount || 0) >= 40000
+                ? 40
+                : (m.faceCount || 0) >= 15000
+                ? 25
+                : 0;
             const likeBonus = Math.min(35, (m.likeCount || 0) / 15);
+            const lowPolyPenalty =
+              !userWantsLowPoly && LOWPOLY_OR_TOY_PATTERN.test(hay) ? -220 : 0;
+
             return {
               m,
-              score: exactTitleHits * 140 + totalHits * 60 + polyBonus + likeBonus,
+              exactTitleHits,
+              totalHits,
+              hitRatio,
+              score:
+                exactTitleHits * 160 +
+                totalHits * 65 +
+                hitRatio * 80 +
+                polyBonus +
+                likeBonus +
+                lowPolyPenalty,
             };
           }
+        )
+        // STRICT RELEVANCE GATE: NEVER return an unrelated 3D model!
+        .filter(
+          (c: { exactTitleHits: number; totalHits: number; hitRatio: number; score: number }) =>
+            (c.exactTitleHits >= 1 || c.hitRatio >= 0.6) && c.score > 40
         )
         .sort((a: { score: number }, b: { score: number }) => b.score - a.score);
 
@@ -112,7 +146,7 @@ export async function searchSketchfab3DModel(
         return resolved;
       }
     } catch {
-      // try shorter query
+      // try next refined query
     }
   }
 
@@ -151,8 +185,8 @@ function buildSketchfabStageHtml(model: Resolved3DModel, titleOverride?: string)
 
 /**
  * Finds all `[data-vrm-3d="..."]` containers in generated HTML, resolves the EXACT real 3D model
- * via Sketchfab's live search API (e.g. actual BMW M3 E30, actual Porsche 911, actual iPhone 16,
- * actual Luxury Villa), and injects the interactive 360° 3D viewer directly into the container!
+ * via Sketchfab's live search API using `data-3d-query="..."` first (inline right on the element),
+ * then `model3dQueries[token]`, then `data-title`, and mounts the interactive 360° 3D viewer!
  */
 export async function hydrateHtmlWithReal3DModels(params: {
   html: string;
@@ -162,7 +196,6 @@ export async function hydrateHtmlWithReal3DModels(params: {
   html: string;
   resolvedModels: Resolved3DModel[];
 }> {
-  // Match <div ... data-vrm-3d="VALUE" ...>...</div> (empty or with brief placeholder text)
   const tagRegex = /<div\b([^>]*\bdata-vrm-3d=["']([^"']+)["'][^>]*)>[\s\S]*?<\/div>/gi;
   const matches = Array.from(params.html.matchAll(tagRegex));
   if (matches.length === 0) {
@@ -173,11 +206,12 @@ export async function hydrateHtmlWithReal3DModels(params: {
     const fullMatch = m[0];
     const attrs = m[1];
     const tokenOrQuery = m[2].trim();
-    const titleMatch = attrs.match(/\bdata-title=["']([^"']+)["']/i);
-    const title = titleMatch?.[1]?.trim();
+    const inline3dQuery = attrs.match(/\bdata-3d-query=["']([^"']+)["']/i)?.[1]?.trim();
+    const title = attrs.match(/\bdata-title=["']([^"']+)["']/i)?.[1]?.trim();
 
-    // Determine exact search query: look up in model3dQueries first, then title, then attribute value, then fallbackSubject
+    // Exact priority: inline data-3d-query > model3dQueries[token] > data-title > non-token attr > fallbackSubject
     const mappedQuery =
+      inline3dQuery ||
       params.model3dQueries[tokenOrQuery] ||
       params.model3dQueries[tokenOrQuery.toUpperCase()] ||
       params.model3dQueries[`MODEL_3D_${idx + 1}`] ||
@@ -199,8 +233,10 @@ export async function hydrateHtmlWithReal3DModels(params: {
     const found = resolvedList[i];
     if (found) {
       resolvedModels.push(found);
-      // Preserve wrapper sizing/classes by stripping data-vrm-3d so fallback runtime doesn't overwrite Sketchfab
-      const cleanAttrs = job.attrs.replace(/\bdata-vrm-3d=["'][^"']*["']/i, 'data-vrm-3d-hydrated="sketchfab"');
+      const cleanAttrs = job.attrs.replace(
+        /\bdata-vrm-3d=["'][^"']*["']/i,
+        'data-vrm-3d-hydrated="sketchfab"'
+      );
       const replacement = `<div${cleanAttrs}>${buildSketchfabStageHtml(found, job.title)}</div>`;
       nextHtml = nextHtml.replace(job.fullMatch, replacement);
     }

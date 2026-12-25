@@ -20,7 +20,7 @@ RULES:
 2. Expand only what the user left unspecified into concrete, ultra-accurate UI/UX details:
    - Brand identity: keep user's exact brand name (only invent one if none given), city & local currency (Kuwait -> KWD, Dubai/UAE -> AED, Tunisia -> TND, Saudi -> SAR, general -> USD).
    - Product type: choose the best fit ("website" | "saas" | "mobile-app" | "ecommerce" | "pos-system").
-   - 3D Interactive Inspection: whenever the user asks for 3D OR builds a showroom/e-commerce/real-estate/VR/watch/car/SaaS product, include an interactive 360° 3D Model Inspector stage (drag-to-rotate, zoom, wireframe X-ray, live color swatches).
+   - 3D Interactive Inspection & Exact Asset Search: whenever the user asks for 3D OR builds a showroom/e-commerce/real-estate/VR/watch/car/hardware product, name the EXACT real-world physical 3D object to search on Sketchfab (e.g., "BMW M3 E30", "Rolex Submariner", "Modern Villa", "La Marzocco Espresso Machine"), AND specify exact concrete visual photo subjects for each card/section so every photo matches its card 100%.
    - UI/UX Excellence: specify clear visual hierarchy, exact 2-color palette (#HEX), responsive mobile navigation (hamburger/bottom bar on <768px), exact interactive flows (filters, booking/cart drawer, calculators, charts, modals), and 4-6 authentic domain-specific items with realistic prices.
    - Explicit language instruction matching the user's request.
 3. Keep "enhancedPrompt" crisp, dense, and actionable (110 to 180 words max).

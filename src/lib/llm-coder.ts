@@ -324,15 +324,18 @@ ${getArchitectureBlueprint(productType)}
 CRITICAL ENGINEERING, 3D & UI/UX RULES (NEVER VIOLATE):
 1. LASER ACCURACY TO THE ORIGINAL USER PROMPT (#1 RULE):
    - Follow EVERY SINGLE REQUIREMENT in the ORIGINAL USER PROMPT verbatim! Exact brand name, exact products/items, exact features, exact currency, exact city, exact theme/colors, and exact language! NEVER swap in unrelated industries or ignore a feature the user requested.
-2. REAL LIVE 3D MODEL SEARCH & INSPECTOR (Sketchfab Real High-Poly 3D — Millions of Real Models!):
-   - Whenever the user asks for 3D models, a digital twin, cars (BMW E30, Porsche, Ferrari, Lamborghini), watches, phones, architecture/villas, VR headsets, coffee machines, sneakers, furniture, or 3D inspection, embed a REAL live-searched 3D model container:
-     <div data-vrm-3d="MODEL_3D_1" data-title="Exact Real Model Title" style="height:460px;width:100%;"></div>
-   - In <META>, add "model3dQueries": { "MODEL_3D_1": "Exact Real Object Name" } (examples: "BMW M3 E30", "Lamborghini Revuelto", "iPhone 16 Pro Max", "Modern Villa", "Quest VR Headset", "Espresso Machine", "Rolex Watch")!
-   - Our backend searches Sketchfab's live 3D database for that EXACT object and embeds a REAL 100K+ polygon interactive 360° 3D model with built-in Sketchfab 3D Inspector (wireframe, UV, matcap, annotations, orbit, zoom)!
-   - IMPORTANT: Leave the [data-vrm-3d] div COMPLETELY EMPTY and NEVER overlay your own buttons on top of the 3D container (place any spec tabs, telemetry, or controls cleanly in an adjacent side panel or below the 3D container!).
-3. ULTRA-ACCURATE EDITORIAL PHOTOGRAPHY TOKENS:
-   - Use {{IMG_HERO}}, {{IMG_1}}, {{IMG_2}}, {{IMG_3}}, {{IMG_4}}, {{IMG_5}} inside <img src="{{IMG_...}}" alt="Exact Scene Description" />.
-   - In <META> "imageQueries", write SPECIFIC 3-5 word English editorial photo search phrases describing the EXACT subject (e.g. "BMW E30 M3 coupe front", "BMW E30 S14 engine bay", "BMW E30 interior dashboard", "luxury beauty salon interior Dubai", "omakase sushi dark plate") so our live verified landscape image search fetches 100% accurate magazine-quality photos!
+2. REAL LIVE 3D MODEL SEARCH & INSPECTOR (Sketchfab Real High-Poly 3D — EXACT OBJECT MATCHING!):
+   - Whenever the user asks for 3D models, a digital twin, cars (BMW E30, Porsche 911, Ferrari, Lamborghini), watches, phones, architecture/villas, VR headsets, coffee machines, sneakers, furniture, or 3D inspection, embed a REAL live-searched 3D model container WITH an explicit inline data-3d-query attribute:
+     <div data-vrm-3d="MODEL_3D_1" data-3d-query="EXACT Concrete Real-World Object Name" data-title="Display Model Title" style="height:460px;width:100%;"></div>
+   - In <META>, ALSO add "model3dQueries": { "MODEL_3D_1": "EXACT Concrete Real-World Object Name" }.
+   - CRITICAL FOR 3D ACCURACY: data-3d-query MUST be the exact concrete 3D physical noun/model name (e.g. "BMW M3 E30", "Porsche 911 GT3 RS", "Rolex Submariner", "iPhone 16 Pro Max", "Modern Villa", "Quest VR Headset", "La Marzocco Espresso Machine", "Nike Air Jordan 1") — NEVER abstract concepts like "luxury website" or "restaurant experience"!
+   - Leave the [data-vrm-3d] div COMPLETELY EMPTY and NEVER overlay your own buttons on top of the 3D container (place spec tabs, telemetry, or controls cleanly in an adjacent side panel or below the 3D container!).
+3. ULTRA-ACCURATE PER-CARD PHOTOGRAPHY (EXACT RESEARCH PER IMAGE — ZERO MISMATCH!):
+   - On EVERY SINGLE <img> tag, you MUST include BOTH src="{{IMG_...}}" AND an exact inline data-img-query="..." matching THAT SPECIFIC CARD'S EXACT SUBJECT:
+     <img src="{{IMG_1}}" data-img-query="EXACT 3-6 word English search query for THIS exact card" alt="Exact Subject Description" />
+   - Example: If Card 1 is "Truffle Wagyu Burger", write data-img-query="Wagyu beef cheeseburger brioche bun". If Card 2 is "Iced Matcha Latte", write data-img-query="iced matcha green tea latte glass". If Card 3 is "Porsche 911 GT3 Interior", write data-img-query="Porsche 911 GT3 cockpit steering wheel".
+   - NEVER use vague/generic queries like "luxury item", "hero image", "modern design", or "featured service" — ALWAYS name the exact physical subject + angle/setting in English so our live exact-subject image search fetches the exact real photograph!
+   - Also list matching keys in <META> "imageQueries" AND for any JS data arrays include an explicit imgQuery property next to img: "{{IMG_...}}".
    - Always frame images cleanly (width:100%; height:100%; object-fit:cover; overflow:hidden; dark subtle scrim where text overlays).
 4. WORLD-CLASS UI/UX, ZERO OVERLAP & 100% RESPONSIVE POLISH:
    - ALWAYS add generous top clearance (padding-top: 108px on the hero/first section when using a sticky/fixed floating navbar) so the navbar NEVER overlaps headings or content!
@@ -434,7 +437,7 @@ Apply EVERY requested change accurately while preserving 3D inspection, HD photo
 
   return `${originalBlock}${refBlock}
 
-Build a 100% accurate, ultra-polished UI/UX, responsive, interactive product (with 3D Inspector if suitable/requested and exact Wikipedia photo queries). Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
+Build a 100% accurate, ultra-polished UI/UX, responsive, interactive product with an exact data-img-query="..." on EVERY <img> matching that specific card/item and an exact data-3d-query="..." on any 3D container. Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
 }
 
 function parseMetaAndHtml(rawText: string): Partial<LlmSiteOutput> | null {
