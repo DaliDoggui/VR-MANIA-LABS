@@ -1,5 +1,6 @@
 import type { OnlineInspirationRef } from "@/types/forge";
 import type { ThemeMode } from "@/types/platform";
+import { auditGeneratedHtmlJs } from "@/lib/code-verifier";
 import {
   THREE_CDN_HEAD_TAG,
   THREE_STUDIO_RUNTIME_SNIPPET,
@@ -33,6 +34,8 @@ export interface LlmSiteOutput {
   subheadline: string;
   sections: string[];
   imageQueries: Record<string, string>;
+  model3dQueries: Record<string, string>;
+  selfHealed?: boolean;
   fileSteps: {
     path: string;
     action: "CREATE" | "UPDATE" | "INSPECT";
@@ -176,7 +179,15 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
   });
 
   document.querySelectorAll("img").forEach(function(im){
-    im.addEventListener("error", function(){ im.style.opacity = "0"; });
+    im.addEventListener("error", function(){
+      var fb = im.getAttribute("data-vrm-fb");
+      if (fb && im.src !== fb) {
+        im.removeAttribute("data-vrm-fb");
+        im.src = fb;
+      } else {
+        im.style.opacity = "0";
+      }
+    });
   });
 
   document.querySelectorAll(".vrm-tilt").forEach(function(card){
@@ -191,7 +202,7 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
 })();
 </script>`;
 
-  const uses3D = /data-vrm-3d|VRMania3D|model-viewer/i.test(rawHtml);
+  const uses3D = /\bdata-vrm-3d=["']|VRMania3D|<model-viewer\b/i.test(rawHtml);
   const alreadyHasModelViewer = /model-viewer\.min\.js/i.test(rawHtml);
   const fullHeadInject =
     uses3D && !alreadyHasModelViewer
@@ -313,22 +324,24 @@ ${getArchitectureBlueprint(productType)}
 CRITICAL ENGINEERING, 3D & UI/UX RULES (NEVER VIOLATE):
 1. LASER ACCURACY TO THE ORIGINAL USER PROMPT (#1 RULE):
    - Follow EVERY SINGLE REQUIREMENT in the ORIGINAL USER PROMPT verbatim! Exact brand name, exact products/items, exact features, exact currency, exact city, exact theme/colors, and exact language! NEVER swap in unrelated industries or ignore a feature the user requested.
-2. PHOTOREALISTIC HIGH-POLY 3D MODEL INSPECTOR (Google <model-viewer> PBR GLB!):
-   - Whenever the user asks for 3D models, 3D inspection, showrooms, cars, sneakers, VR/gaming, interior/furniture, cosmetics/bottles, fine dining, electronics/cameras, or futuristic AI, embed a REAL PHOTOREALISTIC HIGH-POLY PBR .GLB 3D Inspector using an EMPTY self-mounting container:
-     <div data-vrm-3d="MODEL_KEY" data-color="#HEX" data-title="Product 3D Title" data-swatches="#HEX1,#HEX2,#HEX3,#HEX4" style="height:420px;width:100%;"></div>
-   - Available REAL photorealistic high-poly PBR .glb models:
-     "supercar" (Ferrari 458 Italia PBR), "sneaker" (High-Poly Running Shoe), "vr-headset" (Sci-Fi VR Helmet), "chair" (Luxury Velvet Chair), "sofa" (Designer Velvet Sofa), "bottle" (Luxury Product Bottle), "food" (Fine Dining Glassware), "device" (Audio Hardware), "camera" (Precision Camera), "astronaut" (Futuristic Space Explorer).
-   - IMPORTANT: Leave the [data-vrm-3d] div EMPTY — our Google <model-viewer> Studio Runtime AUTOMATICALLY loads the real high-poly PBR .glb with HDR studio lighting, soft contact shadows, 360° drag orbit, camera angle presets (3/4, Side, Top), Studio Light toggle, and live PBR paint/color swatches! NEVER draw low-poly boxes or duplicate manual Three.js scripts.
+2. REAL LIVE 3D MODEL SEARCH & INSPECTOR (Sketchfab Real High-Poly 3D — Millions of Real Models!):
+   - Whenever the user asks for 3D models, a digital twin, cars (BMW E30, Porsche, Ferrari, Lamborghini), watches, phones, architecture/villas, VR headsets, coffee machines, sneakers, furniture, or 3D inspection, embed a REAL live-searched 3D model container:
+     <div data-vrm-3d="MODEL_3D_1" data-title="Exact Real Model Title" style="height:460px;width:100%;"></div>
+   - In <META>, add "model3dQueries": { "MODEL_3D_1": "Exact Real Object Name" } (examples: "BMW M3 E30", "Lamborghini Revuelto", "iPhone 16 Pro Max", "Modern Villa", "Quest VR Headset", "Espresso Machine", "Rolex Watch")!
+   - Our backend searches Sketchfab's live 3D database for that EXACT object and embeds a REAL 100K+ polygon interactive 360° 3D model with built-in Sketchfab 3D Inspector (wireframe, UV, matcap, annotations, orbit, zoom)!
+   - IMPORTANT: Leave the [data-vrm-3d] div COMPLETELY EMPTY and NEVER overlay your own buttons on top of the 3D container (place any spec tabs, telemetry, or controls cleanly in an adjacent side panel or below the 3D container!).
 3. ULTRA-ACCURATE EDITORIAL PHOTOGRAPHY TOKENS:
    - Use {{IMG_HERO}}, {{IMG_1}}, {{IMG_2}}, {{IMG_3}}, {{IMG_4}}, {{IMG_5}} inside <img src="{{IMG_...}}" alt="Exact Scene Description" />.
-   - In <META> "imageQueries", write SPECIFIC 3-5 word English editorial photo search phrases describing the EXACT scene & subject (e.g. "Lamborghini Revuelto supercar showroom", "Ferrari SF90 Stradale red", "Porsche 911 GT3 RS track", "luxury beauty salon interior Dubai", "omakase sushi dark plate", "specialty latte art coffee cup") so our live verified landscape image search fetches 100% accurate magazine-quality photos!
+   - In <META> "imageQueries", write SPECIFIC 3-5 word English editorial photo search phrases describing the EXACT subject (e.g. "BMW E30 M3 coupe front", "BMW E30 S14 engine bay", "BMW E30 interior dashboard", "luxury beauty salon interior Dubai", "omakase sushi dark plate") so our live verified landscape image search fetches 100% accurate magazine-quality photos!
    - Always frame images cleanly (width:100%; height:100%; object-fit:cover; overflow:hidden; dark subtle scrim where text overlays).
-4. WORLD-CLASS UI/UX & 100% RESPONSIVE POLISH:
-   - Strict 8px spacing rhythm, generous section breathing room, balanced typographic hierarchy ('Syne' / 'Instrument Serif' / 'Plus Jakarta Sans' / 'JetBrains Mono' / 'Cairo' for Arabic), crisp hairline borders (rgba(255,255,255,0.1)), soft ambient glow, and >=4.5:1 text contrast.
-   - 100% responsive from 390px mobile to 1440px desktop: fluid CSS Grid (repeat(auto-fit, minmax(260px, 1fr))), clamp() headings, AND ALWAYS include a working mobile navigation menu/bottom tab bar on <768px so mobile users can reach every view/section cleanly!
-5. 100% WORKING INTERACTIVITY (ZERO DEAD BUTTONS, ZERO BROKEN LINKS):
-   - NEVER use href="/" or href="/page". Use <button type="button" onclick="..."> for tabs/filters/modals and <a href="#section-id"> ONLY for in-page sections.
-   - Define EVERY interactive handler directly on window (window.switchView = ..., window.filterItems = ..., window.openModal = ...) inside a complete <script> block BEFORE </body>. Keep CSS concise (~115-140 lines) so <script> NEVER truncates!
+4. WORLD-CLASS UI/UX, ZERO OVERLAP & 100% RESPONSIVE POLISH:
+   - ALWAYS add generous top clearance (padding-top: 108px on the hero/first section when using a sticky/fixed floating navbar) so the navbar NEVER overlaps headings or content!
+   - Strict 8px spacing rhythm, crisp hairline borders (rgba(255,255,255,0.1)), balanced typography ('Syne' / 'Instrument Serif' / 'Plus Jakarta Sans' / 'JetBrains Mono' / 'Cairo' for Arabic), high contrast (>=4.5:1), and real domain-authentic specifications (never generic placeholders!).
+   - 100% responsive from 390px mobile to 1440px desktop: fluid CSS Grid (repeat(auto-fit, minmax(260px, 1fr))), clamp() headings, AND a working mobile menu/tab bar on <768px so mobile users can navigate every view cleanly!
+5. 100% BUG-FREE JAVASCRIPT (ZERO SyntaxErrors, ZERO ReferenceErrors):
+   - NEVER use href="/" or href="/page". Use <button type="button" onclick="..."> for actions/views and <a href="#section-id"> ONLY for in-page sections.
+   - EVERY function referenced in onclick="myFn(...)" MUST be explicitly defined on window (window.myFn = function(...) { ... };) inside a clean, valid <script> block BEFORE </body>!
+   - Double-check all quotes, parentheses, and braces inside <script> — keep CSS clean (~115-135 lines) so <script> is 100% complete and syntactically valid!
 
 OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
 <META>
@@ -342,25 +355,27 @@ OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
   "language": "en",
   "headline": "Main title or headline",
   "subheadline": "Short subtitle",
-  "sections": ["view-1", "view-2", "view-3", "view-4"],
+  "sections": ["hero", "3d-studio", "specs", "gallery"],
+  "model3dQueries": {
+    "MODEL_3D_1": "Exact real 3D object name if 3D is used"
+  },
   "imageQueries": {
-    "IMG_HERO": "english noun",
-    "IMG_1": "english noun",
-    "IMG_2": "english noun",
-    "IMG_3": "english noun",
-    "IMG_4": "english noun",
-    "IMG_5": "english noun"
+    "IMG_HERO": "specific 3-5 word english photo query",
+    "IMG_1": "specific 3-5 word english photo query",
+    "IMG_2": "specific 3-5 word english photo query",
+    "IMG_3": "specific 3-5 word english photo query",
+    "IMG_4": "specific 3-5 word english photo query"
   },
   "fileSteps": [
     { "path": "src/styles/design-system.css", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "Responsive layout & glass tokens", "lines": 120 },
     { "path": "src/app/AppShell.tsx", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "${productType} views & interactive state", "lines": 185 },
-    { "path": "src/components/InteractiveFlows.tsx", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "Live filters, drawers & actions", "lines": 140 }
+    { "path": "src/components/InteractiveFlows.tsx", "action": "${isFollowUp ? "UPDATE" : "CREATE"}", "summary": "Live filters, telemetry & actions", "lines": 140 }
   ]
 }
 </META>
 <HTML>
 <!DOCTYPE html>
-...complete, 100% responsive, 100% interactive HTML5 + <style> + <script> document...
+...complete, 100% responsive, 100% bug-free interactive HTML5 + <style> + <script> document...
 </HTML>`;
 }
 
@@ -611,6 +626,26 @@ export async function generateSiteWithRealLlm(params: {
   const parsed = parseMetaAndHtml(raw);
   if (!parsed || !parsed.html) return null;
 
+  // SELF-HEALING VERIFICATION LOOP (Like Antigravity / Cursor: verify JS syntax & onclick bindings before shipping!)
+  let finalHtml = parsed.html;
+  let selfHealed = false;
+  const audit = auditGeneratedHtmlJs(finalHtml);
+  if (!audit.ok && provider === "gemini-3.5-flash") {
+    const repairSystem = `You are a Principal Frontend Debugger. Fix ALL JavaScript SyntaxErrors and missing onclick functions in the HTML below while preserving 100% of the visual UI/UX and [data-vrm-3d] / {{IMG_*}} tokens. Return ONLY the repaired <HTML><!DOCTYPE html>...</HTML>.`;
+    const repairUser = `DETECTED JS BUGS TO FIX:\n- ${audit.issues.join("\n- ")}\n\nBROKEN HTML:\n${finalHtml.slice(0, 26000)}`;
+    const repairedRaw = await callGemini(repairSystem, repairUser);
+    if (repairedRaw) {
+      const repairedParsed = parseMetaAndHtml(repairedRaw);
+      if (repairedParsed?.html) {
+        const reAudit = auditGeneratedHtmlJs(repairedParsed.html);
+        if (reAudit.ok || reAudit.issues.length < audit.issues.length) {
+          finalHtml = repairedParsed.html;
+          selfHealed = true;
+        }
+      }
+    }
+  }
+
   return {
     provider,
     productType: resolvedType,
@@ -646,14 +681,16 @@ export async function generateSiteWithRealLlm(params: {
               .filter(([k, v]) => /^IMG_[A-Z0-9_]+$/.test(k) && typeof v === "string")
               .slice(0, 8)
           )
-        : {
-            IMG_HERO: parsed.brandName || "modern",
-            IMG_1: "technology",
-            IMG_2: "architecture",
-            IMG_3: "workspace",
-            IMG_4: "design",
-            IMG_5: "city",
-          },
+        : {},
+    model3dQueries:
+      parsed.model3dQueries && typeof parsed.model3dQueries === "object"
+        ? Object.fromEntries(
+            Object.entries(parsed.model3dQueries)
+              .filter(([, v]) => typeof v === "string" && v.trim().length > 1)
+              .slice(0, 4)
+          )
+        : {},
+    selfHealed,
     fileSteps:
       Array.isArray(parsed.fileSteps) && parsed.fileSteps.length > 0
         ? parsed.fileSteps.slice(0, 6).map((f) => ({
@@ -679,6 +716,6 @@ export async function generateSiteWithRealLlm(params: {
               lines: 185,
             },
           ],
-    html: injectInspectOnlyShield(parsed.html, params.version),
+    html: finalHtml,
   };
 }

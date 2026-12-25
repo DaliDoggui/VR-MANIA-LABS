@@ -47,6 +47,8 @@ async function verifyImageReachable(url: string): Promise<string | null> {
     });
     clearTimeout(t);
     const ct = (res.headers.get("content-type") || "").toLowerCase();
+    const corp = (res.headers.get("cross-origin-resource-policy") || "").toLowerCase();
+    if (corp === "same-origin") return null;
     if (res.ok && (ct.startsWith("image/") || /\.(jpe?g|png|webp)(\?|$)/i.test(url))) {
       return url;
     }
@@ -267,6 +269,7 @@ export async function hydrateHtmlWithRealPhotos(params: {
   );
 
   const keysToFetch = htmlTokens.filter((k) => !resolved[k]);
+  const backupMap: Record<string, string> = {};
 
   await Promise.all(
     keysToFetch.map(async (token) => {
@@ -274,9 +277,13 @@ export async function hydrateHtmlWithRealPhotos(params: {
         params.imageQueries[token] || token.replace(/^IMG_/, "").replace(/_/g, " ");
       const candidates = await resolveCandidatesForQuery(query);
       const picked = candidates.find((u) => !usedUrls.has(u)) || candidates[0];
+      const backup = candidates.find((u) => u !== picked && !usedUrls.has(u)) || candidates[1];
       if (picked) {
         resolved[token] = picked;
         usedUrls.add(picked);
+      }
+      if (backup) {
+        backupMap[token] = backup;
       }
     })
   );
@@ -287,6 +294,13 @@ export async function hydrateHtmlWithRealPhotos(params: {
   for (const token of htmlTokens) {
     const url = resolved[token];
     if (url) {
+      const fb = backupMap[token];
+      if (fb) {
+        hydratedHtml = hydratedHtml.replace(
+          new RegExp(`(<img\\b[^>]*\\bsrc=["'])\\{\\{\\s*${token}\\s*\\}\\}(["'][^>]*>)`, "gi"),
+          `$1${url}$2`.replace(/>$/, ` data-vrm-fb="${fb}">`)
+        );
+      }
       hydratedHtml = hydratedHtml.replace(
         new RegExp(`\\{\\{\\s*${token}\\s*\\}\\}`, "gi"),
         url

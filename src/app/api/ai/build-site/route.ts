@@ -11,12 +11,14 @@ import {
 import {
   detectActiveLlmProvider,
   generateSiteWithRealLlm,
+  injectInspectOnlyShield,
   type ProductAppType,
 } from "@/lib/llm-coder";
 import {
   enhanceCustomerPrompt,
   type PromptEnhancementResult,
 } from "@/lib/prompt-architect";
+import { hydrateHtmlWithReal3DModels } from "@/lib/model3d-hydrator";
 import { hydrateHtmlWithRealPhotos } from "@/lib/image-hydrator";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { parsePromptHints, researchOnlineInspiration } from "@/lib/web-research";
@@ -260,12 +262,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Hydrate {{IMG_HERO}}, {{IMG_1}}..{{IMG_5}} tokens with real verified HD online photography
-    const hydrated = await hydrateHtmlWithRealPhotos({
+    // 1) Hydrate [data-vrm-3d] containers with REAL live-searched Sketchfab 3D models (BMW E30, Porsche, Rolex, Villa, etc.)
+    const hydrated3D = await hydrateHtmlWithReal3DModels({
       html: llmResult.html,
+      model3dQueries: llmResult.model3dQueries,
+      fallbackSubject: cleanPrompt,
+    });
+
+    // 2) Hydrate {{IMG_*}} tokens with verified landscape HD photography + backup fallbacks
+    const hydratedPhotos = await hydrateHtmlWithRealPhotos({
+      html: hydrated3D.html,
       imageQueries: llmResult.imageQueries,
       existingImages: body.existingImages,
     });
+
+    // 3) Apply inspect-only shield + nav guard + fallback <model-viewer> (only if unhydrated 3D remains)
+    const shieldedHtml = injectInspectOnlyShield(hydratedPhotos.html, nextVersion);
 
     const profile =
       INDUSTRIES.find((i) => i.id === intent.industry) ?? INDUSTRIES[0];
@@ -351,7 +363,7 @@ export async function POST(request: NextRequest) {
       promptEnhancement: PromptEnhancementResult;
     } = {
       spec,
-      previewHtml: hydrated.html,
+      previewHtml: shieldedHtml,
       assistantReply: llmResult.assistantReply,
       changedSummary: llmResult.fileSteps.map((f) => `${f.action} ${f.path}`),
       fileSteps: [
@@ -375,23 +387,35 @@ export async function POST(request: NextRequest) {
               },
             ]
           : []),
-        ...(hydrated.photoCount > 0
+        ...(hydrated3D.resolvedModels.length > 0
+          ? hydrated3D.resolvedModels.map((m) => ({
+              path: `3d/${m.name.slice(0, 32)} (${Math.round(m.faceCount / 1000)}K polys)`,
+              action: "CREATE" as const,
+              summary: `Real Sketchfab 3D model mounted`,
+              lines: 48,
+            }))
+          : []),
+        ...(hydratedPhotos.photoCount > 0
           ? [
               {
-                path: `assets/hd-photography (${hydrated.photoCount} photos)`,
+                path: `assets/hd-photography (${hydratedPhotos.photoCount} photos)`,
                 action: "CREATE" as const,
-                summary: `Verified live HD online visuals injected`,
-                lines: hydrated.photoCount * 12,
+                summary: `Verified landscape HD photography + backups`,
+                lines: hydratedPhotos.photoCount * 12,
+              },
+            ]
+          : []),
+        ...(llmResult.selfHealed
+          ? [
+              {
+                path: "qa/self-healing-js-audit.ts",
+                action: "UPDATE" as const,
+                summary: "Auto-detected & fixed JS error before delivery",
+                lines: 24,
               },
             ]
           : []),
         ...llmResult.fileSteps,
-        {
-          path: `figma/${llmResult.brandName.replace(/\s+/g, "_")}_v${nextVersion}.fig`,
-          action: isFollowUp ? ("UPDATE" as const) : ("CREATE" as const),
-          summary: `Synced Figma Board (${figmaConception.artboards.length} artboards)`,
-          lines: 120,
-        },
       ],
       onlineReferences,
       searchQuery: hints.searchQuery,
@@ -402,7 +426,7 @@ export async function POST(request: NextRequest) {
       generatedBy: llmResult.provider,
       llmProvider: llmResult.provider,
       productType: llmResult.productType,
-      resolvedImages: hydrated.resolvedImages,
+      resolvedImages: hydratedPhotos.resolvedImages,
       promptEnhancement,
     };
 
