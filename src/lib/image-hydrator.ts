@@ -22,7 +22,7 @@
 const queryCache = new Map<string, string[]>();
 
 const BLOCKED_PHOTO_PATTERNS =
-  /(shutterstock|istockphoto|gettyimages|alamy|dreamstime|123rf|depositphotos|vecteezy|stock\.adobe|ftcdn\.net|vectorstock|pond5|agefotostock|storyblocks|freepik|pngtree|canstockphoto|bigstockphoto|yayimages|plus\.unsplash|thumbs\.dreamstime|watermark|clipart|cartoon|illustration|infographic|diagram|meme|coloring|template|mockup-psd|stock-photo|stock-vector|ebayimg|aliexpress)/i;
+  /(shutterstock|istockphoto|gettyimages|alamy|dreamstime|123rf|depositphotos|vecteezy|stock\.adobe|ftcdn\.net|vectorstock|pond5|agefotostock|storyblocks|freepik|pngtree|canstockphoto|bigstockphoto|yayimages|plus\.unsplash|thumbs\.dreamstime|watermark|clipart|cartoon|illustration|infographic|diagram|meme|coloring|template|mockup-psd|stock-photo|stock-vector|ebayimg|aliexpress|github\.com|githubassets|githubusercontent|gitlab\.com|bitbucket\.org|npmjs\.com|stackoverflow\.com|sstatic\.net|slideshare|scribd|researchgate|academia\.edu|opengraph|social-card|og-image)/i;
 
 const QUALITY_PHOTO_DOMAINS =
   /(unsplash\.com|pexels\.com|wikimedia\.org|autoevolution|motor1|topgear|caranddriver|hagerty|archdaily|dezeen|architecturaldigest|hodinkee|bonappetit|seriouseats|nytimes|nationalgeographic|1stdibscdn|bimmertips|press\.bmwgroup)/i;
@@ -410,14 +410,65 @@ async function resolveCandidatesForQuery(rawQuery: string): Promise<string[]> {
   return urls;
 }
 
-function extractNearbyJsSubject(html: string, matchIndex: number): string | null {
-  const start = Math.max(0, matchIndex - 220);
-  const end = Math.min(html.length, matchIndex + 220);
-  const snippet = html.slice(start, end);
-  const titleMatch = snippet.match(
-    /(?:imgQuery|imageQuery|query|title|name|model|label|dish|product)\s*:\s*["']([^"']{3,65})["']/i
+function getScriptRanges(html: string): [number, number][] {
+  const ranges: [number, number][] = [];
+  for (const m of html.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/gi)) {
+    if (typeof m.index === "number") {
+      ranges.push([m.index, m.index + m[0].length]);
+    }
+  }
+  return ranges;
+}
+
+function isInsideRanges(index: number, ranges: [number, number][]): boolean {
+  for (const [start, end] of ranges) {
+    if (index >= start && index < end) return true;
+  }
+  return false;
+}
+
+function isDynamicJsExpression(val: string): boolean {
+  if (!val) return false;
+  return /(\$\{|'\s*\+|\+\s*'|"\s*\+|\+\s*"|`|^\s*[a-z_$][a-z0-9_$]*\.[a-z_$])/i.test(val);
+}
+
+function extractEnclosingJsObjectSubject(html: string, matchIndex: number): string | null {
+  // Stay strictly inside the nearest { ... } JS object literal so we NEVER bleed into the next product!
+  const searchStart = Math.max(0, matchIndex - 360);
+  const searchEnd = Math.min(html.length, matchIndex + 360);
+  const before = html.slice(searchStart, matchIndex);
+  const after = html.slice(matchIndex, searchEnd);
+
+  const openBraceOffset = before.lastIndexOf("{");
+  const closeBraceOffset = after.indexOf("}");
+  const objSnippet =
+    openBraceOffset !== -1 && closeBraceOffset !== -1
+      ? before.slice(openBraceOffset) + after.slice(0, closeBraceOffset + 1)
+      : html.slice(Math.max(0, matchIndex - 160), Math.min(html.length, matchIndex + 160));
+
+  // Priority 1: explicit imgQuery / imageQuery / photoQuery inside THIS object
+  const explicitMatch = objSnippet.match(
+    /(?:imgQuery|imageQuery|photoQuery|searchQuery)\s*:\s*["']([^"']{3,80})["']/i
   );
-  return titleMatch?.[1]?.trim() || null;
+  if (explicitMatch?.[1] && !isDynamicJsExpression(explicitMatch[1])) {
+    return explicitMatch[1].trim();
+  }
+
+  // Priority 2: product/menu item name or title + optional category inside THIS object
+  const nameMatch = objSnippet.match(
+    /(?:name|title|dish|product|itemName|model|label)\s*:\s*["']([^"']{2,65})["']/i
+  );
+  const catMatch = objSnippet.match(/(?:category|cat|type)\s*:\s*["']([^"']{2,30})["']/i);
+  if (nameMatch?.[1] && !isDynamicJsExpression(nameMatch[1])) {
+    const cleanName = nameMatch[1].trim();
+    const cleanCat = catMatch?.[1]?.trim() || "";
+    if (cleanCat && !cleanName.toLowerCase().includes(cleanCat.toLowerCase())) {
+      return `${cleanName} ${cleanCat}`;
+    }
+    return cleanName;
+  }
+
+  return null;
 }
 
 export async function hydrateHtmlWithRealPhotos(params: {
@@ -437,17 +488,20 @@ export async function hydrateHtmlWithRealPhotos(params: {
   // Normalize imageQueries keys to uppercase
   const normalizedMetaQueries: Record<string, string> = {};
   for (const [k, v] of Object.entries(params.imageQueries || {})) {
-    if (typeof v === "string" && v.trim()) {
+    if (typeof v === "string" && v.trim() && !isDynamicJsExpression(v)) {
       normalizedMetaQueries[k.toUpperCase()] = v.trim();
     }
   }
 
-  // STEP 1: Resolve EVERY individual <img ...> tag in HTML using its own exact inline query first!
-  // Priority per <img>: data-img-query="..." > alt="..." (if specific >=2 words) > imageQueries[token]
+  // STEP 1: Resolve EVERY static <img ...> tag OUTSIDE <script> blocks using its own exact inline query!
+  // NEVER touch JS template literals like `<img src="${item.img}" data-img-query="${item.imgQuery}">` inside <script>!
+  const scriptRanges = getScriptRanges(hydratedHtml);
   const imgTagMatches = Array.from(hydratedHtml.matchAll(/<img\b[^>]*>/gi));
 
   interface TagJob {
     fullTag: string;
+    startIdx: number;
+    endIdx: number;
     src: string;
     token: string | null;
     query: string;
@@ -457,15 +511,22 @@ export async function hydrateHtmlWithRealPhotos(params: {
   const tagJobs: TagJob[] = [];
   imgTagMatches.forEach((m, idx) => {
     const fullTag = m[0];
+    const startIdx = m.index ?? -1;
+    if (startIdx === -1) return;
+    // CRITICAL: skip any <img> inside <script>...</script> (e.g. `.map(item => \`<img src="${item.img}">\`)`)
+    if (isInsideRanges(startIdx, scriptRanges)) return;
+
     const srcMatch = fullTag.match(/\bsrc=["']([^"']+)["']/i);
     if (!srcMatch) return;
     const src = srcMatch[1].trim();
-    if (src.startsWith("data:image/")) return;
+    if (src.startsWith("data:image/") || isDynamicJsExpression(src)) return;
 
     const tokenMatch = src.match(/^\{\{\s*(IMG_[A-Z0-9_]+)\s*\}\}$/i);
     const token = tokenMatch ? tokenMatch[1].toUpperCase() : null;
-    const inlineQuery = fullTag.match(/\bdata-img-query=["']([^"']+)["']/i)?.[1]?.trim() || "";
-    const altText = fullTag.match(/\balt=["']([^"']*)["']/i)?.[1]?.trim() || "";
+    const rawInlineQuery = fullTag.match(/\bdata-img-query=["']([^"']+)["']/i)?.[1]?.trim() || "";
+    const rawAltText = fullTag.match(/\balt=["']([^"']*)["']/i)?.[1]?.trim() || "";
+    const inlineQuery = isDynamicJsExpression(rawInlineQuery) ? "" : rawInlineQuery;
+    const altText = isDynamicJsExpression(rawAltText) ? "" : rawAltText;
     const metaQuery = token ? normalizedMetaQueries[token] || "" : "";
 
     // If the src is already a verified existing URL AND no inline/meta query changed, skip re-fetching
@@ -482,7 +543,7 @@ export async function hydrateHtmlWithRealPhotos(params: {
       Object.values(normalizedMetaQueries)[idx % Math.max(1, Object.values(normalizedMetaQueries).length)] ||
       "modern architecture interior";
 
-    tagJobs.push({ fullTag, src, token, query: bestQuery, idx });
+    tagJobs.push({ fullTag, startIdx, endIdx: startIdx + fullTag.length, src, token, query: bestQuery, idx });
   });
 
   if (tagJobs.length > 0) {
@@ -493,6 +554,8 @@ export async function hydrateHtmlWithRealPhotos(params: {
       })
     );
 
+    // Replace from right-to-left using exact indices so duplicate tags never collide
+    const updates: { startIdx: number; endIdx: number; replacement: string }[] = [];
     for (const { job, candidates } of resolvedTags) {
       if (candidates.length === 0) continue;
       const picked = candidates.find((u) => !usedUrls.has(u)) || candidates[0];
@@ -506,85 +569,92 @@ export async function hydrateHtmlWithRealPhotos(params: {
       if (backup && !/\bdata-vrm-fb=/i.test(updatedTag)) {
         updatedTag = updatedTag.replace(/\/?>$/, (end) => ` data-vrm-fb="${backup}"${end}`);
       }
-      hydratedHtml = hydratedHtml.replace(job.fullTag, updatedTag);
+      updates.push({ startIdx: job.startIdx, endIdx: job.endIdx, replacement: updatedTag });
       photoCount += 1;
+    }
+    updates.sort((a, b) => b.startIdx - a.startIdx);
+    for (const u of updates) {
+      hydratedHtml = hydratedHtml.slice(0, u.startIdx) + u.replacement + hydratedHtml.slice(u.endIdx);
     }
   }
 
-  // STEP 2: Resolve any remaining {{IMG_...}} tokens inside JS arrays / CSS background-image / templates
+  // STEP 2: Resolve EVERY remaining {{IMG_...}} occurrence individually (especially JS POS/Menu/Product arrays!)
+  // Uses the EXACT enclosing { name, imgQuery, img: "{{IMG_...}}" } object first so every item gets its OWN real photo!
   const remainingTokenMatches = Array.from(
     hydratedHtml.matchAll(/\{\{\s*(IMG_[A-Z0-9_]+)\s*\}\}/gi)
   );
   if (remainingTokenMatches.length > 0) {
-    const tokenJobs = new Map<string, string>();
-    for (const m of remainingTokenMatches) {
+    const occurrenceJobs = remainingTokenMatches.slice(0, 18).map((m, idx) => {
+      const startIdx = m.index ?? 0;
+      const endIdx = startIdx + m[0].length;
       const tok = m[1].toUpperCase();
-      if (tokenJobs.has(tok) || resolved[tok]) continue;
-      const nearby = extractNearbyJsSubject(hydratedHtml, m.index ?? 0);
+      const enclosingQuery = extractEnclosingJsObjectSubject(hydratedHtml, startIdx);
       const q =
+        enclosingQuery ||
         normalizedMetaQueries[tok] ||
-        nearby ||
         tok.replace(/^IMG_/, "").replace(/_/g, " ");
-      tokenJobs.set(tok, q);
-    }
+      return { startIdx, endIdx, tok, q, idx };
+    });
 
-    const fetchedTokens = await Promise.all(
-      Array.from(tokenJobs.entries()).map(async ([tok, q]) => ({
-        tok,
-        candidates: await resolveCandidatesForQuery(q),
+    const fetchedOccs = await Promise.all(
+      occurrenceJobs.map(async (job) => ({
+        job,
+        candidates: await resolveCandidatesForQuery(job.q),
       }))
     );
 
-    for (const { tok, candidates } of fetchedTokens) {
+    const tokenUpdates: { startIdx: number; endIdx: number; replacement: string }[] = [];
+    for (const { job, candidates } of fetchedOccs) {
       const picked = candidates.find((u) => !usedUrls.has(u)) || candidates[0];
       if (picked) {
-        resolved[tok] = picked;
         usedUrls.add(picked);
-      }
-    }
-
-    for (const [tok, url] of Object.entries(resolved)) {
-      const re = new RegExp(`\\{\\{\\s*${tok}\\s*\\}\\}`, "gi");
-      if (re.test(hydratedHtml)) {
-        hydratedHtml = hydratedHtml.replace(re, url);
+        resolved[`${job.tok}_${job.idx + 1}`] = picked;
+        tokenUpdates.push({ startIdx: job.startIdx, endIdx: job.endIdx, replacement: picked });
         photoCount += 1;
       }
     }
+    tokenUpdates.sort((a, b) => b.startIdx - a.startIdx);
+    for (const u of tokenUpdates) {
+      hydratedHtml = hydratedHtml.slice(0, u.startIdx) + u.replacement + hydratedHtml.slice(u.endIdx);
+    }
   }
 
-  // STEP 3: Replace any hallucinated Unsplash/placeholder URLs inside JS data arrays using their EXACT nearby item title!
+  // STEP 3: Replace any hallucinated Unsplash/placeholder URLs inside JS data arrays using their EXACT enclosing item!
   const jsBadMatches = Array.from(
     hydratedHtml.matchAll(
       /https?:\/\/(?:images\.unsplash\.com|source\.unsplash\.com|via\.placeholder\.com|placehold\.co)[^"'\s)]+/gi
     )
   );
   if (jsBadMatches.length > 0) {
-    const uniqueBad = new Map<string, string>();
     const queryVals = Object.values(normalizedMetaQueries);
-    jsBadMatches.slice(0, 10).forEach((m, i) => {
-      const badUrl = m[0];
-      if (uniqueBad.has(badUrl)) return;
-      const nearby = extractNearbyJsSubject(hydratedHtml, m.index ?? 0);
-      const q = nearby || queryVals[i % Math.max(1, queryVals.length)] || "modern editorial photo";
-      uniqueBad.set(badUrl, q);
+    const badJobs = jsBadMatches.slice(0, 12).map((m, i) => {
+      const startIdx = m.index ?? 0;
+      const endIdx = startIdx + m[0].length;
+      const enclosing = extractEnclosingJsObjectSubject(hydratedHtml, startIdx);
+      const q = enclosing || queryVals[i % Math.max(1, queryVals.length)] || "specialty coffee cafe";
+      return { startIdx, endIdx, q, i };
     });
 
     const jsResolved = await Promise.all(
-      Array.from(uniqueBad.entries()).map(async ([badUrl, q], idx) => ({
-        badUrl,
-        idx,
-        candidates: await resolveCandidatesForQuery(q),
+      badJobs.map(async (job) => ({
+        job,
+        candidates: await resolveCandidatesForQuery(job.q),
       }))
     );
 
+    const badUpdates: { startIdx: number; endIdx: number; replacement: string }[] = [];
     for (const r of jsResolved) {
       const picked = r.candidates.find((u) => !usedUrls.has(u)) || r.candidates[0];
       if (picked) {
         usedUrls.add(picked);
-        resolved[`IMG_JS_${r.idx + 1}`] = picked;
-        hydratedHtml = hydratedHtml.split(r.badUrl).join(picked);
+        resolved[`IMG_JS_${r.job.i + 1}`] = picked;
+        badUpdates.push({ startIdx: r.job.startIdx, endIdx: r.job.endIdx, replacement: picked });
         photoCount += 1;
       }
+    }
+    badUpdates.sort((a, b) => b.startIdx - a.startIdx);
+    for (const u of badUpdates) {
+      hydratedHtml = hydratedHtml.slice(0, u.startIdx) + u.replacement + hydratedHtml.slice(u.endIdx);
     }
   }
 
