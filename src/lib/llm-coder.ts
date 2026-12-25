@@ -1,5 +1,6 @@
 import type { OnlineInspirationRef } from "@/types/forge";
 import type { ThemeMode } from "@/types/platform";
+import { THREE_STUDIO_RUNTIME_SNIPPET } from "@/lib/three-studio-runtime";
 
 export type LlmProviderName =
   | "gemini-3.5-flash"
@@ -187,6 +188,9 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
 })();
 </script>`;
 
+  var uses3D = /data-vrm-3d|VRMania3D|\bTHREE\./i.test(rawHtml);
+  var threeInject = uses3D ? THREE_STUDIO_RUNTIME_SNIPPET : "";
+
   let html = rawHtml
     .trim()
     .replace(/^```html?\s*/i, "")
@@ -194,7 +198,7 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
     .trim();
 
   if (!/<html[\s>]/i.test(html)) {
-    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${headInject}</head><body>${html}${bodyInject}</body></html>`;
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${headInject}</head><body>${html}${threeInject}${bodyInject}</body></html>`;
   }
 
   if (/<\/head>/i.test(html)) {
@@ -204,9 +208,9 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
   }
 
   if (/<\/body>/i.test(html)) {
-    html = html.replace(/<\/body>/i, `${bodyInject}\n</body>`);
+    html = html.replace(/<\/body>/i, `${threeInject}\n${bodyInject}\n</body>`);
   } else {
-    html = `${html}\n${bodyInject}`;
+    html = `${html}\n${threeInject}\n${bodyInject}`;
   }
 
   return html;
@@ -280,19 +284,24 @@ Your mission is to ${
 
 ${getArchitectureBlueprint(productType)}
 
-CRITICAL ENGINEERING & VISUAL RULES (NEVER VIOLATE):
-1. REAL HD PHOTOGRAPHY TOKENS:
-   - Use placeholder tokens {{IMG_HERO}}, {{IMG_1}}, {{IMG_2}}, {{IMG_3}}, {{IMG_4}}, {{IMG_5}} inside <img src="{{IMG_...}}" alt="..." /> (never invent raw external URLs).
-   - In <META>, map every used token in "imageQueries" to a CLEAN 1-2 word English noun (e.g. "lamborghini", "espresso", "sneakers", "office", "sushi") so our live HD photo hydrator injects crisp verified 1024px photography.
-   - Always style images with width:100%; height:100%; object-fit:cover; inside overflow:hidden containers with a subtle dark fallback gradient.
-2. 100% WORKING INTERACTIVITY (ZERO DEAD BUTTONS, ZERO BROKEN LINKS):
-   - NEVER use href="/" or href="/something" on navigation links! Use <button type="button" onclick="..."> for view switches/modals, and <a href="#section-id"> ONLY for in-page anchors.
-   - NEVER leave any button without a real working JS action!
-   - Define EVERY interactive handler directly on window (e.g. window.switchTab = function(id){...}, window.filterItems = function(cat){...}, window.openModal = function(id){...}) inside a complete <script> tag BEFORE </body>!
-   - Keep CSS clean and concise (~110-135 lines) so the complete <script> NEVER gets truncated!
-3. 100% RESPONSIVE (390px MOBILE -> 768px TABLET -> 1440px DESKTOP):
-   - Use fluid CSS Grid (repeat(auto-fit, minmax(260px, 1fr)) or @media (max-width: 760px) single-column rules), clamp() typography, and flex-wrap: wrap so ZERO elements ever clip or overflow horizontally on mobile or desktop!
-4. OBEY THE USER'S EXACT PROMPT 100% (brand name, industry, language, currency). For Arabic prompts, set <html lang="ar" dir="rtl"> and use 'Cairo' font (still keep imageQueries in 1-2 word English nouns).
+CRITICAL ENGINEERING, 3D & UI/UX RULES (NEVER VIOLATE):
+1. LASER ACCURACY TO THE ORIGINAL USER PROMPT (#1 RULE):
+   - Follow EVERY SINGLE REQUIREMENT in the ORIGINAL USER PROMPT verbatim! Exact brand name, exact products/items, exact features, exact currency, exact city, exact theme/colors, and exact language! NEVER swap in unrelated industries or ignore a feature the user requested.
+2. BUILT-IN 3D MODEL INSPECTOR STUDIO (3D-FRIENDLY!):
+   - Whenever the user asks for 3D models, 3D inspection, product showcase, cars, watches, real estate, VR headsets, phones, perfumes, coffee, sneakers, or futuristic SaaS/AI, embed a REAL interactive 360° Three.js PBR 3D Inspector using:
+     <div data-vrm-3d="MODEL_TYPE" data-color="#HEX" data-accent="#HEX" data-title="Model Name" data-swatches="#HEX1,#HEX2,#HEX3,#HEX4" style="height:380px;width:100%;"></div>
+   - Available built-in multi-mesh PBR 3D models: "supercar", "watch", "architecture", "vr-headset", "device", "bottle", "coffee", "sneaker", "globe".
+   - Visitors can drag 360°, scroll-zoom, toggle Wireframe X-Ray Mesh, Auto-Spin, and live-recolor the 3D model! You may ALSO pair multiple tabs/buttons that update the 3D stage or combine it with Three.js (window.THREE is auto-loaded!).
+3. ACCURATE HD PHOTOGRAPHY TOKENS (EXACT SUBJECT MATCH):
+   - Use {{IMG_HERO}}, {{IMG_1}}, {{IMG_2}}, {{IMG_3}}, {{IMG_4}}, {{IMG_5}} inside <img src="{{IMG_...}}" alt="Exact Subject" />.
+   - In <META> "imageQueries", write EXACT, SPECIFIC English Wikipedia/editorial subjects matching each card (e.g. "Lamborghini Revuelto", "Ferrari SF90 Stradale", "Porsche 911", "Rolex watch", "Sushi platter", "Latte art", "Dubai Marina", "Virtual reality headset") — NEVER vague words like "modern" or "luxury"!
+   - Always frame images cleanly (width:100%; height:100%; object-fit:cover; overflow:hidden; dark subtle scrim where text overlays) so every visual looks crisp and studio-grade.
+4. WORLD-CLASS UI/UX & 100% RESPONSIVE POLISH:
+   - Strict 8px spacing rhythm, generous section breathing room, balanced typographic hierarchy ('Syne' / 'Instrument Serif' / 'Plus Jakarta Sans' / 'JetBrains Mono' / 'Cairo' for Arabic), crisp hairline borders (rgba(255,255,255,0.1)), soft ambient glow, and >=4.5:1 text contrast.
+   - 100% responsive from 390px mobile to 1440px desktop: fluid CSS Grid (repeat(auto-fit, minmax(260px, 1fr))), clamp() headings, AND ALWAYS include a working mobile navigation menu/bottom tab bar on <768px so mobile users can reach every view/section cleanly!
+5. 100% WORKING INTERACTIVITY (ZERO DEAD BUTTONS, ZERO BROKEN LINKS):
+   - NEVER use href="/" or href="/page". Use <button type="button" onclick="..."> for tabs/filters/modals and <a href="#section-id"> ONLY for in-page sections.
+   - Define EVERY interactive handler directly on window (window.switchView = ..., window.filterItems = ..., window.openModal = ...) inside a complete <script> block BEFORE </body>. Keep CSS concise (~115-140 lines) so <script> NEVER truncates!
 
 OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
 <META>
@@ -330,6 +339,7 @@ OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
 
 function buildUserMessage(params: {
   prompt: string;
+  originalUserPrompt?: string;
   previousHtml?: string | null;
   previousBrand?: string | null;
   references: OnlineInspirationRef[];
@@ -353,24 +363,29 @@ function buildUserMessage(params: {
           .join("\n")}`
       : "";
 
+  const originalBlock =
+    params.originalUserPrompt && params.originalUserPrompt !== params.prompt
+      ? `ORIGINAL CUSTOMER PROMPT (HIGHEST PRIORITY — OBEY EVERY DETAIL VERBATIM):\n${params.originalUserPrompt}\n\nARCHITECTURAL SPECIFICATION:\n${params.prompt}`
+      : `CUSTOMER PROMPT (OBEY EVERY DETAIL VERBATIM):\n${params.prompt}`;
+
   if (params.previousHtml) {
     const cleanPrev = params.previousHtml
+      .replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/three[\s\S]*?<\/script>\s*<script>[\s\S]*?VRMania3D[\s\S]*?<\/script>/i, "")
       .replace(/<div class="vrm-grain"[\s\S]*?<\/script>/i, "")
       .replace(/<link rel="preconnect"[\s\S]*?<\/style>/i, "")
       .slice(0, 26000);
     return `EXISTING APPLICATION FOR "${params.previousBrand || "Project"}":
 ${cleanPrev}${historyBlock}
 
-USER FOLLOW-UP INSTRUCTION:
-${params.prompt}
+USER FOLLOW-UP EDIT REQUEST:
+${originalBlock}
 
-Keep 100% responsiveness and working JS interactivity. Return updated <META>{...}</META> and complete updated <HTML>...</HTML>.`;
+Apply EVERY requested change accurately while preserving 3D inspection, HD photos, 100% responsiveness, and working JS interactivity. Return updated <META>{...}</META> and complete updated <HTML>...</HTML>.`;
   }
 
-  return `USER PROMPT (BUILD A 100% COMPLETE, RESPONSIVE, INTERACTIVE PRODUCT):
-${params.prompt}${refBlock}
+  return `${originalBlock}${refBlock}
 
-Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
+Build a 100% accurate, ultra-polished UI/UX, responsive, interactive product (with 3D Inspector if suitable/requested and exact Wikipedia photo queries). Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
 }
 
 function parseMetaAndHtml(rawText: string): Partial<LlmSiteOutput> | null {
@@ -505,6 +520,7 @@ async function callOpenAiCompatible(params: {
 
 export async function generateSiteWithRealLlm(params: {
   prompt: string;
+  originalUserPrompt?: string;
   version: number;
   productType?: ProductAppType;
   previousHtml?: string | null;
@@ -515,10 +531,14 @@ export async function generateSiteWithRealLlm(params: {
   const provider = detectActiveLlmProvider();
   if (provider === "none") return null;
 
-  const resolvedType = detectProductType(params.prompt, params.productType);
+  const resolvedType = detectProductType(
+    params.originalUserPrompt || params.prompt,
+    params.productType
+  );
   const system = buildSystemPrompt(Boolean(params.previousHtml), resolvedType);
   const user = buildUserMessage({
     prompt: params.prompt,
+    originalUserPrompt: params.originalUserPrompt,
     previousHtml: params.previousHtml,
     previousBrand: params.previousBrand,
     references: params.references,

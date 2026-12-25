@@ -217,13 +217,14 @@ export async function POST(request: NextRequest) {
       onlineReferences = research.references;
     }
 
-    // STAGE 2: AI Code Engineer builds/edits from the upgraded architectural prompt
+    // STAGE 2: AI Code Engineer builds/edits from BOTH original user prompt + upgraded architectural brief
     const llmResult =
       activeProvider !== "none"
         ? await generateSiteWithRealLlm({
             prompt: body.explicitBrandName
               ? `${effectivePrompt}\nBrand Name: ${body.explicitBrandName}\nPrimary Color: ${body.explicitPrimary || ""}\nSecondary Color: ${body.explicitSecondary || ""}`
               : effectivePrompt,
+            originalUserPrompt: cleanPrompt,
             version: nextVersion,
             productType: effectiveProductType,
             previousHtml: isFollowUp ? body.previousHtml : null,

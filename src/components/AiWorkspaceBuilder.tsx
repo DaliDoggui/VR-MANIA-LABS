@@ -75,10 +75,10 @@ const STARTER_IDEAS: {
       "Build a touchscreen Cloud POS & Kitchen Display System for Velvet Roast Café in Kuwait with category tabs, tap-to-add coffee & desserts, KWD receipt math, and live Kitchen Queue view",
   },
   {
-    label: { en: "Exotic Car Rental Website", ar: "موقع تأجير سيارات فاخرة" },
+    label: { en: "3D Exotic Supercar Showroom", ar: "معرض سيارات 3D تفاعلي" },
     type: "website",
     prompt:
-      "Build a luxury exotic car rental website in Dubai called APEX MOTORS featuring Lamborghini, Ferrari, and Porsche with HD photos, daily AED price filter, and booking drawer",
+      "Build a luxury 3D exotic car showroom in Dubai called APEX MOTORS with an interactive 360° 3D supercar inspector (drag to rotate, wireframe X-ray, live paint color switcher), accurate Lamborghini Revuelto, Ferrari SF90 Stradale, and Porsche 911 photos, daily AED filter, and booking drawer",
   },
 ];
 
