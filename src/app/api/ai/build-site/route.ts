@@ -20,6 +20,7 @@ import {
 } from "@/lib/prompt-architect";
 import { hydrateHtmlWithReal3DModels } from "@/lib/model3d-hydrator";
 import { hydrateHtmlWithRealPhotos } from "@/lib/image-hydrator";
+import { hydrateHtmlWithCleanMaps } from "@/lib/map-hydrator";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { parsePromptHints, researchOnlineInspiration } from "@/lib/web-research";
 import type { FigmaConceptionSpec, OnlineInspirationRef } from "@/types/forge";
@@ -276,8 +277,14 @@ export async function POST(request: NextRequest) {
       existingImages: body.existingImages,
     });
 
-    // 3) Apply inspect-only shield + nav guard + fallback <model-viewer> (only if unhydrated 3D remains)
-    const shieldedHtml = injectInspectOnlyShield(hydratedPhotos.html, nextVersion);
+    // 3) Hydrate interactive maps (CARTO Basemaps API key proxy + zero-watermark fallback)
+    const hydratedMaps = hydrateHtmlWithCleanMaps({
+      html: hydratedPhotos.html,
+      origin: request.nextUrl.origin,
+    });
+
+    // 4) Apply inspect-only shield + nav guard + fallback <model-viewer> (only if unhydrated 3D remains)
+    const shieldedHtml = injectInspectOnlyShield(hydratedMaps.html, nextVersion);
 
     const profile =
       INDUSTRIES.find((i) => i.id === intent.industry) ?? INDUSTRIES[0];
@@ -394,6 +401,20 @@ export async function POST(request: NextRequest) {
               summary: `Real Sketchfab 3D model mounted`,
               lines: 48,
             }))
+          : []),
+        ...(hydratedMaps.upgradedMapsCount > 0
+          ? [
+              {
+                path: hydratedMaps.usingCartoKey
+                  ? "maps/carto-basemaps (authenticated)"
+                  : "maps/clean-basemaps (watermark-free)",
+                action: "CREATE" as const,
+                summary: hydratedMaps.usingCartoKey
+                  ? "CARTO Basemaps API key applied server-side"
+                  : "Clean zero-watermark interactive basemaps wired",
+                lines: 24,
+              },
+            ]
           : []),
         ...(hydratedPhotos.photoCount > 0
           ? [

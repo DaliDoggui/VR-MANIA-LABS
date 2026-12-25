@@ -342,6 +342,12 @@ CRITICAL ENGINEERING, 3D & UI/UX RULES (NEVER VIOLATE):
    - NEVER use href="/" or href="/page". Use <button type="button" onclick="..."> for actions/views and <a href="#section-id"> ONLY for in-page sections.
    - EVERY function referenced in onclick="myFn(...)" MUST be explicitly defined on window (window.myFn = function(...) { ... };) inside a clean, valid <script> block BEFORE </body>!
    - Double-check all quotes, parentheses, and braces inside <script> — keep CSS clean (~115-135 lines) so <script> is 100% complete and syntactically valid!
+6. INTERACTIVE MAPS (CARTO BASEMAPS PROXY — ZERO API-KEY WATERMARKS):
+   - Whenever the prompt involves maps, real estate locations, delivery/fleet tracking, ride-hailing, travel, hotels, or multi-branch locators, use Leaflet 1.9.4 via jsDelivr CDN (https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css and leaflet.js) with our clean server-proxied basemap tiles:
+     - Dark UI: L.tileLayer('/api/maps/tile/dark/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' })
+     - Light/Streets UI: L.tileLayer('/api/maps/tile/voyager/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; OpenStreetMap &copy; CARTO' })
+     - Satellite view toggle: L.tileLayer('/api/maps/tile/satellite/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; Esri' })
+   - NEVER use unauthenticated basemaps.cartocdn.com directly or fake Mapbox tokens. Include real clickable custom markers, popups, route polylines, and sidebar cards that smoothly call map.flyTo([lat, lng], zoom) + setTimeout(function(){ map.invalidateSize(); }, 250)!
 
 OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
 <META>
