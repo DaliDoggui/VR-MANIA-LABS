@@ -651,7 +651,9 @@ export default function AdminCrmPage() {
                   </a>
                   <Link
                     href={`/builder?prompt=${encodeURIComponent(
-                      `Build a bespoke digital platform for ${activeLead.businessName} (${activeLead.industry}) in ${activeLead.city}, ${activeLead.country} addressing: ${activeLead.opportunities.join("; ")}`
+                      `Build a bespoke digital platform for ${activeLead.businessName} (${activeLead.industry}) in ${activeLead.city}, ${activeLead.country} addressing: ${activeLead.opportunities
+                        .map((o) => (typeof o === "string" ? o : o[locale] || o.en))
+                        .join("; ")}`
                     )}`}
                     className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-void)] py-2 text-xs font-semibold text-[var(--fg-primary)] hover:border-sky-400 transition"
                   >
