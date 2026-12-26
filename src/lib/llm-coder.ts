@@ -167,36 +167,47 @@ ${cdnTags}
   @keyframes vrmPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(1.16); } }
   .vrm-scroll-bar {
     position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 2147483645;
-    background: currentColor; opacity: 0.45;
+    background: linear-gradient(90deg, #00E5FF, #751FFF, #F472B6);
     pointer-events: none; transition: width 0.08s linear;
   }
-  .vrm-marquee-track { display: flex; width: max-content; animation: vrmMarquee 32s linear infinite; }
+  .vrm-grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: 0.022;
+    background-image: radial-gradient(rgba(255,255,255,0.85) 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+  }
+  .vrm-marquee-track { display: flex; width: max-content; animation: vrmMarquee 28s linear infinite; }
   .vrm-marquee-track:hover { animation-play-state: paused; }
   .vrm-card, .vrm-tilt {
     position: relative;
-    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), border-color 0.28s ease, box-shadow 0.28s ease;
   }
-  .vrm-card:hover, .vrm-tilt:hover { transform: translateY(-2px); }
-  .vrm-reveal { opacity: 0; transform: translateY(10px); transition: opacity 0.38s ease, transform 0.38s ease; }
+  .vrm-card::after, .vrm-tilt::after {
+    content: "";
+    position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.09), transparent 55%);
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .vrm-card:hover::after, .vrm-tilt:hover::after { opacity: 1; }
+  .vrm-reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.65s cubic-bezier(.22,1,.36,1), transform 0.65s cubic-bezier(.22,1,.36,1); }
   .vrm-reveal.is-visible { opacity: 1; transform: translateY(0); }
   @media (prefers-reduced-motion: reduce) {
     .vrm-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
   }
   .vrm-toast-guard {
-    position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%) translateY(8px);
+    position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%) translateY(10px);
     z-index: 2147483646; opacity: 0; pointer-events: none;
-    background: #111318; color: #f8fafc;
-    border: 1px solid rgba(255,255,255,0.16);
-    box-shadow: 0 10px 28px rgba(0,0,0,0.4);
-    padding: 8px 16px; border-radius: 10px; font: 600 12.5px/1.2 "Plus Jakarta Sans", system-ui, sans-serif;
-    transition: opacity 0.18s ease, transform 0.18s ease;
+    background: rgba(10,14,26,0.92); color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.18); backdrop-filter: blur(16px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    padding: 9px 18px; border-radius: 999px; font: 600 12.5px/1.2 "Plus Jakarta Sans", system-ui, sans-serif;
+    transition: opacity 0.22s ease, transform 0.22s ease;
   }
   .vrm-toast-guard.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .vrm-inspect-pill {
     position: fixed; bottom: 10px; right: 12px; z-index: 2147483647;
-    background: #0d0f14; color: #94a3b8;
-    border: 1px solid rgba(255,255,255,0.14);
-    padding: 5px 10px; border-radius: 8px; font: 600 9.5px/1 "JetBrains Mono", ui-monospace, monospace;
+    background: rgba(8,10,18,0.82); color: #94a3b8;
+    border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(12px);
+    padding: 5px 10px; border-radius: 999px; font: 600 9.5px/1 "JetBrains Mono", ui-monospace, monospace;
     letter-spacing: 0.08em; pointer-events: none;
   }
   .vrm-sel-outline {
@@ -212,6 +223,7 @@ ${cdnTags}
 </style>`;
 
   const bodyInject = `<div class="vrm-scroll-bar" id="vrmScrollBar" aria-hidden="true"></div>
+<div class="vrm-grain" aria-hidden="true"></div>
 <div id="vrmSelOutline" class="vrm-sel-outline"><span id="vrmSelTag" class="vrm-sel-tag"></span></div>
 <div id="vrmGuardToast" class="vrm-toast-guard"></div>
 <div class="vrm-inspect-pill">VR MANIA AI · v${version} · INSPECT ONLY</div>
@@ -408,6 +420,24 @@ ${cdnTags}
     showGuardToast("Selected <" + tag + "> — describe your edit in chat");
   }, true);
 
+  // Magnetic Cursor Spotlight & Subtle 3D Tilt (restored alongside Click-to-Edit)
+  document.addEventListener("mousemove", function(e){
+    if (selectMode) return;
+    var card = e.target && e.target.closest ? e.target.closest(".vrm-card, .vrm-tilt") : null;
+    if (!card) return;
+    var r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+    card.style.setProperty("--my", (e.clientY - r.top) + "px");
+    if (card.classList.contains("vrm-tilt")) {
+      var rx = ((e.clientY - r.top) / r.height - 0.5) * -4.5;
+      var ry = ((e.clientX - r.left) / r.width - 0.5) * 4.5;
+      card.style.transform = "perspective(950px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-3px)";
+    }
+  }, { passive: true });
+  document.querySelectorAll(".vrm-tilt").forEach(function(card){
+    card.addEventListener("mouseleave", function(){ card.style.transform = ""; });
+  });
+
   // Automatic 2-Layer Responsive Overflow Guard (guarantees 0 horizontal overflow on 390px Mobile & 768px Tablet!)
   function auditResponsiveOverflow() {
     var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
@@ -535,15 +565,15 @@ function getArchitectureBlueprint(productType: Exclude<ProductAppType, "auto">):
   - Automotive / Watches / Tech -> Obsidian #07080B + Titanium + Heritage Accent, Syne + Instrument Serif italic + JetBrains Mono.
   - Café / Fine Dining / Hospitality -> Warm Espresso #120E0B + Crema/Gold #D4A373 OR Alabaster Daylight #FAF7F2 + Deep Charcoal, Playfair Display + Plus Jakarta Sans.
   - Real Estate / Clinics / Architecture -> Architectural Stone/Ivory OR Midnight Slate + Warm Champagne Accent, Playfair Display + Plus Jakarta Sans.
-- Structure (0% AI-Look: generous editorial whitespace, 8px spacing grid, crisp SOLID elevated surfaces with 1px structural borders — NO glassmorphism blur cards and NO loud neon gradients!):
-  1. Crisp Architectural Sticky Header (sticky top: 0, solid surface background + 1px bottom hairline border, max-width 1200px, clean in-page #section anchor links ONLY, 1 high-contrast primary CTA button + working mobile menu button on <768px!). Always pad hero top >= 96px so navbar NEVER overlaps!
-  2. Editorial Hero: Oversized Display + italic Serif headline (clamp(2.6rem, 5.4vw, 4.7rem), line-height 1.04, letter-spacing -0.03em), crisp restrained subheadline, clear single primary CTA + quiet secondary text button with Lucide arrow icons, compact KPI bar (data-count-to), AND a razor-sharp framed {{IMG_HERO}} showcase (or interactive 3D Inspector if 3D was requested!).
-  3. Subtle Proof / Credentials Strip of domain highlights & certifications.
-  4. Editorial Bento Collection / Feature Grid (1-col on <760px, generous 24px gutters):
-     - Crisp Pill Filter Tabs + live search or price/spec slider (NEVER ugly native <select>).
-     - 4 to 6 solid elevated .vrm-card tiles with tall 220px HD photography (each with its own exact data-img-query="..."!), subtle dark bottom scrim where needed, crisp solid tag badge, real authentic specs/pricing, and purposeful micro-interaction button.
-  5. Editorial Split Craftsmanship Section ({{IMG_5}} framed photo + 3 numbered pillars) + Optional Interactive Map / Live Telemetry / Calculator + 3 Real Editorial Client Reviews + High-Contrast Conversion CTA Band + Clean Multi-Column Footer.
-  6. Working Interactive Slide-Over Solid Drawer / Modal (${
+- Structure (generous whitespace, 8px rhythm, crisp hairline borders rgba(255,255,255,0.09), .vrm-reveal on sections, .vrm-card / .vrm-tilt on bento cards):
+  1. Floating Translucent Glass Pill Navbar (sticky top: 14px, centered max-width 1140px, border-radius 999px, backdrop-filter: blur(20px), in-page #section anchor links ONLY, crisp CTA button + working mobile menu button on <768px!). Always pad hero top >= 116px so navbar NEVER overlaps!
+  2. Cinematic Editorial Hero: Oversized mixed Display + italic Serif headline (clamp(2.6rem, 5.6vw, 4.9rem), line-height 1.02, letter-spacing -0.03em), restrained subheadline, dual CTA buttons with Lucide arrow icons, floating animated KPI strip (data-count-to), AND a full-bleed framed {{IMG_HERO}} showcase (or interactive 3D Inspector if 3D was requested!).
+  3. Subtle Marquee Strip (.vrm-marquee-track) of domain highlights/certifications.
+  4. Asymmetric 12-Col Bento Collection / Feature Grid (1-col on <760px):
+     - Tactile Pill Filter Tabs + live search or price/spec slider (NEVER ugly native <select>).
+     - 4 to 6 crafted .vrm-tilt cards with tall 220px HD photography (each with its own exact data-img-query="..."!), subtle bottom gradient scrim, glass badge, real authentic specs/pricing, and interactive quick-action button.
+  5. Editorial Split Craftsmanship Section ({{IMG_5}} framed photo + 3 numbered pillars) + Optional Interactive Map / Live Telemetry / Calculator + 3 Editorial Client Reviews + Full-Bleed Atmospheric CTA Banner + Clean Multi-Column Footer.
+  6. Working Interactive Slide-Over Glass Drawer / Modal (${
     productType === "ecommerce"
       ? "full Shopping Bag with live +/- quantities, variant pills, promo code, subtotal, and KNET / Apple Pay interactive checkout confirmation"
       : "interactive Configurator / Reservation Modal with live options/slider recalculating total dynamically + instant booking receipt + window.vrmToast()"
@@ -567,15 +597,12 @@ CRITICAL ENGINEERING, VISUAL CRAFT, 3D, MAPS & MEDIA RULES (NEVER VIOLATE):
 1. LASER ACCURACY TO THE ORIGINAL USER PROMPT (#1 RULE):
    - Obey EVERY detail in the ORIGINAL USER PROMPT verbatim: exact brand name, exact items/models, exact features, exact currency, exact city, exact theme/colors, and exact language!
    - If the prompt is in Arabic, set dir="rtl" lang="ar" and use 'Cairo' as primary font with authentic natural Arabic UI copy.
-2. "0% AI-LOOK" 18-POINT HUMAN-CRAFT DESIGN MANDATE (STRICT — NEVER LOOK AI-GENERATED!):
-   - DELETE generic AI templates & cliché 3-column neon grids. Design a bespoke editorial layout tailored to the real brand.
-   - ELIMINATE glassmorphism (NO heavy backdrop-filter blur cards!) and TONE DOWN gradients (NO loud purple-cyan-pink mesh blobs or gradient headlines!). Use crisp SOLID elevated surfaces (#0B0C0F / #14161B for dark, or #FAFAF9 / #FFFFFF for light) separated by razor-thin 1px solid hairline borders!
-   - UNIFY color palette: 1 neutral canvas + 1 elevated surface + 1 restrained brand accent color (strictly 60/30/10 visual balance).
-   - MASTER typography & visual hierarchy: clear optical contrast between display heading, restrained subtitle, and >=15px readable body copy; 1 unmistakable primary CTA per viewport for high conversion rate.
-   - GENEROUS white space: 72px–112px section breathing room, 24px–32px card padding, zero cramped layouts.
-   - CUSTOM CONSISTENT ICONS ONLY: NEVER use emojis (🚀🔥✨💡⚡) as UI icons! Use crisp uniform 1.5px stroke Lucide icons (<i data-lucide="arrow-up-right" style="width:16px;height:16px"></i>).
-   - RESTRAINED animations + PURPOSEFUL micro-interactions: NO floating/bouncing gimmicks! Only subtle 150ms border/hover lifts, class="vrm-reveal" on key blocks, data-count-to="450" on KPIs, and window.vrmToast("...") on actions.
-   - ACCESSIBILITY & SPEED: >= 4.5:1 text contrast, visible focus rings, semantic HTML (<header>, <main>, <section>, <nav>, <footer>), simple frictionless user journey, zero navbar overlap (>= 104px hero top padding), and Chart.js (new Chart(ctx, {...})) for dashboards/analytics.
+2. WORLD-CLASS VISUAL CRAFT (CINEMATIC AWWWARDS FLAGSHIP):
+   - NEVER use clunky emojis (🚀🔥✨💡⚡) as UI icons! Use crisp Lucide icons everywhere: <i data-lucide="arrow-up-right" style="width:16px;height:16px"></i> (our runtime auto-initializes Lucide!).
+   - Use class="vrm-reveal" on major sections, class="vrm-card" or class="vrm-tilt" on interactive cards (gets Linear-style magnetic cursor spotlight & 3D tilt automatically!), data-count-to="450" on numeric KPIs, and window.vrmToast("...") on every interactive action!
+   - Use Chart.js (new Chart(ctx, {...})) for any SaaS/analytics/telemetry/finance charts (our runtime auto-loads Chart.js 4.4 when new Chart( is present!).
+   - ALWAYS give hero/top sections >= 116px top padding when a sticky/floating navbar is used so NOTHING EVER OVERLAPS!
+   - Every section must breathe (64px–100px vertical padding, 24px–32px card padding, rich glass depth & subtle inset 0 1px 0 rgba(255,255,255,0.08) highlights, >= 4.5:1 text contrast).
 3. REAL LIVE 3D MODEL SEARCH & INSPECTOR (Sketchfab High-Poly 3D — EXACT OBJECT MATCHING!):
    - Whenever the user asks for 3D models, a digital twin, cars (BMW E30, Porsche 911, Ferrari, Lamborghini), watches, phones, villas, VR headsets, espresso machines, sneakers, or 3D inspection, embed:
      <div data-vrm-3d="MODEL_3D_1" data-3d-query="EXACT Concrete Real-World Object Name" data-title="Display Model Title" style="height:460px;width:100%;"></div>
@@ -699,7 +726,7 @@ Apply EVERY requested change accurately while preserving 3D inspection, maps, HD
 
   return `${originalBlock}${dossierBlock}${refBlock}
 
-Build a 0%-AI-look, 100% accurate, 100% responsive (verified 390px mobile, 768px tablet, 1440px desktop with working mobile menu & zero horizontal overflow), interactive product — using the real inspected website dossier if provided, Lucide icons (zero emojis), exact data-img-query="..." on EVERY static <img> (and imgQuery on every JS item), exact data-3d-query="..." on any 3D container, Chart.js where charts fit, and /api/maps/tile/ where maps fit. Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
+Build an Awwwards Site-of-the-Year caliber, 100% accurate, ultra-polished, 100% responsive (verified 390px mobile, 768px tablet, 1440px desktop with working mobile menu & zero horizontal overflow), interactive product — using the real inspected website dossier if provided, Lucide icons (zero clunky emojis), exact data-img-query="..." on EVERY static <img> (and imgQuery on every JS item), exact data-3d-query="..." on any 3D container, Chart.js where charts fit, and /api/maps/tile/ where maps fit. Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
 }
 
 function parseMetaAndHtml(rawText: string): Partial<LlmSiteOutput> | null {
