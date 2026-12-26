@@ -11,6 +11,7 @@ import {
   Maximize2,
   Minimize2,
   Monitor,
+  MousePointerClick,
   Plus,
   Presentation,
   Send,
@@ -129,6 +130,15 @@ export function AiWorkspaceBuilder() {
   // Ship / Request Quote modal
   const [showShipModal, setShowShipModal] = useState(false);
   const [showDeckModal, setShowDeckModal] = useState(false);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedEl, setSelectedEl] = useState<{
+    tag: string;
+    id: string;
+    className: string;
+    text: string;
+    outerHint: string;
+  } | null>(null);
+  const previewIframeRef = useRef<HTMLIFrameElement | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientContact, setClientContact] = useState("");
   const [shipped, setShipped] = useState(false);
@@ -156,6 +166,35 @@ export function AiWorkspaceBuilder() {
     return () => window.removeEventListener("keydown", onKey);
   }, [isFullscreenBrowser, showDeckModal]);
 
+  // Sync Click-to-Edit Visual Selector mode with the preview iframe
+  useEffect(() => {
+    try {
+      previewIframeRef.current?.contentWindow?.postMessage(
+        { type: "VRM_SELECT_MODE", enabled: selectMode },
+        "*"
+      );
+    } catch {
+      // ignore cross-frame timing
+    }
+  }, [selectMode, activeVersionIdx]);
+
+  useEffect(() => {
+    const onMsg = (ev: MessageEvent) => {
+      if (!ev.data || ev.data.type !== "VRM_ELEMENT_SELECTED") return;
+      setSelectedEl({
+        tag: String(ev.data.tag || "div"),
+        id: String(ev.data.id || ""),
+        className: String(ev.data.className || ""),
+        text: String(ev.data.text || ""),
+        outerHint: String(ev.data.outerHint || ""),
+      });
+      setSelectMode(false);
+      if (isFullscreenBrowser) setIsFullscreenBrowser(false);
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, [isFullscreenBrowser]);
+
   const sendPrompt = async (
     rawPrompt: string,
     options?: {
@@ -173,10 +212,18 @@ export function AiWorkspaceBuilder() {
       ? null
       : activeBuild?.spec ?? null;
 
+    const targetedPrompt =
+      selectedEl && !options?.resetProject
+        ? `TARGETED VISUAL EDIT on <${selectedEl.tag}${selectedEl.id ? `#${selectedEl.id}` : ""}> (current text: "${selectedEl.text.slice(0, 60)}", HTML hint: ${selectedEl.outerHint.slice(0, 180)}): ${clean}. Preserve all other sections and functionality intact.`
+        : clean;
+
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       role: "user",
-      content: clean,
+      content:
+        selectedEl && !options?.resetProject
+          ? `[<${selectedEl.tag}> "${selectedEl.text.slice(0, 28)}"] ${clean}`
+          : clean,
     };
 
     if (options?.resetProject) {
@@ -188,6 +235,8 @@ export function AiWorkspaceBuilder() {
     }
 
     setInput("");
+    setSelectedEl(null);
+    setSelectMode(false);
     setIsBuilding(true);
     setLiveStage(0);
 
@@ -200,7 +249,7 @@ export function AiWorkspaceBuilder() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          prompt: clean,
+          prompt: targetedPrompt,
           enhancePrompt: autoEnhance,
           productType: options?.overrideType ?? productType,
           currentSpec,
@@ -855,6 +904,28 @@ export function AiWorkspaceBuilder() {
                 <span>{autoEnhance ? "Architect: ON" : "Architect: OFF"}</span>
               </button>
             </div>
+            {selectedEl && (
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#00E5FF]/50 bg-[#00E5FF]/10 px-2.5 py-1.5 text-[11px]">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <MousePointerClick className="w-3.5 h-3.5 text-[#00E5FF] shrink-0" />
+                  <span className="font-mono text-[#00E5FF] font-semibold shrink-0">
+                    &lt;{selectedEl.tag}
+                    {selectedEl.id ? `#${selectedEl.id}` : ""}&gt;
+                  </span>
+                  <span className="text-slate-200 truncate">
+                    {selectedEl.text ? `"${selectedEl.text.slice(0, 42)}"` : "Selected element"}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEl(null)}
+                  className="text-slate-400 hover:text-white cursor-pointer"
+                  aria-label="Clear selected element"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
             <div className="flex items-end gap-2 rounded-xl border border-white/15 bg-black/40 p-2 focus-within:border-[#00E5FF]/60 transition">
               <textarea
                 value={input}
@@ -968,15 +1039,38 @@ export function AiWorkspaceBuilder() {
                 })}
               </div>
               {activeBuild && (
-                <button
-                  type="button"
-                  onClick={() => setShowDeckModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#751FFF]/50 bg-[#751FFF]/15 px-2.5 py-1 text-[11px] font-semibold text-purple-200 hover:border-[#00E5FF]/70 hover:bg-[#751FFF]/25 hover:text-white transition cursor-pointer"
-                  title={isAr ? "تصدير التصميم كسلايدر PDF (16:9)" : "Open 16:9 UI Pitch-Deck Slider & Export PDF"}
-                >
-                  <Presentation className="w-3.5 h-3.5 text-[#00E5FF]" />
-                  <span>{isAr ? "سلايدر PDF" : "UI Deck PDF"}</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setSelectMode((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                      selectMode
+                        ? "border-[#00E5FF] bg-[#00E5FF] text-slate-950"
+                        : "border-white/15 bg-[#121622] text-slate-200 hover:border-[#00E5FF]/60 hover:text-white"
+                    }`}
+                    title={isAr ? "اضغط على أي عنصر في التصميم لتعديله مباشرة" : "Click any element in preview to edit it directly"}
+                  >
+                    <MousePointerClick className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">
+                      {selectMode
+                        ? isAr
+                          ? "اختر عنصراً..."
+                          : "Pick Element..."
+                        : isAr
+                        ? "تعديل عنصر"
+                        : "Click to Edit"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowDeckModal(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#121622] px-2.5 py-1 text-[11px] font-semibold text-white hover:border-[#00E5FF]/60 transition cursor-pointer"
+                    title={isAr ? "تصدير التصميم كسلايدر PDF (16:9)" : "Open 16:9 UI Pitch-Deck Slider & Export PDF"}
+                  >
+                    <Presentation className="w-3.5 h-3.5 text-[#00E5FF]" />
+                    <span>{isAr ? "سلايدر PDF" : "UI Deck PDF"}</span>
+                  </button>
+                </>
               )}
               <button
                 type="button"
@@ -1051,11 +1145,20 @@ export function AiWorkspaceBuilder() {
                 }`}
               >
                 <iframe
+                  ref={previewIframeRef}
                   key={`${activeBuild.spec.sessionId}-v${activeBuild.spec.version}`}
                   title={`${activeBuild.spec.brandName} Live Interactive Preview`}
                   sandbox="allow-scripts allow-same-origin"
                   allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
                   srcDoc={activeBuild.previewHtml}
+                  onLoad={() => {
+                    if (selectMode) {
+                      previewIframeRef.current?.contentWindow?.postMessage(
+                        { type: "VRM_SELECT_MODE", enabled: true },
+                        "*"
+                      );
+                    }
+                  }}
                   className={`h-full bg-black transition-all duration-300 ${
                     isFullscreenBrowser ? "min-h-[calc(100vh-48px)]" : "min-h-[560px]"
                   } ${

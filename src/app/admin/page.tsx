@@ -55,10 +55,13 @@ export default function AdminCrmPage() {
 
   // Add Lead form state
   const [newName, setNewName] = useState("");
+  const [newWebsiteUrl, setNewWebsiteUrl] = useState("");
   const [newIndustry, setNewIndustry] = useState<IndustryId>("restaurants");
   const [newCity, setNewCity] = useState("Kuwait City");
   const [newCountry, setNewCountry] = useState("Kuwait");
   const [newBranches, setNewBranches] = useState(2);
+  const [isAuditingLead, setIsAuditingLead] = useState(false);
+  const [optedOutIds, setOptedOutIds] = useState<Record<string, boolean>>({});
   const [copiedFigmaId, setCopiedFigmaId] = useState<string | null>(null);
 
   const handleCopyFigmaBlueprint = (lead: LeadRecord) => {
@@ -96,9 +99,9 @@ export default function AdminCrmPage() {
 
   const activeLead = leads.find((l) => l.id === selectedLeadId) ?? leads[0];
 
-  const handleCreateLead = (e: React.FormEvent) => {
+  const handleCreateLead = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newName.trim()) return;
+    if (!newName.trim() || isAuditingLead) return;
     const profile = INDUSTRIES.find((i) => i.id === newIndustry) ?? INDUSTRIES[0];
     const slug =
       newName
@@ -108,6 +111,41 @@ export default function AdminCrmPage() {
       "-" +
       Date.now().toString(36).slice(-3);
 
+    let websiteStatus: LeadRecord["websiteStatus"] = newWebsiteUrl.trim() ? "outdated" : "none";
+    let weaknessScore = 22;
+    let opportunities = profile.painPoints.slice(0, 2);
+
+    // If a live website URL was provided, run real server-side Health Audit to score digital gaps!
+    if (newWebsiteUrl.trim()) {
+      setIsAuditingLead(true);
+      try {
+        const res = await fetch("/api/health-check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: newWebsiteUrl.trim() }),
+        });
+        if (res.ok) {
+          const audit = await res.json();
+          const avg = Math.round(
+            ((audit.scores?.performance ?? 60) +
+              (audit.scores?.mobile ?? 60) +
+              (audit.scores?.seo ?? 60) +
+              (audit.scores?.security ?? 60)) /
+              4
+          );
+          websiteStatus = avg >= 80 ? "modern" : "outdated";
+          weaknessScore = Math.max(6, Math.min(25, Math.round((100 - avg) * 0.35)));
+          if (Array.isArray(audit.recommendedUpgrades) && audit.recommendedUpgrades.length > 0) {
+            opportunities = audit.recommendedUpgrades.slice(0, 3);
+          }
+        }
+      } catch {
+        // fallback cleanly to default industry opportunities
+      } finally {
+        setIsAuditingLead(false);
+      }
+    }
+
     const created: LeadRecord = {
       id: `lead-${Date.now()}`,
       slug,
@@ -116,28 +154,35 @@ export default function AdminCrmPage() {
       country: newCountry,
       city: newCity,
       branches: newBranches,
-      websiteStatus: "none",
-      source: "Manual CRM Entry",
+      websiteStatus,
+      source: newWebsiteUrl.trim() ? `Live Audit (${newWebsiteUrl.trim()})` : "Manual CRM Entry",
       collectedAt: new Date().toISOString().slice(0, 10),
       stage: "preview_generated",
-      scores: { need: 26, weakness: 22, fit: 18, size: Math.min(15, 7 + newBranches * 2), reachability: 8 },
+      scores: {
+        need: 26,
+        weakness: weaknessScore,
+        fit: 18,
+        size: Math.min(15, 7 + newBranches * 2),
+        reachability: 8,
+      },
       recommendedServices: [...profile.recommendedServices],
       selectedFeatures: [...profile.recommendedFeatures],
       primaryColor: profile.accentColor,
-      secondaryColor: "#A855F7",
-      designStyle: "futuristic",
-      opportunities: profile.painPoints.slice(0, 2),
+      secondaryColor: "#2563EB",
+      designStyle: "modern",
+      opportunities,
       engagement: {
         previewVisits: 0,
         demoInteractions: 0,
         quoteRequested: false,
         meetingBooked: false,
-        lastActivity: "Preview ready",
+        lastActivity: newWebsiteUrl.trim() ? "Live website audited" : "Preview ready",
       },
     };
     addLead(created);
     setSelectedLeadId(created.id);
     setNewName("");
+    setNewWebsiteUrl("");
   };
 
   const handleCsvImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -341,13 +386,24 @@ export default function AdminCrmPage() {
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-1 rounded-xl bg-sky-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-sky-300"
+                  disabled={isAuditingLead}
+                  className="inline-flex items-center justify-center gap-1 rounded-xl bg-sky-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-sky-300 disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Generate</span>
+                  <span>{isAuditingLead ? "Auditing..." : "Audit & Add"}</span>
                 </button>
               </div>
-              <div className="flex items-center gap-3 text-[11px] text-[var(--fg-muted)]">
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[var(--fg-muted)]">
+                <label className="flex items-center gap-1.5 flex-1 min-w-[200px]">
+                  Website URL (Auto-Audit):
+                  <input
+                    type="text"
+                    value={newWebsiteUrl}
+                    onChange={(e) => setNewWebsiteUrl(e.target.value)}
+                    placeholder="https://prospect-site.com (optional)"
+                    className="flex-1 rounded border border-[var(--border-hairline)] bg-black/30 px-2 py-0.5 text-xs text-[var(--fg-primary)]"
+                  />
+                </label>
                 <label className="flex items-center gap-1.5">
                   Country:
                   <input
@@ -531,30 +587,76 @@ export default function AdminCrmPage() {
                     Reviewed & approved for compliant business outreach (opt-out included)
                   </span>
                 </label>
-                <div className="mt-3 flex gap-2">
+                <label className="mt-2 flex items-center gap-2 text-xs text-amber-300">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(optedOutIds[activeLead.id])}
+                    onChange={(e) =>
+                      setOptedOutIds((prev) => ({
+                        ...prev,
+                        [activeLead.id]: e.target.checked,
+                      }))
+                    }
+                    className="accent-amber-400"
+                  />
+                  <span>Do Not Contact / Opted-Out (blocks outreach sending)</span>
+                </label>
+                <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    disabled={!approvedOutreach}
+                    disabled={!approvedOutreach || Boolean(optedOutIds[activeLead.id])}
                     onClick={() => {
                       navigator.clipboard?.writeText(outreachDraft).catch(() => {});
                       setCopiedMsg(true);
                       updateLeadStage(activeLead.id, "contacted");
                       setTimeout(() => setCopiedMsg(false), 2500);
                     }}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-400 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-sky-300 disabled:opacity-40"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-400 py-2.5 px-3 text-xs font-bold text-slate-950 transition hover:bg-sky-300 disabled:opacity-40 cursor-pointer"
                   >
                     {copiedMsg ? (
                       <>
                         <CheckCircle2 className="h-4 w-4" />
-                        <span>Copied & Marked Contacted</span>
+                        <span>Copied & Contacted</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-4 w-4" />
-                        <span>Approve & Copy Outreach</span>
+                        <span>Copy Outreach</span>
                       </>
                     )}
                   </button>
+                  <a
+                    href={
+                      approvedOutreach && !optedOutIds[activeLead.id]
+                        ? `https://wa.me/?text=${encodeURIComponent(outreachDraft)}`
+                        : undefined
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      if (!approvedOutreach || optedOutIds[activeLead.id]) {
+                        e.preventDefault();
+                      } else {
+                        updateLeadStage(activeLead.id, "contacted");
+                      }
+                    }}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2.5 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/25 ${
+                      !approvedOutreach || optedOutIds[activeLead.id]
+                        ? "opacity-40 pointer-events-none"
+                        : ""
+                    }`}
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                  <Link
+                    href={`/builder?prompt=${encodeURIComponent(
+                      `Build a bespoke digital platform for ${activeLead.businessName} (${activeLead.industry}) in ${activeLead.city}, ${activeLead.country} addressing: ${activeLead.opportunities.join("; ")}`
+                    )}`}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-void)] py-2 text-xs font-semibold text-[var(--fg-primary)] hover:border-sky-400 transition"
+                  >
+                    <span>Launch Custom AI Prototype in /builder →</span>
+                  </Link>
                 </div>
               </div>
             )}
