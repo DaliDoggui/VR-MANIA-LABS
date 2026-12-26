@@ -51,11 +51,13 @@ function ScaledIframePreview({
   logicalWidth,
   logicalHeight,
   title,
+  fitMode = "fill-width",
 }: {
   srcDoc: string;
   logicalWidth: number;
   logicalHeight: number;
   title: string;
+  fitMode?: "fill-width" | "contain";
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
@@ -66,14 +68,18 @@ function ScaledIframePreview({
     const update = () => {
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        setScale(Math.min(rect.width / logicalWidth, rect.height / logicalHeight));
+        setScale(
+          fitMode === "fill-width"
+            ? rect.width / logicalWidth
+            : Math.min(rect.width / logicalWidth, rect.height / logicalHeight)
+        );
       }
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [logicalWidth, logicalHeight]);
+  }, [logicalWidth, logicalHeight, fitMode]);
 
   return (
     <div ref={wrapRef} className="relative w-full h-full overflow-hidden bg-[#05070D]">
@@ -431,6 +437,7 @@ export function UiDeckSliderModal({
                       logicalWidth={390}
                       logicalHeight={844}
                       title="Mobile Responsive Slide"
+                      fitMode="contain"
                     />
                   </div>
                 </div>

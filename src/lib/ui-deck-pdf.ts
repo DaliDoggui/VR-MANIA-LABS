@@ -22,18 +22,41 @@ export function prepareSlidePreviewHtml(rawHtml: string, offsetY = 0): string {
     .vrm-inspect-pill, .vrm-scroll-bar { display: none !important; }
     .vrm-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     html, body { overflow: hidden !important; pointer-events: none !important; }
-    ${
-      offsetY > 0
-        ? `body { transform: translateY(-${offsetY}px) !important; }`
-        : ""
-    }
   </style>`;
 
-  const headIdx = rawHtml.toLowerCase().lastIndexOf("</head>");
+  const smartScrollScript =
+    offsetY > 0
+      ? `<script>(function(){
+          function applySmartOffset(){
+            var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            if (maxScroll > 280) {
+              var shift = Math.min(${offsetY}, Math.round(maxScroll * 0.52));
+              document.body.style.transform = "translateY(-" + shift + "px)";
+            }
+          }
+          window.addEventListener("load", function(){ setTimeout(applySmartOffset, 180); });
+          setTimeout(applySmartOffset, 320);
+        })();</script>`
+      : "";
+
+  let out = rawHtml;
+  const headIdx = out.toLowerCase().lastIndexOf("</head>");
   if (headIdx !== -1) {
-    return rawHtml.slice(0, headIdx) + slideCss + rawHtml.slice(headIdx);
+    out = out.slice(0, headIdx) + slideCss + out.slice(headIdx);
+  } else {
+    out = slideCss + out;
   }
-  return slideCss + rawHtml;
+
+  if (smartScrollScript) {
+    const bodyIdx = out.toLowerCase().lastIndexOf("</body>");
+    if (bodyIdx !== -1) {
+      out = out.slice(0, bodyIdx) + smartScrollScript + out.slice(bodyIdx);
+    } else {
+      out = out + smartScrollScript;
+    }
+  }
+
+  return out;
 }
 
 /**
