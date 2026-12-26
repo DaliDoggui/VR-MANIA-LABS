@@ -1,10 +1,11 @@
 # VR Mania Labs — GitHub Commit & Rollback Log
 
 > **Repository**: https://github.com/DaliDoggui/VR-MANIA-LABS (`main` branch)  
+> **Location**: `log/COMMIT_LOG.md`  
 > **Rule**: Every new commit pushed to GitHub is logged at the top of this file with its exact date, time (UTC & Kuwait UTC+3), commit SHA, and summary so we can instantly roll back to any clean checkpoint without losing work or breaking the project.
 
 ## Latest Active Checkpoint
-- **Commit SHA**: `6bffae63e4a474005b13bc37db293cbf3159df18` (`6bffae6`)
+- **Commit SHA**: `6bffae63e4a474005b13bc37db293cbf3159df18` (`6bffae6`) — latest code checkpoint
 - **Date & Time (UTC)**: `2026-12-26 16:20:10 UTC`
 - **Date & Time (Kuwait / UTC+3)**: `2026-12-26 19:20:10 AST`
 - **Status**: Clean build (`0` errors, 15 routes), futuristic VR Mania glass & gradient aesthetic restored, all features live.
@@ -15,6 +16,7 @@
 
 | Date & Time (UTC) | Kuwait Time (UTC+3) | Commit | Description |
 | :--- | :--- | :--- | :--- |
+| `2026-12-26 18:58:26` | `2026-12-26 21:58:26` | [`46a498a`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/46a498a5b15e97c49615ee058ae5717942cb035c) | **Commit Log Ledger**: Added `COMMIT_LOG.md` checkpoint & rollback log (moved into `log/COMMIT_LOG.md`). |
 | `2026-12-26 16:20:10` | `2026-12-26 19:20:10` | [`6bffae6`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/6bffae63e4a474005b13bc37db293cbf3159df18) | **Restore Futuristic VR Mania Theme**: Restored glassmorphism, Active Theory purple/cyan glows, gradient buttons & cursor spotlight while keeping all new features. |
 | `2026-12-26 15:52:03` | `2026-12-26 18:52:03` | [`f1118ca`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/f1118ca8192fcb6393ada14c743be3fddd93140d) | **Live Website URL Inspector + 2-Layer Responsive Guard**: Auto-fetches real target websites mentioned in rebuild prompts + zero-overflow 390px/768px/1440px responsive engine. |
 | `2026-12-26 15:35:48` | `2026-12-26 18:35:48` | [`693b09a`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/693b09afb8bd7c274fcaf1314e16b79436c349b5) | **Admin Prompt Fix**: Fixed localized opportunity text serialization in `/admin` → `/builder` launch link. |
