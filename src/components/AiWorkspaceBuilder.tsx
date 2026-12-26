@@ -1159,7 +1159,7 @@ export function AiWorkspaceBuilder() {
                       );
                     }
                   }}
-                  className={`h-full bg-black transition-all duration-300 ${
+                  className={`h-full bg-black ${
                     isFullscreenBrowser ? "min-h-[calc(100vh-48px)]" : "min-h-[560px]"
                   } ${
                     device === "desktop"

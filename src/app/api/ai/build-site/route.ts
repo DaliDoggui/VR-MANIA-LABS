@@ -21,6 +21,12 @@ import {
 import { hydrateHtmlWithReal3DModels } from "@/lib/model3d-hydrator";
 import { hydrateHtmlWithRealPhotos } from "@/lib/image-hydrator";
 import { hydrateHtmlWithCleanMaps } from "@/lib/map-hydrator";
+import {
+  extractUrlFromPrompt,
+  formatDossierForLlm,
+  inspectTargetWebsite,
+  type InspectedSiteDossier,
+} from "@/lib/site-inspector";
 import { calculatePricing } from "@/lib/pricing-engine";
 import { parsePromptHints, researchOnlineInspiration } from "@/lib/web-research";
 import type { FigmaConceptionSpec, OnlineInspirationRef } from "@/types/forge";
@@ -169,14 +175,29 @@ export async function POST(request: NextRequest) {
     const nextVersion = (body.currentSpec?.version ?? 0) + 1;
     const isFollowUp = Boolean(body.previousHtml && body.currentSpec);
 
+    // STAGE 0: Live Website Inspection — if the prompt mentions ANY website URL/domain to rebuild or inspire from,
+    // actually fetch & inspect that live site BEFORE Stage-1 Architect or Stage-2 Coder runs!
+    const detectedTargetUrl = extractUrlFromPrompt(cleanPrompt);
+    const inspectedSite: InspectedSiteDossier | null = detectedTargetUrl
+      ? await inspectTargetWebsite(detectedTargetUrl)
+      : null;
+    const siteDossierText = inspectedSite ? formatDossierForLlm(inspectedSite) : null;
+
     // STAGE 1: AI Prompt Architect reformulates & upgrades the raw customer prompt FIRST
+    const promptForArchitect = siteDossierText
+      ? `${cleanPrompt}\n\n[LIVE INSPECTED SITE SUMMARY — Brand: ${inspectedSite?.brandName}, Title: ${inspectedSite?.title}, Language: ${inspectedSite?.language}, Headings: ${(inspectedSite?.headings || []).slice(0, 8).join(" | ")}, Nav: ${(inspectedSite?.navLinks || []).join(", ")}, Colors: ${(inspectedSite?.themeColors || []).join(", ")}]`
+      : cleanPrompt;
+
     const promptEnhancement: PromptEnhancementResult =
       body.enhancePrompt !== false && activeProvider !== "none"
         ? await enhanceCustomerPrompt({
-            rawPrompt: cleanPrompt,
+            rawPrompt: promptForArchitect,
             requestedType: body.productType,
             isFollowUp,
-            existingBrand: body.currentSpec?.brandName ?? body.explicitBrandName,
+            existingBrand:
+              body.currentSpec?.brandName ??
+              body.explicitBrandName ??
+              inspectedSite?.brandName,
           })
         : {
             originalPrompt: cleanPrompt,
@@ -186,7 +207,7 @@ export async function POST(request: NextRequest) {
               body.productType && body.productType !== "auto"
                 ? body.productType
                 : "website",
-            suggestedBrand: body.explicitBrandName || "",
+            suggestedBrand: body.explicitBrandName || inspectedSite?.brandName || "",
             keyUpgrades: [],
             durationMs: 0,
             wasEnhanced: false,
@@ -228,6 +249,7 @@ export async function POST(request: NextRequest) {
               ? `${effectivePrompt}\nBrand Name: ${body.explicitBrandName}\nPrimary Color: ${body.explicitPrimary || ""}\nSecondary Color: ${body.explicitSecondary || ""}`
               : effectivePrompt,
             originalUserPrompt: cleanPrompt,
+            inspectedSiteDossier: siteDossierText,
             version: nextVersion,
             productType: effectiveProductType,
             previousHtml: isFollowUp ? body.previousHtml : null,
@@ -374,6 +396,16 @@ export async function POST(request: NextRequest) {
       assistantReply: llmResult.assistantReply,
       changedSummary: llmResult.fileSteps.map((f) => `${f.action} ${f.path}`),
       fileSteps: [
+        ...(inspectedSite
+          ? [
+              {
+                path: `inspect/live-site/${inspectedSite.domain} (${inspectedSite.responseTimeMs}ms)`,
+                action: "INSPECT" as const,
+                summary: `Extracted ${inspectedSite.headings.length} headings, ${inspectedSite.navLinks.length} nav links & ${inspectedSite.themeColors.length} brand colors`,
+                lines: Math.max(24, inspectedSite.headings.length * 6),
+              },
+            ]
+          : []),
         ...(promptEnhancement.wasEnhanced
           ? [
               {

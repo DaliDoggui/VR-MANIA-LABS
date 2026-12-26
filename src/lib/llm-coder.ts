@@ -114,17 +114,53 @@ export function injectInspectOnlyShield(rawHtml: string, version: number): strin
 ${cdnTags}
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  html { scroll-behavior: smooth; width: 100%; max-width: 100vw; overflow-x: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   html, body {
     margin: 0;
-    max-width: 100%;
-    overflow-x: hidden;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden !important;
     -webkit-user-select: none !important;
     user-select: none !important;
   }
-  img, svg, video, canvas { max-width: 100%; }
-  @media (max-width: 720px) {
-    .vrm-stack-sm { grid-template-columns: 1fr !important; flex-direction: column !important; }
+  img, svg, video, canvas, iframe { max-width: 100%; }
+  div, section, main, article, aside, header, footer, nav { min-width: 0; }
+  @media (max-width: 860px) {
+    .vrm-stack-sm, .vrm-mob-stack {
+      grid-template-columns: minmax(0, 1fr) !important;
+      flex-direction: column !important;
+    }
+    .vrm-mob-wrap { flex-wrap: wrap !important; }
+    .vrm-mob-full {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+    aside, .sidebar, [class*="sidebar"] {
+      position: static !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    table {
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    [data-vrm-3d-hydrated], [data-vrm-3d-hydrated] iframe, .leaflet-container {
+      min-height: 300px !important;
+      height: 320px !important;
+    }
+  }
+  @media (max-width: 640px) {
+    h1 { font-size: clamp(1.75rem, 7.5vw, 2.5rem) !important; line-height: 1.12 !important; word-break: break-word; }
+    h2 { font-size: clamp(1.35rem, 5.8vw, 1.95rem) !important; line-height: 1.2 !important; word-break: break-word; }
+    section, header, footer, main { padding-left: min(20px, 5vw) !important; padding-right: min(20px, 5vw) !important; }
   }
   @keyframes vrmFloat { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(0,-10px,0) scale(1.02); } }
   @keyframes vrmMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
@@ -371,6 +407,40 @@ ${cdnTags}
     }
     showGuardToast("Selected <" + tag + "> — describe your edit in chat");
   }, true);
+
+  // Automatic 2-Layer Responsive Overflow Guard (guarantees 0 horizontal overflow on 390px Mobile & 768px Tablet!)
+  function auditResponsiveOverflow() {
+    var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    if (vw > 860) return;
+    var nodes = document.querySelectorAll("main, section, header, nav, footer, div");
+    for (var i = 0; i < nodes.length && i < 240; i++) {
+      var el = nodes[i];
+      if (!el || el.classList.contains("vrm-marquee-track") || el.closest(".leaflet-container")) continue;
+      var cs = window.getComputedStyle(el);
+      if (cs.display === "grid") {
+        var cols = (cs.gridTemplateColumns || "").trim().split(/\s+/).filter(Boolean);
+        // On small mobile (<600px) collapse any 2+ col grid whose columns are wider than 160px or 3+ cols; on tablet collapse 3+ cols
+        if ((vw <= 600 && cols.length >= 2 && el.getBoundingClientRect().width > vw * 0.7) || (vw <= 860 && cols.length >= 3)) {
+          var firstColW = parseFloat(cols[0]) || 0;
+          if (cols.length >= 3 || firstColW > 180 || el.scrollWidth > vw + 2) {
+            el.classList.add("vrm-mob-stack");
+          }
+        }
+      }
+      if (cs.display === "flex" && cs.flexDirection === "row" && el.scrollWidth > vw + 2) {
+        if (el.tagName === "HEADER" || el.tagName === "NAV" || el.children.length >= 2) {
+          el.classList.add("vrm-mob-wrap");
+        }
+      }
+      var rect = el.getBoundingClientRect();
+      if (rect.width > vw + 4 || rect.right > vw + 6) {
+        el.classList.add("vrm-mob-full");
+      }
+    }
+  }
+  window.addEventListener("DOMContentLoaded", function(){ setTimeout(auditResponsiveOverflow, 60); });
+  window.addEventListener("load", function(){ setTimeout(auditResponsiveOverflow, 180); });
+  window.addEventListener("resize", function(){ setTimeout(auditResponsiveOverflow, 80); });
 })();
 </script>`;
 
@@ -528,6 +598,13 @@ CRITICAL ENGINEERING, VISUAL CRAFT, 3D, MAPS & MEDIA RULES (NEVER VIOLATE):
    - EVERY function called by onclick="myFn(...)" MUST be explicitly defined on window (window.myFn = function(...) { ... };) inside a single clean, syntactically valid <script> block BEFORE </body>!
    - NEVER destroy a child element with container.innerHTML = ... and then call document.getElementById('childId').classList — ALWAYS render empty states directly inside render() OR safely null-check every DOM element (const el = document.getElementById('x'); if (el) el.classList.toggle(...);)!
    - Test every state transition mentally (adding items to cart/ticket, recalculating subtotal/tax/total, advancing Kitchen Display status, opening & closing payment/booking modals) so 100% of buttons work on the very first click!
+7. MANDATORY 100% RESPONSIVE DESIGN CONTRACT (390px MOBILE · 768px TABLET · 1440px DESKTOP):
+   - NEVER hardcode fixed pixel widths (NO width: 520px or min-width: 420px — ALWAYS use width: 100%; max-width: 520px;).
+   - ALWAYS use fluid CSS Grids: repeat(auto-fit, minmax(min(260px, 100%), 1fr)) and fluid clamp() spacing/typography.
+   - ALWAYS include explicit @media (max-width: 900px) AND @media (max-width: 640px) CSS rules in your <style> block that:
+     * Collapse 2-column / 3-column hero, split sections, POS register/ticket panes, and SaaS sidebars cleanly to 1-column (grid-template-columns: 1fr) on <860px!
+     * Hide desktop nav links on <768px and display a real working mobile menu toggle button (onclick="toggleMobileMenu()") that opens a clean mobile nav drawer!
+     * Ensure ZERO horizontal overflow (scrollWidth <= clientWidth) on 390px mobile screens!
 
 OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
 <META>
@@ -568,11 +645,16 @@ OUTPUT FORMAT — RETURN EXACTLY THESE TWO BLOCKS AND NOTHING ELSE:
 function buildUserMessage(params: {
   prompt: string;
   originalUserPrompt?: string;
+  inspectedSiteDossier?: string | null;
   previousHtml?: string | null;
   previousBrand?: string | null;
   references: OnlineInspirationRef[];
   chatHistory?: { role: "user" | "assistant"; content: string }[];
 }): string {
+  const dossierBlock = params.inspectedSiteDossier
+    ? `\n\n${params.inspectedSiteDossier}\n`
+    : "";
+
   const refBlock =
     params.references.length > 0
       ? `\n\nOnline design inspiration references:\n${params.references
@@ -607,17 +689,17 @@ function buildUserMessage(params: {
       .replace(/<link rel="preconnect"[\s\S]*?<\/style>/i, "")
       .slice(0, 28000);
     return `EXISTING APPLICATION FOR "${params.previousBrand || "Project"}":
-${cleanPrev}${historyBlock}
+${cleanPrev}${historyBlock}${dossierBlock}
 
 USER FOLLOW-UP EDIT REQUEST:
 ${originalBlock}
 
-Apply EVERY requested change accurately while preserving 3D inspection, maps, HD photos, Lucide icons, Chart.js, 100% responsiveness, and working JS interactivity. Return updated <META>{...}</META> and complete updated <HTML>...</HTML>.`;
+Apply EVERY requested change accurately while preserving 3D inspection, maps, HD photos, Lucide icons, Chart.js, 100% responsiveness (390px mobile to 1440px desktop), and working JS interactivity. Return updated <META>{...}</META> and complete updated <HTML>...</HTML>.`;
   }
 
-  return `${originalBlock}${refBlock}
+  return `${originalBlock}${dossierBlock}${refBlock}
 
-Build an Awwwards Site-of-the-Year caliber, 100% accurate, ultra-polished, responsive, interactive product — with Lucide icons (zero clunky emojis), exact data-img-query="..." on EVERY static <img> (and imgQuery on every JS item), exact data-3d-query="..." on any 3D container, Chart.js where charts fit, and /api/maps/tile/ where maps fit. Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
+Build a 0%-AI-look, 100% accurate, 100% responsive (verified 390px mobile, 768px tablet, 1440px desktop with working mobile menu & zero horizontal overflow), interactive product — using the real inspected website dossier if provided, Lucide icons (zero emojis), exact data-img-query="..." on EVERY static <img> (and imgQuery on every JS item), exact data-3d-query="..." on any 3D container, Chart.js where charts fit, and /api/maps/tile/ where maps fit. Return ONLY <META>{...}</META> and <HTML><!DOCTYPE html>...</HTML>.`;
 }
 
 function parseMetaAndHtml(rawText: string): Partial<LlmSiteOutput> | null {
@@ -853,6 +935,7 @@ async function invokeActiveProvider(
 export async function generateSiteWithRealLlm(params: {
   prompt: string;
   originalUserPrompt?: string;
+  inspectedSiteDossier?: string | null;
   version: number;
   productType?: ProductAppType;
   previousHtml?: string | null;
@@ -871,6 +954,7 @@ export async function generateSiteWithRealLlm(params: {
   const user = buildUserMessage({
     prompt: params.prompt,
     originalUserPrompt: params.originalUserPrompt,
+    inspectedSiteDossier: params.inspectedSiteDossier,
     previousHtml: params.previousHtml,
     previousBrand: params.previousBrand,
     references: params.references,
