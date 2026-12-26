@@ -477,7 +477,7 @@ export function PromptStudio() {
         <div className="max-w-4xl mx-auto mb-6 rounded-2xl border border-[#00E5FF]/25 bg-[#0C101B] p-4 space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-mono text-[#00E5FF]">
             <Terminal className="w-4 h-4 animate-pulse" />
-            <span>VR MANIA AI AGENT · LIVE BUILD SESSION</span>
+            <span>Q8 TECH AI AGENT · LIVE BUILD SESSION</span>
           </div>
           <div className="grid sm:grid-cols-2 gap-2">
             {AGENT_PIPELINE_STAGES.map((st, idx) => {

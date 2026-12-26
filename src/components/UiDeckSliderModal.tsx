@@ -263,7 +263,7 @@ export function UiDeckSliderModal({
                   boxShadow: `0 0 12px ${primary}`,
                 }}
               />
-              <span>VR MANIA LABS · {spec.brandName}</span>
+              <span>Q8 TECH LABS · {spec.brandName}</span>
             </div>
             <span className="font-mono text-[10px] text-slate-400 uppercase tracking-wider">
               {currentMeta.num} · {isAr ? currentMeta.ar : currentMeta.en}
@@ -349,7 +349,7 @@ export function UiDeckSliderModal({
                       <span className="w-2 h-2 rounded-full bg-amber-400/80" />
                       <span className="w-2 h-2 rounded-full bg-emerald-400/80" />
                     </div>
-                    <span className="truncate">preview.vrmania.labs/{slug}/v{spec.version}</span>
+                    <span className="truncate">preview.q8tech.labs/{slug}/v{spec.version}</span>
                     <span>DESKTOP</span>
                   </div>
                   <div className="flex-1 min-h-0">
@@ -654,7 +654,7 @@ export function UiDeckSliderModal({
 
           {/* Slide Footer */}
           <div className="flex items-center justify-between border-t border-white/10 pt-2.5 font-mono text-[9.5px] text-slate-500 shrink-0">
-            <span>VR MANIA LABS · CONFIDENTIAL UI PROPOSAL · INSPECT ONLY</span>
+            <span>Q8 TECH LABS · CONFIDENTIAL UI PROPOSAL · INSPECT ONLY</span>
             <span>SLIDE {currentMeta.num} / 0{SLIDE_META.length}</span>
           </div>
         </div>

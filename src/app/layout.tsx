@@ -2,17 +2,24 @@ import type { Metadata, Viewport } from "next";
 import {
   IBM_Plex_Sans_Arabic,
   JetBrains_Mono,
-  Space_Grotesk,
+  Plus_Jakarta_Sans,
+  Syne,
 } from "next/font/google";
 import "./globals.css";
 import { PlatformProvider } from "@/lib/platform-store";
-import { AmbientField } from "@/components/AmbientField";
 import { Navbar } from "@/components/Navbar";
 
-const spaceGrotesk = Space_Grotesk({
+const syne = Syne({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-space",
+  weight: ["600", "700", "800"],
+  variable: "--font-syne",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -31,16 +38,16 @@ const ibmArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "VR Mania Labs — B2B Digital Creation Platform | Kuwait & UAE",
+  title: "Q8 Tech Labs — Independent Technology & Creative Studio | Kuwait",
   description:
-    "VR Mania Labs interactive B2B digital ecosystems, live portfolio browser (G Café, Q8 Tech Store, VRTech, VR Mania), Project Builder, AI Consultant & Personalized Client Previews.",
+    "We make digital work. Independent technology and creative studio in Kuwait engineering bespoke software, AI automation, interactive experiences, and digital products.",
   icons: {
-    icon: "/brand/vrmania-logo.png",
+    icon: "/brand/q8tech-logo.png",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08090f",
+  themeColor: "#0b101b",
   width: "device-width",
   initialScale: 1,
 };
@@ -55,15 +62,13 @@ export default function RootLayout({
       lang="en"
       dir="ltr"
       data-theme="dark"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${ibmArabic.variable}`}
+      className={`${syne.variable} ${jakarta.variable} ${jetbrainsMono.variable} ${ibmArabic.variable}`}
       suppressHydrationWarning
     >
-      <body className="at-atmosphere relative min-h-screen antialiased selection:bg-[#00e5ff]/25 selection:text-[#00e5ff]">
+      <body className="q8-blueprint relative min-h-screen antialiased selection:bg-[#f46b84]/30 selection:text-white">
         <PlatformProvider>
-          <AmbientField />
-          <div className="studio-grain fixed inset-0 z-0" aria-hidden="true" />
           <Navbar />
-          <main className="relative">{children}</main>
+          <main className="relative min-h-screen lg:ps-[116px]">{children}</main>
         </PlatformProvider>
       </body>
     </html>

@@ -164,7 +164,7 @@ export function PrototypeStageRenderer({
           className="pointer-events-none absolute inset-0 z-30 overflow-hidden opacity-[0.065]"
           style={{
             backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(
-              `<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180'><text x='16' y='95' fill='%2300e5ff' font-family='monospace' font-size='11' font-weight='700' transform='rotate(-22 160 90)'>VR MANIA LABS · INSPECT ONLY · ${prototype.sessionId}</text></svg>`
+              `<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180'><text x='16' y='95' fill='%2300e5ff' font-family='monospace' font-size='11' font-weight='700' transform='rotate(-22 160 90)'>Q8 TECH LABS · INSPECT ONLY · ${prototype.sessionId}</text></svg>`
             )}")`,
           }}
         />

@@ -144,7 +144,7 @@ export function buildUiDeckPrintHtml(params: {
 <html lang="${isAr ? "ar" : "en"}" dir="${dir}">
 <head>
   <meta charset="utf-8" />
-  <title>${esc(spec.brandName)} — UI Design Pitch Deck | VR Mania Labs</title>
+  <title>${esc(spec.brandName)} — UI Design Pitch Deck | Q8 Tech Labs</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -552,7 +552,7 @@ export function buildUiDeckPrintHtml(params: {
   <!-- SLIDE 1: EXECUTIVE COVER -->
   <section class="slide">
     <div class="slide-top">
-      <div class="brand-mark"><span class="brand-dot"></span> VR MANIA LABS · DIGITAL CREATION STUDIO</div>
+      <div class="brand-mark"><span class="brand-dot"></span> Q8 TECH LABS · DIGITAL CREATION STUDIO</div>
       <div class="slide-tag">UI/UX CONCEPT DECK · SESSION ${esc(spec.sessionId)} · v${spec.version}</div>
     </div>
 
@@ -584,7 +584,7 @@ export function buildUiDeckPrintHtml(params: {
     </div>
 
     <div class="slide-foot">
-      <span>VR MANIA LABS · KUWAIT & UAE · vrmaniaq8.com</span>
+      <span>Q8 TECH LABS · KUWAIT & UAE · q8techstore.com</span>
       <span>${esc(today)} · SLIDE 01 / 06</span>
     </div>
   </section>
@@ -607,7 +607,7 @@ export function buildUiDeckPrintHtml(params: {
     <div class="browser-shell">
       <div class="browser-bar">
         <div class="dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
-        <span>https://preview.vrmania.labs/${esc(spec.brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}/v${spec.version}</span>
+        <span>https://preview.q8tech.labs/${esc(spec.brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}/v${spec.version}</span>
         <span>INSPECT ONLY</span>
       </div>
       <div class="viewport-desktop">
@@ -657,7 +657,7 @@ export function buildUiDeckPrintHtml(params: {
     </div>
 
     <div class="slide-foot">
-      <span>VR MANIA LABS · ${esc(figmaConception.documentName)}</span>
+      <span>Q8 TECH LABS · ${esc(figmaConception.documentName)}</span>
       <span>SLIDE 03 / 06</span>
     </div>
   </section>
@@ -736,7 +736,7 @@ export function buildUiDeckPrintHtml(params: {
   <!-- SLIDE 6: COMMERCIAL PROPOSAL & ROADMAP -->
   <section class="slide">
     <div class="slide-top">
-      <div class="brand-mark"><span class="brand-dot"></span> VR MANIA LABS × ${esc(spec.brandName)}</div>
+      <div class="brand-mark"><span class="brand-dot"></span> Q8 TECH LABS × ${esc(spec.brandName)}</div>
       <div class="slide-tag">06 · DELIVERY ROADMAP & COMMERCIAL ESTIMATE</div>
     </div>
 
@@ -798,14 +798,14 @@ export function buildUiDeckPrintHtml(params: {
         </div>
 
         <div class="cta-box">
-          <strong>${isAr ? "جاهز للبدء مع VR Mania Labs؟" : "Ready to ship this product with VR Mania Labs?"}</strong><br/>
-          Session Ref: <span style="color:${esc(primary)};font-family:'JetBrains Mono',monospace">${esc(spec.sessionId)}</span> · Kuwait & UAE · vrmaniaq8.com
+          <strong>${isAr ? "جاهز للبدء مع Q8 Tech Labs؟" : "Ready to ship this product with Q8 Tech Labs?"}</strong><br/>
+          Session Ref: <span style="color:${esc(primary)};font-family:'JetBrains Mono',monospace">${esc(spec.sessionId)}</span> · Kuwait & UAE · q8techstore.com
         </div>
       </div>
     </div>
 
     <div class="slide-foot">
-      <span>VR MANIA LABS · ESTIMATE ONLY (FINAL QUOTATION SUBJECT TO TECHNICAL REVIEW)</span>
+      <span>Q8 TECH LABS · ESTIMATE ONLY (FINAL QUOTATION SUBJECT TO TECHNICAL REVIEW)</span>
       <span>SLIDE 06 / 06</span>
     </div>
   </section>

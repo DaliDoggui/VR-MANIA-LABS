@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Hourly AI Studio build limit reached. Contact VR Mania Labs for unlimited sessions.",
+              "Hourly AI Studio build limit reached. Contact Q8 Tech Labs for unlimited sessions.",
           },
           { status: 429 }
         );

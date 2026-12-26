@@ -1225,7 +1225,7 @@ export function renderSiteSpecToHtml(spec: GeneratedSiteSpec): string {
 </head>
 <body oncontextmenu="return false">
   <div class="wm"></div>
-  <div class="wm-pill">VR MANIA AI STUDIO · v${spec.version} · INSPECT ONLY</div>
+  <div class="wm-pill">Q8 TECH AI STUDIO · v${spec.version} · INSPECT ONLY</div>
   <div id="toast" class="toast"></div>
 
   ${spec.promoBanner ? `<div class="promo">${escapeHtml(spec.promoBanner)}</div>` : ""}
@@ -1460,7 +1460,7 @@ export function renderSiteSpecToHtml(spec: GeneratedSiteSpec): string {
   <div class="wrap">
     <footer>
       <span>© ${new Date().getFullYear()} ${escapeHtml(spec.brandName)} · ${escapeHtml(spec.city)}</span>
-      <span>Interactive Concept Built in VR Mania Labs AI Studio</span>
+      <span>Interactive Concept Built in Q8 Tech Labs AI Studio</span>
     </footer>
   </div>
 

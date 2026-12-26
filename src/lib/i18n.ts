@@ -2,7 +2,7 @@ import type { Locale } from "@/types/platform";
 
 export const UI_COPY = {
   brand: {
-    name: "VR MANIA LABS",
+    name: "Q8 TECH LABS",
     sub: { en: "DIGITAL CREATION ENGINE", ar: "محرك الابتكار الرقمي" },
   },
   nav: {

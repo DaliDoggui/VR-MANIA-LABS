@@ -11,17 +11,18 @@ import {
   Maximize2,
   Minimize2,
   Monitor,
-  MousePointerClick,
   Plus,
   Presentation,
   Send,
-  Smartphone,
   Sparkles,
-  Tablet,
   Terminal,
   X,
 } from "lucide-react";
 import { UiDeckSliderModal } from "@/components/UiDeckSliderModal";
+import {
+  VisualConceptViewer,
+  type ConceptDevice,
+} from "@/components/VisualConceptViewer";
 import type {
   AiSiteBuildResponse,
   BuildFileStep,
@@ -94,8 +95,6 @@ const FOLLOWUP_CHIPS = [
   { label: { en: "Convert to Arabic RTL", ar: "تحويل للعربية" }, prompt: "Convert the entire website to native Arabic RTL" },
 ];
 
-type DeviceMode = "desktop" | "tablet" | "mobile";
-
 export function AiWorkspaceBuilder() {
   const searchParams = useSearchParams();
   const { locale, currency, addLead } = usePlatform();
@@ -110,7 +109,7 @@ export function AiWorkspaceBuilder() {
 
   const [isBuilding, setIsBuilding] = useState(false);
   const [liveStage, setLiveStage] = useState(0);
-  const [device, setDevice] = useState<DeviceMode>("desktop");
+  const [conceptDevice, setConceptDevice] = useState<ConceptDevice>("pc");
   const [productType, setProductType] = useState<ProductAppType>("auto");
   const [autoEnhance, setAutoEnhance] = useState(true);
   const [isFullscreenBrowser, setIsFullscreenBrowser] = useState(false);
@@ -130,15 +129,6 @@ export function AiWorkspaceBuilder() {
   // Ship / Request Quote modal
   const [showShipModal, setShowShipModal] = useState(false);
   const [showDeckModal, setShowDeckModal] = useState(false);
-  const [selectMode, setSelectMode] = useState(false);
-  const [selectedEl, setSelectedEl] = useState<{
-    tag: string;
-    id: string;
-    className: string;
-    text: string;
-    outerHint: string;
-  } | null>(null);
-  const previewIframeRef = useRef<HTMLIFrameElement | null>(null);
   const [clientName, setClientName] = useState("");
   const [clientContact, setClientContact] = useState("");
   const [shipped, setShipped] = useState(false);
@@ -166,35 +156,6 @@ export function AiWorkspaceBuilder() {
     return () => window.removeEventListener("keydown", onKey);
   }, [isFullscreenBrowser, showDeckModal]);
 
-  // Sync Click-to-Edit Visual Selector mode with the preview iframe
-  useEffect(() => {
-    try {
-      previewIframeRef.current?.contentWindow?.postMessage(
-        { type: "VRM_SELECT_MODE", enabled: selectMode },
-        "*"
-      );
-    } catch {
-      // ignore cross-frame timing
-    }
-  }, [selectMode, activeVersionIdx]);
-
-  useEffect(() => {
-    const onMsg = (ev: MessageEvent) => {
-      if (!ev.data || ev.data.type !== "VRM_ELEMENT_SELECTED") return;
-      setSelectedEl({
-        tag: String(ev.data.tag || "div"),
-        id: String(ev.data.id || ""),
-        className: String(ev.data.className || ""),
-        text: String(ev.data.text || ""),
-        outerHint: String(ev.data.outerHint || ""),
-      });
-      setSelectMode(false);
-      if (isFullscreenBrowser) setIsFullscreenBrowser(false);
-    };
-    window.addEventListener("message", onMsg);
-    return () => window.removeEventListener("message", onMsg);
-  }, [isFullscreenBrowser]);
-
   const sendPrompt = async (
     rawPrompt: string,
     options?: {
@@ -212,18 +173,10 @@ export function AiWorkspaceBuilder() {
       ? null
       : activeBuild?.spec ?? null;
 
-    const targetedPrompt =
-      selectedEl && !options?.resetProject
-        ? `TARGETED VISUAL EDIT on <${selectedEl.tag}${selectedEl.id ? `#${selectedEl.id}` : ""}> (current text: "${selectedEl.text.slice(0, 60)}", HTML hint: ${selectedEl.outerHint.slice(0, 180)}): ${clean}. Preserve all other sections and functionality intact.`
-        : clean;
-
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       role: "user",
-      content:
-        selectedEl && !options?.resetProject
-          ? `[<${selectedEl.tag}> "${selectedEl.text.slice(0, 28)}"] ${clean}`
-          : clean,
+      content: clean,
     };
 
     if (options?.resetProject) {
@@ -235,8 +188,6 @@ export function AiWorkspaceBuilder() {
     }
 
     setInput("");
-    setSelectedEl(null);
-    setSelectMode(false);
     setIsBuilding(true);
     setLiveStage(0);
 
@@ -249,7 +200,7 @@ export function AiWorkspaceBuilder() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          prompt: targetedPrompt,
+          prompt: clean,
           enhancePrompt: autoEnhance,
           productType: options?.overrideType ?? productType,
           currentSpec,
@@ -284,9 +235,9 @@ export function AiWorkspaceBuilder() {
       }
 
       if (data.productType === "mobile-app") {
-        setDevice("mobile");
+        setConceptDevice("phone");
       } else if (options?.resetProject && data.productType) {
-        setDevice("desktop");
+        setConceptDevice("pc");
       }
 
       if (data.llmProvider) {
@@ -486,7 +437,7 @@ export function AiWorkspaceBuilder() {
       ];
 
   return (
-    <div className="mx-auto max-w-[1600px] px-3 sm:px-5 pb-6 pt-2">
+    <div className="mx-auto max-w-[1600px] px-3 sm:px-5 pb-6 pt-3 lg:pt-16">
       {/* Top IDE Workspace Bar */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#0D101B]/95 px-3.5 py-2.5 backdrop-blur-md">
         {/* Project & Version Time-Travel */}
@@ -539,10 +490,10 @@ export function AiWorkspaceBuilder() {
           </button>
         </div>
 
-        {/* Center Clean Live Preview Label */}
-        <div className="hidden md:inline-flex items-center gap-2 rounded-xl border border-white/10 bg-black/40 px-3.5 py-1.5 text-xs font-semibold text-white">
-          <Monitor className="w-3.5 h-3.5 text-[#00E5FF]" />
-          <span>{isAr ? "المعاينة الحية" : "Live Preview"}</span>
+        {/* Center Visual Preview Label */}
+        <div className="hidden md:inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/40 px-3.5 py-1.5 text-xs font-semibold text-white">
+          <Monitor className="w-3.5 h-3.5 text-[#5DB4F5]" />
+          <span>{isAr ? "معاينة بصرية (لقطات وفيديو)" : "Visual Snapshots & Screen Reel"}</span>
         </div>
 
         {/* Right: Estimate + Ship CTA */}
@@ -566,10 +517,10 @@ export function AiWorkspaceBuilder() {
               setShipped(false);
               setShowShipModal(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#751FFF] via-[#0066FF] to-[#00E5FF] px-4 py-2 text-xs font-bold text-white shadow-lg hover:brightness-110 disabled:opacity-40 transition cursor-pointer"
+            className="q8-cta-primary inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs disabled:opacity-40 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{isAr ? "نفّذ مع VR Mania" : "Ship With VR Mania"}</span>
+            <span>{isAr ? "نفّذ مع Q8 Tech Labs" : "Build With Q8 Tech Labs"}</span>
           </button>
         </div>
       </div>
@@ -586,7 +537,7 @@ export function AiWorkspaceBuilder() {
               </span>
               <div>
                 <div className="text-xs font-bold text-white">
-                  {isAr ? "مهندس الذكاء الاصطناعي" : "VR Mania AI Engineer"}
+                  {isAr ? "مهندس الذكاء الاصطناعي" : "Q8 Tech AI Engineer"}
                 </div>
                 <div className="text-[10px] font-mono">
                   {llmStatus.connected ? (
@@ -904,29 +855,7 @@ export function AiWorkspaceBuilder() {
                 <span>{autoEnhance ? "Architect: ON" : "Architect: OFF"}</span>
               </button>
             </div>
-            {selectedEl && (
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-[#00E5FF]/50 bg-[#00E5FF]/10 px-2.5 py-1.5 text-[11px]">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <MousePointerClick className="w-3.5 h-3.5 text-[#00E5FF] shrink-0" />
-                  <span className="font-mono text-[#00E5FF] font-semibold shrink-0">
-                    &lt;{selectedEl.tag}
-                    {selectedEl.id ? `#${selectedEl.id}` : ""}&gt;
-                  </span>
-                  <span className="text-slate-200 truncate">
-                    {selectedEl.text ? `"${selectedEl.text.slice(0, 42)}"` : "Selected element"}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedEl(null)}
-                  className="text-slate-400 hover:text-white cursor-pointer"
-                  aria-label="Clear selected element"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-            <div className="flex items-end gap-2 rounded-xl border border-white/15 bg-black/40 p-2 focus-within:border-[#00E5FF]/60 transition">
+            <div className="flex items-end gap-2 rounded-xl border border-white/15 bg-black/40 p-2 focus-within:border-[#F46B84]/70 transition">
               <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -982,13 +911,13 @@ export function AiWorkspaceBuilder() {
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
               </div>
               <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-3 py-1 font-mono text-[11px] text-slate-300 truncate max-w-[240px] sm:max-w-[360px]">
-                <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
+                <Lock className="w-3 h-3 text-[#F46B84] shrink-0" />
                 <span className="truncate">
                   {activeBuild
-                    ? `preview.vrmania.labs/${activeBuild.spec.brandName
+                    ? `preview.q8tech.labs/${activeBuild.spec.brandName
                         .toLowerCase()
                         .replace(/[^a-z0-9]+/g, "-")}/v${activeBuild.spec.version}`
-                    : "preview.vrmania.labs/ready"}
+                    : "preview.q8tech.labs/ready"}
                 </span>
               </div>
               {isFullscreenBrowser && versions.length > 0 && (
@@ -1000,7 +929,7 @@ export function AiWorkspaceBuilder() {
                       onClick={() => setActiveVersionIdx(idx)}
                       className={`rounded-md px-2 py-0.5 transition cursor-pointer ${
                         idx === activeVersionIdx
-                          ? "bg-[#751FFF] text-white font-bold"
+                          ? "bg-[#F46B84] text-[#0B101B] font-bold"
                           : "text-slate-400 hover:text-white"
                       }`}
                     >
@@ -1012,75 +941,26 @@ export function AiWorkspaceBuilder() {
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-lg border border-white/10 bg-black/40 p-0.5 text-xs">
-                {(
-                  [
-                    { id: "desktop", icon: Monitor, label: "Desktop" },
-                    { id: "tablet", icon: Tablet, label: "Tablet" },
-                    { id: "mobile", icon: Smartphone, label: "Mobile" },
-                  ] as const
-                ).map((d) => {
-                  const Icon = d.icon;
-                  return (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => setDevice(d.id)}
-                      className={`inline-flex items-center gap-1 rounded-md px-2 py-1 transition cursor-pointer ${
-                        device === d.id
-                          ? "bg-white/15 text-white"
-                          : "text-slate-400 hover:text-white"
-                      }`}
-                      title={d.label}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </button>
-                  );
-                })}
-              </div>
               {activeBuild && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setSelectMode((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                      selectMode
-                        ? "border-[#00E5FF] bg-[#00E5FF] text-slate-950"
-                        : "border-white/15 bg-[#121622] text-slate-200 hover:border-[#00E5FF]/60 hover:text-white"
-                    }`}
-                    title={isAr ? "اضغط على أي عنصر في التصميم لتعديله مباشرة" : "Click any element in preview to edit it directly"}
-                  >
-                    <MousePointerClick className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">
-                      {selectMode
-                        ? isAr
-                          ? "اختر عنصراً..."
-                          : "Pick Element..."
-                        : isAr
-                        ? "تعديل عنصر"
-                        : "Click to Edit"}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowDeckModal(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#121622] px-2.5 py-1 text-[11px] font-semibold text-white hover:border-[#00E5FF]/60 transition cursor-pointer"
-                    title={isAr ? "تصدير التصميم كسلايدر PDF (16:9)" : "Open 16:9 UI Pitch-Deck Slider & Export PDF"}
-                  >
-                    <Presentation className="w-3.5 h-3.5 text-[#00E5FF]" />
-                    <span>{isAr ? "سلايدر PDF" : "UI Deck PDF"}</span>
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => setShowDeckModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#121A2B] px-2.5 py-1 text-[11px] font-semibold text-white hover:border-[#F46B84] transition cursor-pointer"
+                  title={isAr ? "تصدير التصميم كسلايدر PDF (16:9)" : "Open 16:9 UI Pitch-Deck Slider & Export PDF"}
+                >
+                  <Presentation className="w-3.5 h-3.5 text-[#5DB4F5]" />
+                  <span>{isAr ? "سلايدر PDF" : "UI Deck PDF"}</span>
+                </button>
               )}
               <button
                 type="button"
                 onClick={() => setIsFullscreenBrowser((v) => !v)}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
                   isFullscreenBrowser
-                    ? "border-[#00E5FF]/60 bg-[#00E5FF]/15 text-[#00E5FF]"
-                    : "border-white/15 bg-white/[0.06] text-white hover:border-[#00E5FF]/60"
+                    ? "border-[#F46B84]/70 bg-[#F46B84]/15 text-[#F46B84]"
+                    : "border-white/15 bg-white/[0.06] text-white hover:border-[#F46B84]/60"
                 }`}
-                title={isFullscreenBrowser ? "Exit Fullscreen Browser (Esc)" : "Open Pure Fullscreen Built-In Browser"}
+                title={isFullscreenBrowser ? "Exit Fullscreen (Esc)" : "Open Fullscreen Visual Showcase"}
               >
                 {isFullscreenBrowser ? (
                   <>
@@ -1094,82 +974,54 @@ export function AiWorkspaceBuilder() {
                   </>
                 )}
               </button>
-              <span className="hidden md:inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 font-mono text-[10px] text-emerald-300">
+              <span className="hidden md:inline-flex items-center gap-1 rounded-md border border-[#F46B84]/35 bg-[#F46B84]/10 px-2 py-1 font-mono text-[10px] text-[#F46B84]">
                 <Lock className="w-3 h-3" />
-                INSPECT ONLY
+                VISUAL PREVIEW ONLY
               </span>
             </div>
           </div>
 
-          {/* Pure Live Preview Stage */}
-          <div className="flex-1 overflow-auto bg-[#06080E] relative">
+          {/* Non-Interactive Visual Snapshot & Screen-Record Reel Stage (PC / iPad / Phone) */}
+          <div className="flex-1 overflow-auto bg-[var(--bg-void)] relative flex flex-col">
             {!activeBuild ? (
-              <div className="flex h-full min-h-[500px] items-center justify-center p-8 text-center">
-                <div className="space-y-2.5 max-w-sm">
+              <div className="flex flex-1 min-h-[500px] items-center justify-center p-8 text-center">
+                <div className="space-y-3 max-w-md">
                   {isBuilding ? (
                     <>
-                      <Loader2 className="w-8 h-8 animate-spin text-[#00E5FF] mx-auto" />
-                      <p className="text-sm font-semibold text-white">
+                      <Loader2 className="w-8 h-8 animate-spin text-[#F46B84] mx-auto" />
+                      <p className="text-sm font-semibold text-[var(--fg-primary)]">
                         {isAr
-                          ? "الذكاء الاصطناعي يكتب موقعك ويجلب الصور HD الآن..."
-                          : "Live AI is coding your product & fetching HD photos..."}
+                          ? "ذكاء Q8 Tech يصمم المعاينة البصرية للكمبيوتر والآيباد والموبايل..."
+                          : "Q8 Tech AI is crafting your visual concept across PC, iPad & Phone..."}
                       </p>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-8 h-8 text-[#00E5FF] mx-auto" />
-                      <p className="text-sm font-semibold text-white">
+                      <Sparkles className="w-8 h-8 text-[#F46B84] mx-auto" />
+                      <p className="text-base font-bold text-[var(--fg-primary)]">
                         {isAr
-                          ? "جاهز لبناء أي فكرة تكتبها"
-                          : "Ready to build anything you prompt"}
+                          ? "استوديو التصور البصري من Q8 Tech Labs"
+                          : "Q8 Tech Labs Visual Concept Studio"}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[var(--fg-secondary)] leading-relaxed">
                         {isAr
-                          ? "اكتب فكرتك في الشات على اليسار وسيبنيها الذكاء الاصطناعي بالكامل مع صور HD حقيقية."
-                          : "Describe any website, SaaS, mobile app, or POS in the chat — the live interactive result renders right here."}
+                          ? "اكتب فكرة مشروعك في الشات وسنولّد لك معاينة بصرية تقريبية (لقطات + تسجيل عرض آلي) بأبعاد الكمبيوتر والآيباد والموبايل."
+                          : "Describe any website, SaaS, mobile app, or POS on the left — view locked visual snapshots and an automated screen-record reel across PC, iPad & Phone."}
                       </p>
                     </>
                   )}
                 </div>
               </div>
             ) : (
-              <div
-                className={`flex justify-center h-full ${
-                  isFullscreenBrowser
-                    ? device === "desktop"
-                      ? "p-0"
-                      : "p-4 bg-[#05070D]"
-                    : device === "desktop"
-                    ? "min-h-[560px] p-0"
-                    : "min-h-[560px] p-3 bg-[#05070D]"
-                }`}
-              >
-                <iframe
-                  ref={previewIframeRef}
-                  key={`${activeBuild.spec.sessionId}-v${activeBuild.spec.version}`}
-                  title={`${activeBuild.spec.brandName} Live Interactive Preview`}
-                  sandbox="allow-scripts allow-same-origin"
-                  allow="autoplay; fullscreen; xr-spatial-tracking; accelerometer; gyroscope"
-                  srcDoc={activeBuild.previewHtml}
-                  onLoad={() => {
-                    if (selectMode) {
-                      previewIframeRef.current?.contentWindow?.postMessage(
-                        { type: "VRM_SELECT_MODE", enabled: true },
-                        "*"
-                      );
-                    }
-                  }}
-                  className={`h-full bg-black ${
-                    isFullscreenBrowser ? "min-h-[calc(100vh-48px)]" : "min-h-[560px]"
-                  } ${
-                    device === "desktop"
-                      ? "w-full border-0"
-                      : device === "tablet"
-                      ? "w-[768px] max-w-full rounded-2xl border-4 border-slate-800 shadow-2xl"
-                      : "w-[390px] max-w-full rounded-[32px] border-[6px] border-slate-800 shadow-2xl"
-                  }`}
-                />
-              </div>
+              <VisualConceptViewer
+                html={activeBuild.previewHtml}
+                brandName={activeBuild.spec.brandName}
+                version={activeBuild.spec.version}
+                device={conceptDevice}
+                onDeviceChange={setConceptDevice}
+                isAr={isAr}
+                isFullscreen={isFullscreenBrowser}
+              />
             )}
           </div>
         </div>
@@ -1195,7 +1047,7 @@ export function AiWorkspaceBuilder() {
                 </h3>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   {isAr
-                    ? `تم حفظ الإصدار v${activeBuild.spec.version} وتصميم Figma (${activeBuild.spec.sessionId}) لفريق VR Mania Labs. سنتواصل معك فوراً.`
+                    ? `تم حفظ الإصدار v${activeBuild.spec.version} وتصميم Figma (${activeBuild.spec.sessionId}) لفريق Q8 Tech Labs. سنتواصل معك فوراً.`
                     : `Version v${activeBuild.spec.version} and its Figma Blueprint (${activeBuild.spec.sessionId}) are saved for our engineering team.`}
                 </p>
                 <button

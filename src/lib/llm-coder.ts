@@ -226,7 +226,7 @@ ${cdnTags}
 <div class="vrm-grain" aria-hidden="true"></div>
 <div id="vrmSelOutline" class="vrm-sel-outline"><span id="vrmSelTag" class="vrm-sel-tag"></span></div>
 <div id="vrmGuardToast" class="vrm-toast-guard"></div>
-<div class="vrm-inspect-pill">VR MANIA AI · v${version} · INSPECT ONLY</div>
+<div class="vrm-inspect-pill">Q8 TECH AI · v${version} · INSPECT ONLY</div>
 <script>
 (function(){
   function showGuardToast(msg) {
@@ -584,7 +584,7 @@ function buildSystemPrompt(
   isFollowUp: boolean,
   productType: Exclude<ProductAppType, "auto">
 ): string {
-  return `You are an Awwwards Site-of-the-Year Creative Director & Principal Frontend Architect at VR Mania Labs (Apple / Linear / Stripe / Active Theory caliber).
+  return `You are an Awwwards Site-of-the-Year Creative Director & Principal Frontend Architect at Q8 Tech Labs (Apple / Linear / Stripe / Active Theory caliber).
 Your mission is to ${
     isFollowUp
       ? "precisely UPGRADE and EDIT the existing interactive single-file HTML5+CSS+JS application according to the user's follow-up instruction while keeping all interactive flows, icons, 3D viewers, maps, and photos 100% intact and responsive."
@@ -942,8 +942,8 @@ async function invokeActiveProvider(
       system,
       user,
       extraHeaders: {
-        "HTTP-Referer": "https://vrmaniaq8.com",
-        "X-Title": "VR Mania Labs AI Builder",
+        "HTTP-Referer": "https://q8techstore.com",
+        "X-Title": "Q8 Tech Labs AI Builder",
       },
     });
   }
@@ -1035,7 +1035,7 @@ export async function generateSiteWithRealLlm(params: {
       parsed.headline || parsed.brandName || "Custom Digital Product"
     ),
     subheadline: String(
-      parsed.subheadline || "Generated live by VR Mania AI Engineer."
+      parsed.subheadline || "Generated live by Q8 Tech AI Engineer."
     ),
     sections:
       Array.isArray(parsed.sections) && parsed.sections.length > 0

@@ -119,8 +119,8 @@ export default function PersonalizedClientPreviewPage() {
           <AlertCircle className="h-4 w-4 shrink-0 text-amber-300" />
           <span>
             {locale === "ar"
-              ? "ملاحظة هامة: هذه الصفحة هي تصور تجريبي مخصص أعدته VR Mania Labs للاطلاع الخاص فقط، وهي غير معتمدة كموقع رسمي للشركة وممنوعة من الفهرسة (noindex)."
-              : "Disclaimer: This is an unofficial conceptual prototype created by VR Mania Labs solely for private review. It is not affiliated with or indexed as the target company's official website (noindex)."}
+              ? "ملاحظة هامة: هذه الصفحة هي تصور تجريبي مخصص أعدته Q8 Tech Labs للاطلاع الخاص فقط، وهي غير معتمدة كموقع رسمي للشركة وممنوعة من الفهرسة (noindex)."
+              : "Disclaimer: This is an unofficial conceptual prototype created by Q8 Tech Labs solely for private review. It is not affiliated with or indexed as the target company's official website (noindex)."}
           </span>
         </div>
         <span className="font-mono-tech text-[10px] uppercase text-amber-300">
@@ -310,7 +310,7 @@ export default function PersonalizedClientPreviewPage() {
 
           <a
             href={`https://wa.me/96500000000?text=${encodeURIComponent(
-              `Hello VR Mania Labs, I just reviewed our personalized preview for ${lead.businessName} (/preview/${lead.slug}) and would like to proceed.`
+              `Hello Q8 Tech Labs, I just reviewed our personalized preview for ${lead.businessName} (/preview/${lead.slug}) and would like to proceed.`
             )}`}
             target="_blank"
             rel="noreferrer"

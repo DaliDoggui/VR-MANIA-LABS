@@ -2,47 +2,47 @@
 
 :root,
 [data-theme="dark"] {
-  --bg-void: #08090f;
-  --bg-surface: #0f111c;
-  --bg-glass: rgba(15, 17, 28, 0.78);
-  --bg-glass-strong: rgba(15, 17, 28, 0.94);
+  --bg-void: #0b101b;
+  --bg-surface: #121a2b;
+  --bg-elevated: #172136;
+  --bg-rail: #0e1525;
+  --bg-ticker: #131e33;
+  --bg-glass: #121a2b;
+  --bg-glass-strong: #0e1525;
   --fg-primary: #ffffff;
-  --fg-secondary: #c0c5d0;
-  --fg-muted: #7c859e;
-  --border-hairline: rgba(192, 197, 208, 0.12);
-  --border-bright: rgba(0, 229, 255, 0.48);
-  --vrm-purple: #751fff;
-  --vrm-blue: #0066ff;
-  --vrm-cyan: #00e5ff;
-  --vrm-silver: #c0c5d0;
-  --accent-electric: #00e5ff;
-  --accent-cyan: #00e5ff;
-  --accent-purple: #751fff;
-  --accent-silver: #c0c5d0;
-  --shadow-glow: 0 24px 72px -20px rgba(0, 102, 255, 0.32), 0 0 36px -12px rgba(117, 31, 255, 0.34);
-  --grid-line: rgba(192, 197, 208, 0.04);
+  --fg-heading: #ffffff;
+  --fg-secondary: #bcc7da;
+  --fg-muted: #7e8da8;
+  --border-hairline: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --accent-coral: #f46b84;
+  --accent-sky: #5db4f5;
+  --accent-cobalt: #3c538b;
+  --cta-bg: #f46b84;
+  --cta-fg: #0b101b;
+  --grid-line: rgba(148, 163, 184, 0.075);
 }
 
 [data-theme="light"] {
-  --bg-void: #f4f6fb;
+  --bg-void: #fdf8e8;
   --bg-surface: #ffffff;
-  --bg-glass: rgba(255, 255, 255, 0.86);
-  --bg-glass-strong: rgba(255, 255, 255, 0.97);
-  --fg-primary: #08090f;
-  --fg-secondary: #334155;
-  --fg-muted: #64748b;
-  --border-hairline: rgba(8, 9, 15, 0.11);
-  --border-bright: rgba(0, 102, 255, 0.45);
-  --vrm-purple: #6b15f5;
-  --vrm-blue: #0057e0;
-  --vrm-cyan: #0099cc;
-  --vrm-silver: #475569;
-  --accent-electric: #0066ff;
-  --accent-cyan: #0891b2;
-  --accent-purple: #751fff;
-  --accent-silver: #475569;
-  --shadow-glow: 0 24px 64px -24px rgba(0, 102, 255, 0.22);
-  --grid-line: rgba(8, 9, 15, 0.045);
+  --bg-elevated: #f6efe0;
+  --bg-rail: #3c538b;
+  --bg-ticker: #3c538b;
+  --bg-glass: #ffffff;
+  --bg-glass-strong: #ffffff;
+  --fg-primary: #1a2642;
+  --fg-heading: #3b5288;
+  --fg-secondary: #3f4d6b;
+  --fg-muted: #6c7a96;
+  --border-hairline: rgba(59, 82, 136, 0.15);
+  --border-strong: rgba(59, 82, 136, 0.3);
+  --accent-coral: #f46b84;
+  --accent-sky: #73b2e8;
+  --accent-cobalt: #3b5288;
+  --cta-bg: #73b2e8;
+  --cta-fg: #12203b;
+  --grid-line: rgba(59, 82, 136, 0.085);
 }
 
 * {
@@ -59,172 +59,104 @@ body {
   min-height: 100vh;
   background-color: var(--bg-void);
   color: var(--fg-primary);
-  font-family: var(--font-space), var(--font-arabic), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-jakarta), var(--font-arabic), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 [dir="rtl"] body {
-  font-family: var(--font-arabic), var(--font-space), system-ui, sans-serif;
+  font-family: var(--font-arabic), var(--font-jakarta), system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-syne), var(--font-arabic), system-ui, sans-serif;
 }
 
 .font-mono-tech {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/* VR Mania Official Brand Atmosphere + Active Theory / Resn Spatial Grid (Pure CSS GPU) */
-.at-atmosphere {
+/* Swiss Architectural Blueprint Grid (Human-Made Editorial Precision) */
+.q8-blueprint {
+  background-color: var(--bg-void);
   background-image:
-    radial-gradient(60% 48% at 14% 10%, rgba(117, 31, 255, 0.22) 0%, transparent 64%),
-    radial-gradient(50% 45% at 88% 14%, rgba(0, 229, 255, 0.14) 0%, transparent 60%),
-    radial-gradient(54% 48% at 22% 84%, rgba(0, 102, 255, 0.18) 0%, transparent 65%),
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+  background-size: 96px 96px, 96px 96px;
 }
 
-[data-theme="light"] .at-atmosphere {
-  background-image:
-    radial-gradient(58% 48% at 12% 10%, rgba(117, 31, 255, 0.12) 0%, transparent 60%),
-    radial-gradient(48% 44% at 88% 14%, rgba(0, 102, 255, 0.11) 0%, transparent 60%),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+/* Solid Crisp Architectural Surfaces (Zero Generic AI Slop) */
+.glass-panel,
+.glass-panel-strong {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
 }
 
-/* Official VR Mania Brand Gradient Typography */
-.vrm-gradient-text {
-  background: linear-gradient(95deg, #ffffff 0%, #00e5ff 44%, #0066ff 74%, #751fff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.q8-cta-primary {
+  background-color: var(--cta-bg);
+  color: var(--cta-fg);
+  font-weight: 700;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease, box-shadow 0.18s ease;
 }
 
-[data-theme="light"] .vrm-gradient-text {
-  background: linear-gradient(95deg, #08090f 0%, #0057e0 48%, #751fff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.q8-cta-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 26px -10px rgba(244, 107, 132, 0.45);
 }
 
-/* Official VR Mania Primary CTA Button (GPU sheen, 0 lag) */
 .vrm-btn-primary {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(100deg, #751fff 0%, #0066ff 55%, #00c8ff 100%);
-  box-shadow:
-    0 0 28px rgba(117, 31, 255, 0.42),
-    0 8px 24px rgba(0, 102, 255, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease, box-shadow 0.25s ease;
+  background-color: var(--cta-bg);
+  color: var(--cta-fg);
+  font-weight: 700;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.18s ease;
 }
 
 .vrm-btn-primary:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.09);
-  box-shadow:
-    0 10px 38px rgba(0, 102, 255, 0.5),
-    0 0 42px rgba(117, 31, 255, 0.48);
+  transform: translateY(-1px);
+  filter: brightness(1.06);
 }
 
-/* Subtle organic studio grain (zero network fetch, zero JS) */
-.studio-grain {
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+/* Signature Diagonal Hatch Accent (Left edge of bottom ticker bar) */
+.q8-hatch {
+  background-image: repeating-linear-gradient(
+    -58deg,
+    rgba(255, 255, 255, 0.55) 0px,
+    rgba(255, 255, 255, 0.55) 2.5px,
+    transparent 2.5px,
+    transparent 9px
+  );
 }
 
-.glass-panel {
-  background: var(--bg-glass);
-  border: 1px solid var(--border-hairline);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+.q8-coral-wedge {
+  clip-path: polygon(16% 0%, 100% 0%, 100% 100%, 0% 100%);
 }
 
-.glass-panel-strong {
-  background: var(--bg-glass-strong);
-  border: 1px solid var(--border-hairline);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-
-/* Active Theory precision horizontal hover shift */
-.at-link-shift {
-  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease, text-shadow 0.25s ease;
-}
-.at-link-shift:hover {
-  transform: translateX(8px);
-  color: var(--fg-primary);
-  text-shadow: 0 0 18px rgba(0, 229, 255, 0.55);
-}
-[dir="rtl"] .at-link-shift:hover {
-  transform: translateX(-8px);
-}
-
-/* Resn spring tactile card */
-.tactile-card {
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.35s ease;
-  will-change: transform;
-}
-.tactile-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-bright);
-  box-shadow: var(--shadow-glow);
-}
-
-@keyframes cursorBlink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-.at-cursor {
-  animation: cursorBlink 1.05s steps(1) infinite;
-}
-
-@keyframes fadeUpIn {
+/* Subtle Architectural Entrance */
+@keyframes q8Rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0);
   }
 }
-.animate-enter {
-  animation: fadeUpIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
 
-/* VR Mania Signature Neon Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #751fff 0%, #0066ff 60%, #00e5ff 100%);
-  border-radius: 999px;
+.animate-enter {
+  animation: q8Rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .animate-enter {
+    animation: none !important;
   }
 }
 
 @media print {
-  body {
-    background: #ffffff !important;
-    color: #08090f !important;
-  }
   .no-print {
     display: none !important;
-  }
-  .print-only {
-    display: block !important;
   }
 }

@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Prototype generation quota reached for this hour. Contact VR Mania Labs for unlimited VIP sessions.",
+              "Prototype generation quota reached for this hour. Contact Q8 Tech Labs for unlimited VIP sessions.",
           },
           { status: 429 }
         );

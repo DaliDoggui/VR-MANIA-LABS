@@ -403,7 +403,7 @@ async function tryGeminiEnrichment(params: {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 9000);
 
-    const systemPrompt = `You are a Principal Product Designer at VR Mania Labs (Kuwait & UAE). Return ONLY valid JSON (no markdown fences) with keys:
+    const systemPrompt = `You are a Principal Product Designer at Q8 Tech Labs (Kuwait & UAE). Return ONLY valid JSON (no markdown fences) with keys:
 - tagline: { en, ar }
 - heroHeadline: { en, ar } (punchy, max 7 words)
 - heroSubheadline: { en, ar } (1 crisp sentence)
