@@ -12,6 +12,7 @@ import {
   Minimize2,
   Monitor,
   Plus,
+  Presentation,
   Send,
   Smartphone,
   Sparkles,
@@ -19,6 +20,7 @@ import {
   Terminal,
   X,
 } from "lucide-react";
+import { UiDeckSliderModal } from "@/components/UiDeckSliderModal";
 import type {
   AiSiteBuildResponse,
   BuildFileStep,
@@ -126,6 +128,7 @@ export function AiWorkspaceBuilder() {
 
   // Ship / Request Quote modal
   const [showShipModal, setShowShipModal] = useState(false);
+  const [showDeckModal, setShowDeckModal] = useState(false);
   const [clientName, setClientName] = useState("");
   const [clientContact, setClientContact] = useState("");
   const [shipped, setShipped] = useState(false);
@@ -145,13 +148,13 @@ export function AiWorkspaceBuilder() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isFullscreenBrowser) {
+      if (e.key === "Escape" && isFullscreenBrowser && !showDeckModal) {
         setIsFullscreenBrowser(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isFullscreenBrowser]);
+  }, [isFullscreenBrowser, showDeckModal]);
 
   const sendPrompt = async (
     rawPrompt: string,
@@ -964,6 +967,17 @@ export function AiWorkspaceBuilder() {
                   );
                 })}
               </div>
+              {activeBuild && (
+                <button
+                  type="button"
+                  onClick={() => setShowDeckModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#751FFF]/50 bg-[#751FFF]/15 px-2.5 py-1 text-[11px] font-semibold text-purple-200 hover:border-[#00E5FF]/70 hover:bg-[#751FFF]/25 hover:text-white transition cursor-pointer"
+                  title={isAr ? "تصدير التصميم كسلايدر PDF (16:9)" : "Open 16:9 UI Pitch-Deck Slider & Export PDF"}
+                >
+                  <Presentation className="w-3.5 h-3.5 text-[#00E5FF]" />
+                  <span>{isAr ? "سلايدر PDF" : "UI Deck PDF"}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setIsFullscreenBrowser((v) => !v)}
@@ -1155,6 +1169,20 @@ export function AiWorkspaceBuilder() {
             )}
           </div>
         </div>
+      )}
+
+      {/* Interactive 16:9 UI Pitch-Deck Slider & PDF Exporter */}
+      {showDeckModal && activeBuild && (
+        <UiDeckSliderModal
+          build={activeBuild}
+          currency={currency}
+          isAr={isAr}
+          onClose={() => setShowDeckModal(false)}
+          onRequestProduction={() => {
+            setShipped(false);
+            setShowShipModal(true);
+          }}
+        />
       )}
     </div>
   );
