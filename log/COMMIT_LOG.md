@@ -1,14 +1,14 @@
-# VR Mania Labs — GitHub Commit & Rollback Log
+# Q8 Tech Labs — GitHub Commit & Rollback Log
 
 > **Repository**: https://github.com/DaliDoggui/VR-MANIA-LABS (`main` branch)  
 > **Location**: `log/COMMIT_LOG.md`  
 > **Rule**: Every new commit pushed to GitHub is logged at the top of this file with its exact date, time (UTC & Kuwait UTC+3), commit SHA, and summary so we can instantly roll back to any clean checkpoint without losing work or breaking the project.
 
 ## Latest Active Checkpoint
-- **Commit SHA**: `6bffae63e4a474005b13bc37db293cbf3159df18` (`6bffae6`) — latest code checkpoint
-- **Date & Time (UTC)**: `2026-12-26 16:20:10 UTC`
-- **Date & Time (Kuwait / UTC+3)**: `2026-12-26 19:20:10 AST`
-- **Status**: Clean build (`0` errors, 15 routes), futuristic VR Mania glass & gradient aesthetic restored, all features live.
+- **Commit SHA**: `8b789ee13e5d2c139cb90191a3827faf8bbb1e6a` (`8b789ee`)
+- **Date & Time (UTC)**: `2026-12-26 19:31:58 UTC`
+- **Date & Time (Kuwait / UTC+3)**: `2026-12-26 22:31:58 AST`
+- **Status**: Clean build (`0` errors, 15 routes), Q8 Tech Labs full rebrand, real-time 3D scroll-reveal building, Light/Dark architectural blueprint modes, and Non-Interactive Visual Snapshot & Screen-Record Reel viewer (PC / iPad / Phone / All 3) with Q8 Tech approximate-preview note.
 
 ---
 
@@ -16,6 +16,8 @@
 
 | Date & Time (UTC) | Kuwait Time (UTC+3) | Commit | Description |
 | :--- | :--- | :--- | :--- |
+| `2026-12-26 19:31:58` | `2026-12-26 22:31:58` | [`8b789ee`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/8b789ee13e5d2c139cb90191a3827faf8bbb1e6a) | **Q8 Tech Labs Flagship Redesign**: Full rebrand + official Q8 Tech logo, left architectural sidebar rail, real-time Three.js 3D scroll-reveal Q8 building, Light/Dark blueprint modes, and Non-Interactive PC/iPad/Phone Visual Snapshot & Screen-Record Reel viewer + Q8 Tech disclaimer note. |
+| `2026-12-26 19:00:54` | `2026-12-26 22:00:54` | [`7aaf8e8`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/7aaf8e89d9dfd4ce503de96c6a45570057bd57d8) | **Log Folder**: Moved commit rollback log into `log/COMMIT_LOG.md`. |
 | `2026-12-26 18:58:26` | `2026-12-26 21:58:26` | [`46a498a`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/46a498a5b15e97c49615ee058ae5717942cb035c) | **Commit Log Ledger**: Added `COMMIT_LOG.md` checkpoint & rollback log (moved into `log/COMMIT_LOG.md`). |
 | `2026-12-26 16:20:10` | `2026-12-26 19:20:10` | [`6bffae6`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/6bffae63e4a474005b13bc37db293cbf3159df18) | **Restore Futuristic VR Mania Theme**: Restored glassmorphism, Active Theory purple/cyan glows, gradient buttons & cursor spotlight while keeping all new features. |
 | `2026-12-26 15:52:03` | `2026-12-26 18:52:03` | [`f1118ca`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/f1118ca8192fcb6393ada14c743be3fddd93140d) | **Live Website URL Inspector + 2-Layer Responsive Guard**: Auto-fetches real target websites mentioned in rebuild prompts + zero-overflow 390px/768px/1440px responsive engine. |
