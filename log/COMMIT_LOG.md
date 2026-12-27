@@ -5,10 +5,10 @@
 > **Rule**: Every new commit pushed to GitHub is logged at the top of this file with its exact date, time (UTC & Kuwait UTC+3), commit SHA, and summary so we can instantly roll back to any clean checkpoint without losing work or breaking the project.
 
 ## Latest Active Checkpoint
-- **Commit SHA**: `8b789ee13e5d2c139cb90191a3827faf8bbb1e6a` (`8b789ee`)
-- **Date & Time (UTC)**: `2026-12-26 19:31:58 UTC`
-- **Date & Time (Kuwait / UTC+3)**: `2026-12-26 22:31:58 AST`
-- **Status**: Clean build (`0` errors, 15 routes), Q8 Tech Labs full rebrand, real-time 3D scroll-reveal building, Light/Dark architectural blueprint modes, and Non-Interactive Visual Snapshot & Screen-Record Reel viewer (PC / iPad / Phone / All 3) with Q8 Tech approximate-preview note.
+- **Commit SHA**: `fd2c105bd94ecea2574c742691e1ee479d3adac7` (`fd2c105`)
+- **Date & Time (UTC)**: `2026-12-27 18:46:30 UTC`
+- **Date & Time (Kuwait / UTC+3)**: `2026-12-27 21:46:30 AST`
+- **Status**: Clean build (`0` errors, 15 routes, `0` console errors in live Playwright QA). Applied Luxury Dark-Tech Obsidian + Vermilion/Amber visual design system (`#060504`, `72px` architectural grid, burnt-umber glass & burnt-terracotta active cards, Horizon Glow dividers, `Michroma` + `Inter` + `JetBrains Mono`), sticky minimalist top navbar, interactive 3D R3F + Drei Obsidian Core Sculpture (`ObsidianCore3D.tsx` + SVG fallback), and GSAP + ScrollTrigger choreography — keeping 100% of Q8 Tech Labs content & features intact.
 
 ---
 
@@ -16,6 +16,7 @@
 
 | Date & Time (UTC) | Kuwait Time (UTC+3) | Commit | Description |
 | :--- | :--- | :--- | :--- |
+| `2026-12-27 18:46:30` | `2026-12-27 21:46:30` | [`fd2c105`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/fd2c105bd94ecea2574c742691e1ee479d3adac7) | **Obsidian Dark-Tech Design System + 3D R3F Core + GSAP**: Applied pitch-black obsidian `#060504` + vermilion/amber `#FF4D00`/`#FF9500` palette, `72px` hairline grid, `Michroma`/`Inter`/`JetBrains Mono` typography, sticky minimalist top navbar, 2-column split Hero with interactive 3D React Three Fiber network-and-core sculpture (`ObsidianCore3D`), GSAP ScrollTrigger reveals, burnt-terracotta interactive cards & accordion, Horizon Glow dividers, and 3-zone obsidian footer — zero content changes. |
 | `2026-12-26 19:31:58` | `2026-12-26 22:31:58` | [`8b789ee`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/8b789ee13e5d2c139cb90191a3827faf8bbb1e6a) | **Q8 Tech Labs Flagship Redesign**: Full rebrand + official Q8 Tech logo, left architectural sidebar rail, real-time Three.js 3D scroll-reveal Q8 building, Light/Dark blueprint modes, and Non-Interactive PC/iPad/Phone Visual Snapshot & Screen-Record Reel viewer + Q8 Tech disclaimer note. |
 | `2026-12-26 19:00:54` | `2026-12-26 22:00:54` | [`7aaf8e8`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/7aaf8e89d9dfd4ce503de96c6a45570057bd57d8) | **Log Folder**: Moved commit rollback log into `log/COMMIT_LOG.md`. |
 | `2026-12-26 18:58:26` | `2026-12-26 21:58:26` | [`46a498a`](https://github.com/DaliDoggui/VR-MANIA-LABS/commit/46a498a5b15e97c49615ee058ae5717942cb035c) | **Commit Log Ledger**: Added `COMMIT_LOG.md` checkpoint & rollback log (moved into `log/COMMIT_LOG.md`). |
