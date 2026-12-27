@@ -10,9 +10,87 @@ export type LlmProviderName =
   | "claude-sonnet-4"
   | "gemini-3-flash"
   | "groq-llama-3.3-70b"
+  | "mistral-free"
   | "openrouter"
+  | "cloudflare-ai"
   | "openai-gpt-4.1"
   | "none";
+
+export function parseEnvKeyList(
+  singleVar?: string,
+  multiVar?: string
+): string[] {
+  const keys: string[] = [];
+  const pushUnique = (raw?: string) => {
+    if (!raw) return;
+    for (const part of raw.split(/[\n,;]+/)) {
+      const clean = part.trim();
+      if (clean && !keys.includes(clean)) keys.push(clean);
+    }
+  };
+  pushUnique(multiVar);
+  pushUnique(singleVar);
+  return keys;
+}
+
+export function getFreeLlmPoolStatus(): {
+  activeProviders: LlmProviderName[];
+  totalConfiguredKeys: number;
+  primaryProvider: LlmProviderName;
+} {
+  const activeProviders: LlmProviderName[] = [];
+  let totalConfiguredKeys = 0;
+
+  const anthropic = parseEnvKeyList(process.env.ANTHROPIC_API_KEY);
+  if (anthropic.length) {
+    activeProviders.push("claude-sonnet-4");
+    totalConfiguredKeys += anthropic.length;
+  }
+
+  const gemini = parseEnvKeyList(process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEYS);
+  if (gemini.length) {
+    activeProviders.push("gemini-3-flash");
+    totalConfiguredKeys += gemini.length;
+  }
+
+  const groq = parseEnvKeyList(process.env.GROQ_API_KEY, process.env.GROQ_API_KEYS);
+  if (groq.length) {
+    activeProviders.push("groq-llama-3.3-70b");
+    totalConfiguredKeys += groq.length;
+  }
+
+  const mistral = parseEnvKeyList(process.env.MISTRAL_API_KEY, process.env.MISTRAL_API_KEYS);
+  if (mistral.length) {
+    activeProviders.push("mistral-free");
+    totalConfiguredKeys += mistral.length;
+  }
+
+  const openrouter = parseEnvKeyList(
+    process.env.OPENROUTER_API_KEY,
+    process.env.OPENROUTER_API_KEYS
+  );
+  if (openrouter.length) {
+    activeProviders.push("openrouter");
+    totalConfiguredKeys += openrouter.length;
+  }
+
+  if (process.env.CLOUDFLARE_ACCOUNT_ID?.trim() && process.env.CLOUDFLARE_API_TOKEN?.trim()) {
+    activeProviders.push("cloudflare-ai");
+    totalConfiguredKeys += 1;
+  }
+
+  const openai = parseEnvKeyList(process.env.OPENAI_API_KEY);
+  if (openai.length) {
+    activeProviders.push("openai-gpt-4.1");
+    totalConfiguredKeys += openai.length;
+  }
+
+  return {
+    activeProviders,
+    totalConfiguredKeys,
+    primaryProvider: activeProviders[0] ?? "none",
+  };
+}
 
 export type ProductAppType =
   | "auto"
@@ -47,12 +125,7 @@ export interface LlmSiteOutput {
 }
 
 export function detectActiveLlmProvider(): LlmProviderName {
-  if (process.env.ANTHROPIC_API_KEY?.trim()) return "claude-sonnet-4";
-  if (process.env.GEMINI_API_KEY?.trim()) return "gemini-3-flash";
-  if (process.env.OPENAI_API_KEY?.trim()) return "openai-gpt-4.1";
-  if (process.env.OPENROUTER_API_KEY?.trim()) return "openrouter";
-  if (process.env.GROQ_API_KEY?.trim()) return "groq-llama-3.3-70b";
-  return "none";
+  return getFreeLlmPoolStatus().primaryProvider;
 }
 
 export function detectProductType(
@@ -803,20 +876,53 @@ async function callAnthropic(system: string, user: string): Promise<string | nul
   }
 }
 
-async function callGemini(
+// Smart in-memory circuit breaker so rate-limited (429) or exhausted free keys are skipped in 0ms
+const slotCooldowns = new Map<string, number>();
+
+function slotKey(provider: string, apiKey: string, model: string): string {
+  const tail = apiKey.slice(-6);
+  return `${provider}:${tail}:${model}`;
+}
+
+function isSlotCoolingDown(key: string): boolean {
+  const until = slotCooldowns.get(key);
+  if (!until) return false;
+  if (Date.now() >= until) {
+    slotCooldowns.delete(key);
+    return false;
+  }
+  return true;
+}
+
+function markSlotCooldown(key: string, status: number, errText = ""): void {
+  const isDailyOrAuth =
+    status === 401 ||
+    status === 402 ||
+    status === 403 ||
+    /daily|quota|exhausted|credit|billing/i.test(errText);
+  const ttlMs = isDailyOrAuth ? 10 * 60 * 1000 : 75 * 1000;
+  slotCooldowns.set(key, Date.now() + ttlMs);
+}
+
+async function callGeminiPool(
   system: string,
   user: string,
   fastMode = false
 ): Promise<{ text: string; model: string } | null> {
-  const key = process.env.GEMINI_API_KEY?.trim();
-  if (!key) return null;
+  const keys = parseEnvKeyList(process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEYS);
+  if (keys.length === 0) return null;
 
-  // Primary = FULL Flagship Gemini 3 Flash with real LOW design reasoning & 24K output tokens!
-  // Fallbacks = Gemini 3.5 Flash & Gemini 3.5 Flash-Lite
-  const attempts: { model: string; thinkingLevel: "LOW" | "MINIMAL"; timeoutMs: number }[] = fastMode
+  // Real Google AI Studio Free-Tier model cascade:
+  // Primary = Gemini 3 Flash Preview (LOW reasoning) -> Fallback = Gemini 2.5 Flash -> Gemini 2.5 Flash-Lite
+  const attempts: {
+    model: string;
+    thinkingLevel?: "LOW" | "MINIMAL";
+    timeoutMs: number;
+  }[] = fastMode
     ? [
         { model: "gemini-3-flash-preview", thinkingLevel: "MINIMAL", timeoutMs: 32000 },
-        { model: "gemini-3.5-flash-lite", thinkingLevel: "MINIMAL", timeoutMs: 28000 },
+        { model: "gemini-2.5-flash", timeoutMs: 30000 },
+        { model: "gemini-2.5-flash-lite", timeoutMs: 26000 },
       ]
     : [
         {
@@ -824,65 +930,88 @@ async function callGemini(
           thinkingLevel: "LOW",
           timeoutMs: 55000,
         },
-        { model: "gemini-3.5-flash", thinkingLevel: "MINIMAL", timeoutMs: 42000 },
-        { model: "gemini-3.5-flash-lite", thinkingLevel: "MINIMAL", timeoutMs: 34000 },
+        { model: "gemini-2.5-flash", timeoutMs: 42000 },
+        { model: "gemini-2.5-flash-lite", timeoutMs: 34000 },
       ];
 
   for (const att of attempts) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), att.timeoutMs);
+    for (const key of keys) {
+      const sKey = slotKey("gemini", key, att.model);
+      if (isSlotCoolingDown(sKey)) continue;
 
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-          att.model
-        )}:generateContent?key=${encodeURIComponent(key)}`,
-        {
-          method: "POST",
-          signal: controller.signal,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: system }] },
-            contents: [{ role: "user", parts: [{ text: user }] }],
-            generationConfig: {
-              temperature: 0.72,
-              maxOutputTokens: 24000,
-              thinkingConfig: { thinkingLevel: att.thinkingLevel },
-            },
-          }),
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), att.timeoutMs);
+
+      try {
+        const generationConfig: Record<string, unknown> = {
+          temperature: 0.72,
+          maxOutputTokens: 24000,
+        };
+        if (att.thinkingLevel && att.model.includes("gemini-3")) {
+          generationConfig.thinkingConfig = { thinkingLevel: att.thinkingLevel };
         }
-      );
-      clearTimeout(timer);
-      if (!res.ok) continue;
-      const data = await res.json();
-      const parts = data?.candidates?.[0]?.content?.parts;
-      if (Array.isArray(parts)) {
-        const combined = parts
-          .filter(
-            (p: { text?: string; thought?: boolean }) =>
-              typeof p.text === "string" && !p.thought
-          )
-          .map((p: { text: string }) => p.text)
-          .join("");
-        if (combined.trim()) return { text: combined, model: att.model };
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+            att.model
+          )}:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: "POST",
+            signal: controller.signal,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: system }] },
+              contents: [{ role: "user", parts: [{ text: user }] }],
+              generationConfig,
+            }),
+          }
+        );
+        clearTimeout(timer);
+
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => "");
+          if (res.status === 429 || res.status === 401 || res.status === 402 || res.status === 403) {
+            markSlotCooldown(sKey, res.status, errBody);
+          }
+          continue;
+        }
+
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts;
+        if (Array.isArray(parts)) {
+          const combined = parts
+            .filter(
+              (p: { text?: string; thought?: boolean }) =>
+                typeof p.text === "string" && !p.thought
+            )
+            .map((p: { text: string }) => p.text)
+            .join("");
+          if (combined.trim()) return { text: combined, model: att.model };
+        }
+      } catch {
+        clearTimeout(timer);
       }
-    } catch {
-      clearTimeout(timer);
     }
   }
   return null;
 }
 
 async function callOpenAiCompatible(params: {
+  providerTag: string;
   url: string;
   apiKey: string;
   model: string;
   system: string;
   user: string;
+  maxTokens?: number;
+  timeoutMs?: number;
   extraHeaders?: Record<string, string>;
 }): Promise<string | null> {
+  const sKey = slotKey(params.providerTag, params.apiKey, params.model);
+  if (isSlotCoolingDown(sKey)) return null;
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 50000);
+  const timer = setTimeout(() => controller.abort(), params.timeoutMs ?? 50000);
   try {
     const res = await fetch(params.url, {
       method: "POST",
@@ -895,7 +1024,7 @@ async function callOpenAiCompatible(params: {
       body: JSON.stringify({
         model: params.model,
         temperature: 0.7,
-        max_tokens: 16000,
+        max_tokens: params.maxTokens ?? 14000,
         messages: [
           { role: "system", content: params.system },
           { role: "user", content: params.user },
@@ -903,59 +1032,218 @@ async function callOpenAiCompatible(params: {
       }),
     });
     clearTimeout(timer);
-    if (!res.ok) return null;
+    if (!res.ok) {
+      const errBody = await res.text().catch(() => "");
+      if (res.status === 429 || res.status === 401 || res.status === 402 || res.status === 403) {
+        markSlotCooldown(sKey, res.status, errBody);
+      }
+      return null;
+    }
     const data = await res.json();
-    return data?.choices?.[0]?.message?.content ?? null;
+    const content = data?.choices?.[0]?.message?.content;
+    return typeof content === "string" && content.trim() ? content : null;
   } catch {
     clearTimeout(timer);
     return null;
   }
 }
 
-async function invokeActiveProvider(
-  provider: LlmProviderName,
+async function callGroqFreePool(
   system: string,
   user: string,
   fastMode = false
 ): Promise<string | null> {
-  if (provider === "claude-sonnet-4") {
-    return callAnthropic(system, user);
+  const keys = parseEnvKeyList(process.env.GROQ_API_KEY, process.env.GROQ_API_KEYS);
+  if (keys.length === 0) return null;
+
+  const custom = process.env.GROQ_MODEL?.trim();
+  const models = [
+    ...(custom ? [custom] : []),
+    "llama-3.3-70b-versatile",
+    "qwen/qwen3-32b",
+    "openai/gpt-oss-120b",
+  ];
+
+  for (const model of models) {
+    for (const apiKey of keys) {
+      const out = await callOpenAiCompatible({
+        providerTag: "groq",
+        url: "https://api.groq.com/openai/v1/chat/completions",
+        apiKey,
+        model,
+        system,
+        user,
+        maxTokens: fastMode ? 8000 : 12000,
+        timeoutMs: fastMode ? 30000 : 45000,
+      });
+      if (out) return out;
+    }
   }
-  if (provider === "gemini-3-flash") {
-    const res = await callGemini(system, user, fastMode);
-    return res?.text ?? null;
+  return null;
+}
+
+async function callMistralFreePool(
+  system: string,
+  user: string,
+  fastMode = false
+): Promise<string | null> {
+  const keys = parseEnvKeyList(process.env.MISTRAL_API_KEY, process.env.MISTRAL_API_KEYS);
+  if (keys.length === 0) return null;
+
+  const custom = process.env.MISTRAL_MODEL?.trim();
+  const models = [
+    ...(custom ? [custom] : []),
+    "codestral-latest",
+    "mistral-large-latest",
+    "mistral-small-latest",
+  ];
+
+  for (const model of models) {
+    for (const apiKey of keys) {
+      const out = await callOpenAiCompatible({
+        providerTag: "mistral",
+        url: "https://api.mistral.ai/v1/chat/completions",
+        apiKey,
+        model,
+        system,
+        user,
+        maxTokens: fastMode ? 8000 : 14000,
+        timeoutMs: fastMode ? 32000 : 48000,
+      });
+      if (out) return out;
+    }
   }
-  if (provider === "openai-gpt-4.1") {
-    return callOpenAiCompatible({
+  return null;
+}
+
+async function callOpenRouterFreePool(
+  system: string,
+  user: string,
+  fastMode = false
+): Promise<string | null> {
+  const keys = parseEnvKeyList(
+    process.env.OPENROUTER_API_KEY,
+    process.env.OPENROUTER_API_KEYS
+  );
+  if (keys.length === 0) return null;
+
+  // Defaults strictly to $0 `:free` models unless user explicitly sets OPENROUTER_MODEL
+  const custom = process.env.OPENROUTER_MODEL?.trim();
+  const models = [
+    ...(custom ? [custom] : []),
+    "openrouter/free",
+    "qwen/qwen3-coder:free",
+    "deepseek/deepseek-r1-0528:free",
+    "meta-llama/llama-3.3-70b-instruct:free",
+  ];
+
+  for (const model of models) {
+    for (const apiKey of keys) {
+      const out = await callOpenAiCompatible({
+        providerTag: "openrouter",
+        url: "https://openrouter.ai/api/v1/chat/completions",
+        apiKey,
+        model,
+        system,
+        user,
+        maxTokens: fastMode ? 8000 : 12000,
+        timeoutMs: fastMode ? 35000 : 50000,
+        extraHeaders: {
+          "HTTP-Referer": "https://q8techstore.com",
+          "X-Title": "Q8 Tech Labs AI Studio",
+        },
+      });
+      if (out) return out;
+    }
+  }
+  return null;
+}
+
+async function callCloudflareFreePool(
+  system: string,
+  user: string,
+  fastMode = false
+): Promise<string | null> {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  if (!accountId || !token) return null;
+
+  const custom = process.env.CLOUDFLARE_AI_MODEL?.trim();
+  const models = [
+    ...(custom ? [custom] : []),
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "@cf/qwen/qwen2.5-coder-32b-instruct",
+  ];
+
+  for (const model of models) {
+    const out = await callOpenAiCompatible({
+      providerTag: "cloudflare",
+      url: `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(
+        accountId
+      )}/ai/v1/chat/completions`,
+      apiKey: token,
+      model,
+      system,
+      user,
+      maxTokens: fastMode ? 6000 : 10000,
+      timeoutMs: 45000,
+    });
+    if (out) return out;
+  }
+  return null;
+}
+
+/**
+ * Multi-Provider Free Cloud Failover Router ($0/month):
+ * Automatically cascades across Gemini Free -> Groq Free -> Mistral Free -> OpenRouter :free -> Cloudflare Workers AI
+ * (plus optional Anthropic/OpenAI keys if explicitly provided).
+ * If any provider hits HTTP 429 / quota limit, the circuit breaker cools it down and silently fails over in <1s.
+ */
+async function invokeWithFreeFailover(
+  system: string,
+  user: string,
+  fastMode = false
+): Promise<{ text: string; provider: LlmProviderName } | null> {
+  // 1. Optional Claude Sonnet 4 (only if user explicitly added ANTHROPIC_API_KEY)
+  if (process.env.ANTHROPIC_API_KEY?.trim()) {
+    const text = await callAnthropic(system, user);
+    if (text) return { text, provider: "claude-sonnet-4" };
+  }
+
+  // 2. Google AI Studio Free Pool (Gemini 3 Flash -> Gemini 2.5 Flash -> 2.5 Flash-Lite, multi-key rotation)
+  const gem = await callGeminiPool(system, user, fastMode);
+  if (gem?.text) return { text: gem.text, provider: "gemini-3-flash" };
+
+  // 3. Groq Free Tier Pool (Llama 3.3 70B -> Qwen3 32B -> GPT-OSS-120B, ultra-fast)
+  const groq = await callGroqFreePool(system, user, fastMode);
+  if (groq) return { text: groq, provider: "groq-llama-3.3-70b" };
+
+  // 4. Mistral Studio Free Tier Pool (Codestral -> Mistral Large -> Mistral Small)
+  const mistral = await callMistralFreePool(system, user, fastMode);
+  if (mistral) return { text: mistral, provider: "mistral-free" };
+
+  // 5. OpenRouter $0 :free Auto-Pool (openrouter/free -> Qwen3 Coder :free -> DeepSeek :free -> Llama :free)
+  const orFree = await callOpenRouterFreePool(system, user, fastMode);
+  if (orFree) return { text: orFree, provider: "openrouter" };
+
+  // 6. Cloudflare Workers AI Free Tier (10,000 free neurons/day)
+  const cf = await callCloudflareFreePool(system, user, fastMode);
+  if (cf) return { text: cf, provider: "cloudflare-ai" };
+
+  // 7. Optional OpenAI fallback (only if user explicitly added OPENAI_API_KEY)
+  if (process.env.OPENAI_API_KEY?.trim()) {
+    const oai = await callOpenAiCompatible({
+      providerTag: "openai",
       url: "https://api.openai.com/v1/chat/completions",
-      apiKey: process.env.OPENAI_API_KEY!.trim(),
+      apiKey: process.env.OPENAI_API_KEY.trim(),
       model: process.env.OPENAI_MODEL?.trim() || "gpt-4.1",
       system,
       user,
+      maxTokens: 16000,
     });
+    if (oai) return { text: oai, provider: "openai-gpt-4.1" };
   }
-  if (provider === "openrouter") {
-    return callOpenAiCompatible({
-      url: "https://openrouter.ai/api/v1/chat/completions",
-      apiKey: process.env.OPENROUTER_API_KEY!.trim(),
-      model: process.env.OPENROUTER_MODEL?.trim() || "anthropic/claude-sonnet-4",
-      system,
-      user,
-      extraHeaders: {
-        "HTTP-Referer": "https://q8techstore.com",
-        "X-Title": "Q8 Tech Labs AI Builder",
-      },
-    });
-  }
-  if (provider === "groq-llama-3.3-70b") {
-    return callOpenAiCompatible({
-      url: "https://api.groq.com/openai/v1/chat/completions",
-      apiKey: process.env.GROQ_API_KEY!.trim(),
-      model: "llama-3.3-70b-versatile",
-      system,
-      user,
-    });
-  }
+
   return null;
 }
 
@@ -970,8 +1258,8 @@ export async function generateSiteWithRealLlm(params: {
   references: OnlineInspirationRef[];
   chatHistory?: { role: "user" | "assistant"; content: string }[];
 }): Promise<LlmSiteOutput | null> {
-  const provider = detectActiveLlmProvider();
-  if (provider === "none") return null;
+  const poolStatus = getFreeLlmPoolStatus();
+  if (poolStatus.primaryProvider === "none") return null;
 
   const resolvedType = detectProductType(
     params.originalUserPrompt || params.prompt,
@@ -988,21 +1276,22 @@ export async function generateSiteWithRealLlm(params: {
     chatHistory: params.chatHistory,
   });
 
-  const raw = await invokeActiveProvider(provider, system, user, false);
-  if (!raw) return null;
+  const result = await invokeWithFreeFailover(system, user, false);
+  if (!result) return null;
+  const { text: raw, provider } = result;
   const parsed = parseMetaAndHtml(raw);
   if (!parsed || !parsed.html) return null;
 
-  // SELF-HEALING VERIFICATION LOOP (across ALL providers: verify JS syntax & onclick bindings before shipping!)
+  // SELF-HEALING VERIFICATION LOOP (uses full free failover pool if primary just hit a cap!)
   let finalHtml = parsed.html;
   let selfHealed = false;
   const audit = auditGeneratedHtmlJs(finalHtml);
   if (!audit.ok) {
     const repairSystem = `You are a Principal Frontend Debugger. Fix ALL JavaScript SyntaxErrors and missing onclick functions in the HTML below while preserving 100% of the visual UI/UX, Lucide icons, Chart.js, Leaflet maps, [data-vrm-3d] containers, and {{IMG_*}} / data-img-query attributes. Return ONLY the repaired <HTML><!DOCTYPE html>...</HTML>.`;
     const repairUser = `DETECTED JS BUGS TO FIX:\n- ${audit.issues.join("\n- ")}\n\nBROKEN HTML:\n${finalHtml.slice(0, 32000)}`;
-    const repairedRaw = await invokeActiveProvider(provider, repairSystem, repairUser, true);
-    if (repairedRaw) {
-      const repairedParsed = parseMetaAndHtml(repairedRaw);
+    const repaired = await invokeWithFreeFailover(repairSystem, repairUser, true);
+    if (repaired?.text) {
+      const repairedParsed = parseMetaAndHtml(repaired.text);
       if (repairedParsed?.html) {
         const reAudit = auditGeneratedHtmlJs(repairedParsed.html);
         if (reAudit.ok || reAudit.issues.length < audit.issues.length) {

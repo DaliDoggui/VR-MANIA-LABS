@@ -11,6 +11,7 @@ import {
 import {
   detectActiveLlmProvider,
   generateSiteWithRealLlm,
+  getFreeLlmPoolStatus,
   injectInspectOnlyShield,
   type ProductAppType,
 } from "@/lib/llm-coder";
@@ -37,11 +38,15 @@ const ipBuckets = new Map<string, { count: number; resetAt: number }>();
 const MAX_REQUESTS_PER_HOUR = 45;
 
 export async function GET() {
-  const provider = detectActiveLlmProvider();
+  const pool = getFreeLlmPoolStatus();
+  const provider = pool.primaryProvider;
   return NextResponse.json(
     {
       connected: provider !== "none",
-      provider: provider === "none" ? "vrmania-smart-compiler" : provider,
+      provider: provider === "none" ? "q8tech-smart-compiler" : provider,
+      failoverPool: pool.activeProviders,
+      configuredKeys: pool.totalConfiguredKeys,
+      mode: "free-cloud-failover-pool",
     },
     { headers: { "Cache-Control": "no-store, max-age=0" } }
   );
