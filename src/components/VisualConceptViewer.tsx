@@ -239,7 +239,7 @@ export function VisualConceptViewer({
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-semibold transition cursor-pointer ${
               viewMode === "reel"
-                ? "bg-[#F46B84] text-[#0B101B]"
+                ? "bg-gradient-to-r from-[#FF4D00] to-[#FF9500] text-white"
                 : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
             }`}
           >
@@ -251,7 +251,7 @@ export function VisualConceptViewer({
             onClick={() => setViewMode("snapshots")}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-semibold transition cursor-pointer ${
               viewMode === "snapshots"
-                ? "bg-[#F46B84] text-[#0B101B]"
+                ? "bg-gradient-to-r from-[#FF4D00] to-[#FF9500] text-white"
                 : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
             }`}
           >
@@ -279,7 +279,7 @@ export function VisualConceptViewer({
                 onClick={() => onDeviceChange(d.id)}
                 className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold transition cursor-pointer ${
                   active
-                    ? "bg-[#5DB4F5] text-[#0B101B]"
+                    ? "bg-[#FF9500] text-[#060504]"
                     : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
                 }`}
                 title={d.label}
@@ -301,19 +301,19 @@ export function VisualConceptViewer({
         {/* PC MONITOR FRAME (1440×900) */}
         {device === "pc" && (
           <div className="w-full max-w-[980px] flex flex-col items-center">
-            <div className="w-full aspect-[16/10] rounded-2xl border-[3px] border-slate-700/80 bg-[#0B101B] overflow-hidden shadow-2xl flex flex-col">
-              <div className="h-7 bg-[#121A2B] border-b border-white/10 px-3 flex items-center justify-between font-mono-tech text-[10px] text-slate-400 shrink-0">
+            <div className="w-full aspect-[16/10] rounded-2xl border-[3px] border-[#FF9146]/25 bg-[#0A0705] overflow-hidden shadow-2xl flex flex-col">
+              <div className="h-7 bg-[#140D09] border-b border-white/10 px-3 flex items-center justify-between font-mono-tech text-[10px] text-white/55 shrink-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#F46B84]" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF4D00]" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF9500]/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#F0BC88]/80" />
                 </div>
                 <span className="truncate">
                   {brandName} · PC DESKTOP (1440×900) · v{version}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[#F46B84]">
+                <span className="inline-flex items-center gap-1 text-[#FF9500]">
                   {viewMode === "reel" && isPlaying && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#F46B84] animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF4D00] animate-pulse" />
                   )}
                   {viewMode === "reel" ? "REC REEL" : "SNAPSHOT"}
                 </span>
@@ -330,17 +330,17 @@ export function VisualConceptViewer({
               </div>
             </div>
             {/* Subtle monitor stand */}
-            <div className="h-3 w-28 bg-slate-700/70 rounded-b-md" />
-            <div className="h-1.5 w-44 bg-slate-600/60 rounded-full" />
+            <div className="h-3 w-28 bg-[#2A1910] rounded-b-md" />
+            <div className="h-1.5 w-44 bg-[#3D2416] rounded-full" />
           </div>
         )}
 
         {/* iPAD PRO TABLET FRAME (768×1024) */}
         {device === "ipad" && (
-          <div className="h-full max-h-[540px] aspect-[768/1024] rounded-[26px] border-[7px] border-slate-700 bg-[#0B101B] overflow-hidden shadow-2xl flex flex-col">
-            <div className="h-6 bg-[#121A2B] border-b border-white/10 px-3 flex items-center justify-between font-mono-tech text-[9px] text-slate-400 shrink-0">
+          <div className="h-full max-h-[540px] aspect-[768/1024] rounded-[26px] border-[7px] border-[#2C1A10] bg-[#0A0705] overflow-hidden shadow-2xl flex flex-col">
+            <div className="h-6 bg-[#140D09] border-b border-white/10 px-3 flex items-center justify-between font-mono-tech text-[9px] text-white/55 shrink-0">
               <span>iPad Pro · 768×1024</span>
-              <span className="text-[#5DB4F5]">VISUAL PREVIEW</span>
+              <span className="text-[#FF9500]">VISUAL PREVIEW</span>
             </div>
             <div className="flex-1 min-h-0">
               <LockedScaledViewport
@@ -436,7 +436,7 @@ export function VisualConceptViewer({
             <button
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#F46B84] text-[#0B101B] hover:brightness-110 transition cursor-pointer shrink-0"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-r from-[#FF4D00] to-[#FF9500] text-white hover:brightness-110 transition cursor-pointer shrink-0"
               aria-label={isPlaying ? "Pause screen recording" : "Play screen recording"}
             >
               {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -463,7 +463,7 @@ export function VisualConceptViewer({
                 setReelPct(Number(e.target.value) / 1000);
               }}
               aria-label="Screen record playback timeline"
-              className="flex-1 accent-[#F46B84] cursor-pointer"
+              className="flex-1 accent-[#FF4D00] cursor-pointer"
             />
 
             <span className="font-mono-tech text-[11px] text-[var(--fg-secondary)] shrink-0">
@@ -479,7 +479,7 @@ export function VisualConceptViewer({
                 onClick={() => setActiveShotIdx(idx)}
                 className={`rounded-lg border px-3 py-1.5 font-mono-tech text-[11px] font-semibold transition cursor-pointer ${
                   activeShotIdx === idx
-                    ? "border-[#F46B84] bg-[#F46B84]/15 text-[var(--fg-primary)]"
+                    ? "border-[#FF9500] bg-[#FF4D00]/20 text-[var(--fg-primary)]"
                     : "border-[var(--border-hairline)] bg-[var(--bg-void)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
                 }`}
               >
@@ -493,7 +493,7 @@ export function VisualConceptViewer({
       {/* MANDATORY BOSS NOTE DIRECTLY UNDER RESULT (Approximate Preview · Soura Ta9ribeya · Q8 Tech Dev Team!) */}
       <div className="border-t border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3 shrink-0">
         <div className="flex items-start gap-2.5 max-w-4xl mx-auto">
-          <Info className="w-4 h-4 text-[#F46B84] mt-0.5 shrink-0" />
+          <Info className="w-4 h-4 text-[#FF9500] mt-0.5 shrink-0" />
           <p className="text-[11.5px] sm:text-xs leading-relaxed text-[var(--fg-secondary)]">
             {isAr ? (
               <>

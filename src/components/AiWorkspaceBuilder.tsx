@@ -437,7 +437,7 @@ export function AiWorkspaceBuilder() {
       ];
 
   return (
-    <div className="mx-auto max-w-[1600px] px-3 sm:px-5 pb-6 pt-3 lg:pt-16">
+    <div className="mx-auto max-w-[1600px] px-3 sm:px-5 pb-6 pt-4">
       {/* Top IDE Workspace Bar */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-[#0D101B]/95 px-3.5 py-2.5 backdrop-blur-md">
         {/* Project & Version Time-Travel */}

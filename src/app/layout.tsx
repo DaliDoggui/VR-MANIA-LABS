@@ -1,25 +1,25 @@
 import type { Metadata, Viewport } from "next";
 import {
   IBM_Plex_Sans_Arabic,
+  Inter,
   JetBrains_Mono,
-  Plus_Jakarta_Sans,
-  Syne,
+  Michroma,
 } from "next/font/google";
 import "./globals.css";
 import { PlatformProvider } from "@/lib/platform-store";
 import { Navbar } from "@/components/Navbar";
 
-const syne = Syne({
+const michroma = Michroma({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-syne",
+  weight: ["400"],
+  variable: "--font-michroma",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b101b",
+  themeColor: "#060504",
   width: "device-width",
   initialScale: 1,
 };
@@ -62,13 +62,14 @@ export default function RootLayout({
       lang="en"
       dir="ltr"
       data-theme="dark"
-      className={`${syne.variable} ${jakarta.variable} ${jetbrainsMono.variable} ${ibmArabic.variable}`}
+      className={`${michroma.variable} ${inter.variable} ${jetbrainsMono.variable} ${ibmArabic.variable}`}
       suppressHydrationWarning
     >
-      <body className="q8-blueprint relative min-h-screen antialiased selection:bg-[#f46b84]/30 selection:text-white">
+      <body className="obs-canvas relative min-h-screen antialiased selection:bg-[#FF4D00]/30 selection:text-[#F0BC88]">
+        <div className="obs-grid-overlay" aria-hidden="true" />
         <PlatformProvider>
           <Navbar />
-          <main className="relative min-h-screen lg:ps-[116px]">{children}</main>
+          <main className="relative z-10 min-h-screen">{children}</main>
         </PlatformProvider>
       </body>
     </html>
