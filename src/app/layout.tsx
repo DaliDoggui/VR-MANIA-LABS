@@ -8,6 +8,7 @@ import {
 import "./globals.css";
 import { PlatformProvider } from "@/lib/platform-store";
 import { Navbar } from "@/components/Navbar";
+import { AmbientBackdrop } from "@/components/AmbientBackdrop";
 
 const michroma = Michroma({
   subsets: ["latin"],
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060504",
+  themeColor: "#05070E",
   width: "device-width",
   initialScale: 1,
 };
@@ -65,7 +66,8 @@ export default function RootLayout({
       className={`${michroma.variable} ${inter.variable} ${jetbrainsMono.variable} ${ibmArabic.variable}`}
       suppressHydrationWarning
     >
-      <body className="obs-canvas relative min-h-screen antialiased selection:bg-[#FF4D00]/30 selection:text-[#F0BC88]">
+      <body className="obs-canvas relative min-h-screen antialiased selection:bg-[#751FFF]/35 selection:text-[#00E5FF]">
+        <AmbientBackdrop />
         <div className="obs-grid-overlay" aria-hidden="true" />
         <PlatformProvider>
           <Navbar />

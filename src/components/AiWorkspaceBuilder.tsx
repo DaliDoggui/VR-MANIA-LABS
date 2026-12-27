@@ -526,15 +526,15 @@ export function AiWorkspaceBuilder() {
   return (
     <div className="mx-auto max-w-[1600px] px-3 sm:px-5 pb-6 pt-4">
       {/* Top Private Concept Studio Bar */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#FF9146]/20 bg-[#0D0806]/95 px-3.5 py-2.5 backdrop-blur-md">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#638AFF]/20 bg-[#0B1021]/95 px-3.5 py-2.5 backdrop-blur-md">
         {/* Project & Version Time-Travel */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-2">
             <span
               className="h-3 w-3 rounded-full shadow-[0_0_10px_currentColor]"
               style={{
-                backgroundColor: activeBuild?.spec.primaryColor || "#FF9500",
-                color: activeBuild?.spec.primaryColor || "#FF9500",
+                backgroundColor: activeBuild?.spec.primaryColor || "#00E5FF",
+                color: activeBuild?.spec.primaryColor || "#00E5FF",
               }}
             />
             <span className="text-sm font-bold text-white">
@@ -553,7 +553,7 @@ export function AiWorkspaceBuilder() {
                   onClick={() => setActiveVersionIdx(idx)}
                   className={`rounded-md px-2 py-0.5 transition cursor-pointer ${
                     idx === activeVersionIdx
-                      ? "bg-[#FF4D00] text-white font-bold"
+                      ? "bg-[#2563EB] text-white font-bold"
                       : "text-white/55 hover:text-white"
                   }`}
                 >
@@ -571,7 +571,7 @@ export function AiWorkspaceBuilder() {
               setActiveVersionIdx(-1);
               setInput("");
             }}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-white/75 hover:border-[#FF9500]/60 hover:text-white transition cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-white/75 hover:border-[#00E5FF]/60 hover:text-white transition cursor-pointer"
           >
             <Plus className="w-3 h-3" />
             <span>{isAr ? "مشروع جديد" : "New"}</span>
@@ -580,7 +580,7 @@ export function AiWorkspaceBuilder() {
 
         {/* Center Visual Preview Label */}
         <div className="hidden md:inline-flex items-center gap-2 rounded-lg border border-white/10 bg-black/40 px-3.5 py-1.5 text-xs font-semibold text-white">
-          <Monitor className="w-3.5 h-3.5 text-[#FF9500]" />
+          <Monitor className="w-3.5 h-3.5 text-[#00E5FF]" />
           <span>{isAr ? "معاينة بصرية (لقطات وفيديو)" : "Visual Snapshots & Screen Reel"}</span>
         </div>
 
@@ -591,7 +591,7 @@ export function AiWorkspaceBuilder() {
               <div className="font-mono-tech text-[10px] text-white/45">
                 {isAr ? "التكلفة التقديرية" : "EST. PRODUCTION"}
               </div>
-              <div className="text-xs font-bold text-[#F0BC88] font-mono-tech">
+              <div className="text-xs font-bold text-[#93C5FD] font-mono-tech">
                 {formatMoney(activePricing.totalSetup, currency)} · ~
                 {activePricing.estimatedWeeks}w
               </div>
@@ -605,9 +605,9 @@ export function AiWorkspaceBuilder() {
             className="obs-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs disabled:opacity-40 cursor-pointer"
           >
             {openingRoom ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FF9500]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00E5FF]" />
             ) : (
-              <DoorOpen className="w-3.5 h-3.5 text-[#FF9500]" />
+              <DoorOpen className="w-3.5 h-3.5 text-[#00E5FF]" />
             )}
             <span>
               {isAr ? "افتح غرفة المشروع الخاصة" : "Open Private Project Room"}
@@ -632,11 +632,11 @@ export function AiWorkspaceBuilder() {
       {/* Main Split-Screen Workspace */}
       <div className="grid gap-3 lg:grid-cols-12 lg:h-[calc(100vh-158px)] lg:min-h-[640px]">
         {/* LEFT PANE: Private Concept Brief Studio */}
-        <div className="lg:col-span-4 flex flex-col rounded-2xl border border-[#FF9146]/20 bg-[#0B0705]/95 overflow-hidden">
+        <div className="lg:col-span-4 flex flex-col rounded-2xl border border-[#638AFF]/20 bg-[#090D1A]/95 overflow-hidden">
           {/* Studio Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#140B07]">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#10172E]">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#FF4D00] to-[#FF9500] text-white">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#2563EB] to-[#00E5FF] text-white">
                 <Terminal className="w-3.5 h-3.5" />
               </span>
               <div>
@@ -645,11 +645,11 @@ export function AiWorkspaceBuilder() {
                 </div>
                 <div className="text-[10px] font-mono-tech">
                   {llmStatus.connected ? (
-                    <span className="text-[#F0BC88]">
+                    <span className="text-[#93C5FD]">
                       ● STUDIO ENGINE READY · KUWAIT
                     </span>
                   ) : llmStatus.checked ? (
-                    <span className="text-[#FF9500]">
+                    <span className="text-[#00E5FF]">
                       ● CONCEPT ENGINE READY
                     </span>
                   ) : (
@@ -662,10 +662,10 @@ export function AiWorkspaceBuilder() {
             <button
               type="button"
               onClick={() => setShowImport((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-white/75 hover:border-[#FF9500]/60 hover:text-white transition cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-white/75 hover:border-[#00E5FF]/60 hover:text-white transition cursor-pointer"
               title="Import Brand DNA from Website URL or Figma Link"
             >
-              <Globe className="w-3 h-3 text-[#FF9500]" />
+              <Globe className="w-3 h-3 text-[#00E5FF]" />
               <span>{isAr ? "استيراد" : "Import DNA"}</span>
             </button>
           </div>
@@ -740,8 +740,8 @@ export function AiWorkspaceBuilder() {
           >
             {messages.length === 0 && !isBuilding && (
               <div className="space-y-3 py-3">
-                <div className="rounded-2xl border border-[#FF9500]/20 bg-[#160B06]/80 p-4 text-center">
-                  <Sparkles className="w-5 h-5 text-[#FF9500] mx-auto mb-2" />
+                <div className="rounded-2xl border border-[#00E5FF]/20 bg-[#121933]/80 p-4 text-center">
+                  <Sparkles className="w-5 h-5 text-[#00E5FF] mx-auto mb-2" />
                   <h3 className="text-sm font-bold text-white">
                     {isAr
                       ? "كل مشروع استثنائي يبدأ برؤية واضحة"
@@ -765,7 +765,7 @@ export function AiWorkspaceBuilder() {
                           overrideType: idea.type,
                         });
                       }}
-                      className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-start hover:border-[#FF9500]/55 hover:bg-[#FF4D00]/8 transition cursor-pointer"
+                      className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-start hover:border-[#00E5FF]/55 hover:bg-[#2563EB]/8 transition cursor-pointer"
                     >
                       <div className="text-xs font-semibold text-white">
                         {idea.label[locale]}
@@ -789,13 +789,13 @@ export function AiWorkspaceBuilder() {
                 <div
                   className={`max-w-[94%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line ${
                     msg.role === "user"
-                      ? "bg-gradient-to-r from-[#FF4D00] to-[#FF9500] text-white"
-                      : "border border-white/10 bg-[#150C08] text-white/85"
+                      ? "bg-gradient-to-r from-[#2563EB] to-[#00E5FF] text-white"
+                      : "border border-white/10 bg-[#111830] text-white/85"
                   }`}
                 >
                   {msg.role === "assistant" && msg.version && (
                     <div className="mb-2 flex items-center justify-between gap-2 pb-1.5 border-b border-white/10 font-mono-tech text-[10px]">
-                      <span className="text-[#FF9500] font-bold">
+                      <span className="text-[#00E5FF] font-bold">
                         CONCEPT v{msg.version} READY
                       </span>
                       {msg.generationMs && (
@@ -808,8 +808,8 @@ export function AiWorkspaceBuilder() {
 
                   {/* Stage-1 Refined Creative Brief (Collapsible) */}
                   {msg.promptEnhancement?.wasEnhanced && (
-                    <details className="mt-2.5 rounded-xl border border-[#FF9500]/25 bg-[#FF4D00]/[0.06] px-2.5 py-2 text-[11px]">
-                      <summary className="cursor-pointer font-mono-tech text-[10px] font-semibold text-[#F0BC88] flex items-center justify-between gap-2 list-none">
+                    <details className="mt-2.5 rounded-xl border border-[#00E5FF]/25 bg-[#2563EB]/[0.06] px-2.5 py-2 text-[11px]">
+                      <summary className="cursor-pointer font-mono-tech text-[10px] font-semibold text-[#93C5FD] flex items-center justify-between gap-2 list-none">
                         <span>
                           ✦ {isAr ? "تفاصيل الموجز الإبداعي" : "Refined Creative Brief"}
                         </span>
@@ -823,7 +823,7 @@ export function AiWorkspaceBuilder() {
                             {msg.promptEnhancement.keyUpgrades.map((u, idx) => (
                               <span
                                 key={idx}
-                                className="rounded-full bg-[#FF4D00]/20 border border-[#FF9500]/40 px-2 py-0.5 text-[9.5px] text-[#F0BC88]"
+                                className="rounded-full bg-[#2563EB]/20 border border-[#00E5FF]/40 px-2 py-0.5 text-[9.5px] text-[#93C5FD]"
                               >
                                 + {u}
                               </span>
@@ -846,8 +846,8 @@ export function AiWorkspaceBuilder() {
                           className="flex items-center justify-between gap-2 rounded-lg bg-black/35 px-2.5 py-1.5 font-mono-tech text-[10px]"
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <CheckCircle2 className="w-3 h-3 text-[#FF9500] shrink-0" />
-                            <span className="rounded px-1 text-[9px] font-bold bg-[#FF4D00]/20 text-[#F0BC88]">
+                            <CheckCircle2 className="w-3 h-3 text-[#00E5FF] shrink-0" />
+                            <span className="rounded px-1 text-[9px] font-bold bg-[#2563EB]/20 text-[#93C5FD]">
                               {step.action}
                             </span>
                             <span className="text-white/80 truncate">
@@ -867,8 +867,8 @@ export function AiWorkspaceBuilder() {
 
             {/* Live Progress Indicator */}
             {isBuilding && (
-              <div className="rounded-2xl border border-[#FF9500]/30 bg-[#150B06] p-3 space-y-2">
-                <div className="flex items-center gap-2 font-mono-tech text-[11px] text-[#FF9500]">
+              <div className="rounded-2xl border border-[#00E5FF]/30 bg-[#111830] p-3 space-y-2">
+                <div className="flex items-center gap-2 font-mono-tech text-[11px] text-[#00E5FF]">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   <span>{isAr ? "جاري إعداد التصور البصري..." : "COMPOSING VISUAL CONCEPT..."}</span>
                 </div>
@@ -878,16 +878,16 @@ export function AiWorkspaceBuilder() {
                       key={st}
                       className={`flex items-center gap-2 text-[11px] ${
                         idx < liveStage
-                          ? "text-[#F0BC88]"
+                          ? "text-[#93C5FD]"
                           : idx === liveStage
                           ? "text-white font-semibold"
                           : "text-white/40"
                       }`}
                     >
                       {idx < liveStage ? (
-                        <CheckCircle2 className="w-3 h-3 shrink-0 text-[#FF9500]" />
+                        <CheckCircle2 className="w-3 h-3 shrink-0 text-[#00E5FF]" />
                       ) : idx === liveStage ? (
-                        <Loader2 className="w-3 h-3 animate-spin shrink-0 text-[#FF9500]" />
+                        <Loader2 className="w-3 h-3 animate-spin shrink-0 text-[#00E5FF]" />
                       ) : (
                         <span className="h-1.5 w-1.5 rounded-full bg-white/25 ms-1" />
                       )}
@@ -901,14 +901,14 @@ export function AiWorkspaceBuilder() {
 
           {/* Quick Follow-Up Edit Chips */}
           {activeBuild && !isBuilding && (
-            <div className="px-3 py-2 border-t border-white/10 bg-[#0E0806]">
+            <div className="px-3 py-2 border-t border-white/10 bg-[#0B1021]">
               <div className="flex flex-wrap items-center gap-1.5">
                 {FOLLOWUP_CHIPS.map((chip) => (
                   <button
                     key={chip.label.en}
                     type="button"
                     onClick={() => void sendPrompt(chip.prompt)}
-                    className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[10px] font-medium text-white/75 hover:border-[#FF9500]/60 hover:text-white transition cursor-pointer"
+                    className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[10px] font-medium text-white/75 hover:border-[#00E5FF]/60 hover:text-white transition cursor-pointer"
                   >
                     {chip.label[locale]}
                   </button>
@@ -918,10 +918,10 @@ export function AiWorkspaceBuilder() {
           )}
 
           {/* Composer Footer with 4 Creative Directions + Product Type Selector */}
-          <div className="p-3 border-t border-white/10 bg-[#120A07] space-y-2.5">
+          <div className="p-3 border-t border-white/10 bg-[#0F152B] space-y-2.5">
             {/* Creative Direction Selector */}
             <div className="space-y-1">
-              <div className="font-mono-tech text-[9.5px] uppercase tracking-[0.16em] text-[#FF9500]">
+              <div className="font-mono-tech text-[9.5px] uppercase tracking-[0.16em] text-[#00E5FF]">
                 {isAr ? "التوجه الإبداعي" : "CREATIVE DIRECTION"}
               </div>
               <div className="grid grid-cols-2 gap-1">
@@ -932,7 +932,7 @@ export function AiWorkspaceBuilder() {
                     onClick={() => setCreativeDirection(dir.id)}
                     className={`rounded-lg border px-2 py-1 text-[10px] font-medium text-start truncate transition cursor-pointer ${
                       creativeDirection === dir.id
-                        ? "border-[#FF9500] bg-[#FF4D00]/20 text-white font-semibold"
+                        ? "border-[#00E5FF] bg-[#2563EB]/20 text-white font-semibold"
                         : "border-white/10 bg-black/35 text-white/60 hover:text-white"
                     }`}
                   >
@@ -951,7 +951,7 @@ export function AiWorkspaceBuilder() {
                     onClick={() => setProductType(pt.id)}
                     className={`rounded-md px-2 py-0.5 text-[10px] font-medium transition cursor-pointer ${
                       productType === pt.id
-                        ? "bg-[#FF4D00] text-white font-semibold"
+                        ? "bg-[#2563EB] text-white font-semibold"
                         : "bg-white/[0.05] text-white/60 hover:text-white"
                     }`}
                   >
@@ -964,7 +964,7 @@ export function AiWorkspaceBuilder() {
                 onClick={() => setAutoEnhance((v) => !v)}
                 className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono-tech text-[9.5px] transition cursor-pointer ${
                   autoEnhance
-                    ? "border-[#FF9500]/50 bg-[#FF4D00]/12 text-[#F0BC88]"
+                    ? "border-[#00E5FF]/50 bg-[#2563EB]/12 text-[#93C5FD]"
                     : "border-white/10 bg-white/[0.03] text-white/40"
                 }`}
                 title="Automatically refine project brief structure before generating concept"
@@ -973,7 +973,7 @@ export function AiWorkspaceBuilder() {
                 <span>{autoEnhance ? "Brief Refiner: ON" : "Brief Refiner: OFF"}</span>
               </button>
             </div>
-            <div className="flex items-end gap-2 rounded-xl border border-white/15 bg-black/45 p-2 focus-within:border-[#FF9500]/75 transition">
+            <div className="flex items-end gap-2 rounded-xl border border-white/15 bg-black/45 p-2 focus-within:border-[#00E5FF]/75 transition">
               <textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -999,7 +999,7 @@ export function AiWorkspaceBuilder() {
                 type="button"
                 onClick={() => void sendPrompt(input)}
                 disabled={isBuilding || !input.trim()}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-[#FF4D00] to-[#FF9500] text-white shadow hover:brightness-110 disabled:opacity-40 transition cursor-pointer"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-r from-[#2563EB] to-[#00E5FF] text-white shadow hover:brightness-110 disabled:opacity-40 transition cursor-pointer"
                 aria-label="Explore My Vision"
               >
                 {isBuilding ? (
@@ -1016,20 +1016,20 @@ export function AiWorkspaceBuilder() {
         <div
           className={
             isFullscreenBrowser
-              ? "fixed inset-0 z-[100] flex flex-col bg-[#060504]"
-              : "lg:col-span-8 flex flex-col rounded-2xl border border-[#FF9146]/20 bg-[#0A0705] overflow-hidden shadow-2xl min-h-[580px]"
+              ? "fixed inset-0 z-[100] flex flex-col bg-[#05070E]"
+              : "lg:col-span-8 flex flex-col rounded-2xl border border-[#638AFF]/20 bg-[#080B16] overflow-hidden shadow-2xl min-h-[580px]"
           }
         >
           {/* Top Chrome */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-white/10 bg-[#140B07]">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-white/10 bg-[#10172E]">
             <div className="flex items-center gap-2 min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#FF4D00]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#FF9500]/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#F0BC88]/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#00E5FF]/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#93C5FD]/80" />
               </div>
               <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/40 px-3 py-1 font-mono-tech text-[11px] text-white/70 truncate max-w-[240px] sm:max-w-[360px]">
-                <Lock className="w-3 h-3 text-[#FF9500] shrink-0" />
+                <Lock className="w-3 h-3 text-[#00E5FF] shrink-0" />
                 <span className="truncate">
                   {activeBuild
                     ? `concept.q8tech.labs/${activeBuild.spec.brandName
@@ -1047,7 +1047,7 @@ export function AiWorkspaceBuilder() {
                       onClick={() => setActiveVersionIdx(idx)}
                       className={`rounded-md px-2 py-0.5 transition cursor-pointer ${
                         idx === activeVersionIdx
-                          ? "bg-[#FF4D00] text-white font-bold"
+                          ? "bg-[#2563EB] text-white font-bold"
                           : "text-white/55 hover:text-white"
                       }`}
                     >
@@ -1063,10 +1063,10 @@ export function AiWorkspaceBuilder() {
                 <button
                   type="button"
                   onClick={() => setShowDeckModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#190E09] px-2.5 py-1 text-[11px] font-semibold text-white hover:border-[#FF9500] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#151D38] px-2.5 py-1 text-[11px] font-semibold text-white hover:border-[#00E5FF] transition cursor-pointer"
                   title={isAr ? "تصدير التصميم كسلايدر PDF (16:9)" : "Open 16:9 UI Pitch-Deck Slider & Export PDF"}
                 >
-                  <Presentation className="w-3.5 h-3.5 text-[#FF9500]" />
+                  <Presentation className="w-3.5 h-3.5 text-[#00E5FF]" />
                   <span>{isAr ? "سلايدر PDF" : "UI Deck PDF"}</span>
                 </button>
               )}
@@ -1075,8 +1075,8 @@ export function AiWorkspaceBuilder() {
                 onClick={() => setIsFullscreenBrowser((v) => !v)}
                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
                   isFullscreenBrowser
-                    ? "border-[#FF9500]/70 bg-[#FF4D00]/20 text-[#F0BC88]"
-                    : "border-white/15 bg-white/[0.06] text-white hover:border-[#FF9500]/60"
+                    ? "border-[#00E5FF]/70 bg-[#2563EB]/20 text-[#93C5FD]"
+                    : "border-white/15 bg-white/[0.06] text-white hover:border-[#00E5FF]/60"
                 }`}
                 title={isFullscreenBrowser ? "Exit Fullscreen (Esc)" : "Open Fullscreen Visual Showcase"}
               >
@@ -1092,7 +1092,7 @@ export function AiWorkspaceBuilder() {
                   </>
                 )}
               </button>
-              <span className="hidden md:inline-flex items-center gap-1 rounded-md border border-[#FF9500]/35 bg-[#FF4D00]/12 px-2 py-1 font-mono-tech text-[10px] text-[#F0BC88]">
+              <span className="hidden md:inline-flex items-center gap-1 rounded-md border border-[#00E5FF]/35 bg-[#2563EB]/12 px-2 py-1 font-mono-tech text-[10px] text-[#93C5FD]">
                 <Lock className="w-3 h-3" />
                 CONCEPT PREVIEW
               </span>
@@ -1106,7 +1106,7 @@ export function AiWorkspaceBuilder() {
                 <div className="space-y-3 max-w-md">
                   {isBuilding ? (
                     <>
-                      <Loader2 className="w-8 h-8 animate-spin text-[#FF9500] mx-auto" />
+                      <Loader2 className="w-8 h-8 animate-spin text-[#00E5FF] mx-auto" />
                       <p className="text-sm font-semibold text-white">
                         {isAr
                           ? "جاري إعداد التصور البصري للكمبيوتر والآيباد والموبايل..."
@@ -1115,7 +1115,7 @@ export function AiWorkspaceBuilder() {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-8 h-8 text-[#FF9500] mx-auto" />
+                      <Sparkles className="w-8 h-8 text-[#00E5FF] mx-auto" />
                       <p className="font-display text-base uppercase text-white">
                         {isAr
                           ? "استوديو التصور الخاص · Q8 TECH LABS"

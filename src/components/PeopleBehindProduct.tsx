@@ -95,7 +95,7 @@ export function PeopleBehindProduct() {
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div className="space-y-2.5 max-w-2xl">
-          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
+          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#00E5FF]">
             06/ {isAr ? "الأشخاص خلف كل منتج" : "THE PEOPLE BEHIND THE PRODUCT"}
           </div>
           <h2 className="font-display text-2xl sm:text-4xl uppercase leading-tight text-white">
@@ -127,14 +127,14 @@ export function PeopleBehindProduct() {
               className={`text-start rounded-3xl p-6 flex flex-col justify-between gap-5 transition-all duration-300 cursor-pointer ${
                 isSelected
                   ? "obs-card-active text-white"
-                  : "obs-glass-card text-white hover:border-[#FF9500]/45"
+                  : "obs-glass-card text-white hover:border-[#00E5FF]/45"
               }`}
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span
                     className={`font-mono-tech text-[11px] tracking-[0.18em] ${
-                      isSelected ? "text-white/90" : "text-[#FF9500]"
+                      isSelected ? "text-white/90" : "text-[#00E5FF]"
                     }`}
                   >
                     {item.index}
@@ -143,7 +143,7 @@ export function PeopleBehindProduct() {
                     className={`flex h-10 w-10 items-center justify-center rounded-2xl border ${
                       isSelected
                         ? "border-white/35 bg-white/15 text-white"
-                        : "border-[#FF9500]/30 bg-[#FF4D00]/12 text-[#FF9500]"
+                        : "border-[#00E5FF]/30 bg-[#2563EB]/12 text-[#00E5FF]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -178,7 +178,7 @@ export function PeopleBehindProduct() {
                   >
                     <CheckCircle2
                       className={`h-3.5 w-3.5 mt-0.5 shrink-0 ${
-                        isSelected ? "text-white" : "text-[#FF9500]"
+                        isSelected ? "text-white" : "text-[#00E5FF]"
                       }`}
                     />
                     <span>{chk}</span>
@@ -191,9 +191,9 @@ export function PeopleBehindProduct() {
       </div>
 
       {/* Studio Perspective Quote Strip */}
-      <div className="mt-6 obs-glass-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-[#FF9500]/20">
+      <div className="mt-6 obs-glass-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-[#00E5FF]/20">
         <div className="space-y-2 max-w-3xl">
-          <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF9500]">
+          <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#00E5FF]">
             {active.index} {isAr ? active.roleAr : active.roleEn}
           </div>
           <p className="text-sm sm:text-base text-white/88 leading-relaxed">

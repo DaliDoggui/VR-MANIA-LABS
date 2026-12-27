@@ -137,12 +137,12 @@ function NetworkCoreSculpture() {
 
   return (
     <>
-      {/* Studio Procedural Lighting */}
+      {/* Studio Procedural Lighting — Obsidian + Electric Blue + Violet */}
       <Environment resolution={256}>
         <Lightformer
           form="rect"
           intensity={2.4}
-          color="#fff4e6"
+          color="#e8f4ff"
           scale={[6, 3, 1]}
           position={[0, 5, 4]}
           target={[0, 0, 0]}
@@ -150,25 +150,25 @@ function NetworkCoreSculpture() {
         <Lightformer
           form="ring"
           intensity={3.0}
-          color="#ff4d00"
+          color="#2563eb"
           scale={5}
           position={[-5, 1, 2]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={2.2}
-          color="#ff9500"
+          intensity={2.5}
+          color="#751fff"
           scale={[4, 6, 1]}
           position={[5, -1, 2]}
           target={[0, 0, 0]}
         />
       </Environment>
 
-      <ambientLight intensity={0.35} color="#ffdcc2" />
-      <directionalLight position={[4, 6, 5]} intensity={1.9} color="#ffe7d1" />
-      <pointLight position={[-4, 2, -2]} intensity={3.2} color="#ff4d00" distance={12} />
-      <pointLight position={[3, -2, 3]} intensity={2.4} color="#ff9500" distance={10} />
+      <ambientLight intensity={0.38} color="#dbeafe" />
+      <directionalLight position={[4, 6, 5]} intensity={1.9} color="#e0f2fe" />
+      <pointLight position={[-4, 2, -2]} intensity={3.2} color="#2563eb" distance={12} />
+      <pointLight position={[3, -2, 3]} intensity={2.6} color="#751fff" distance={10} />
 
       <Float speed={1.6} rotationIntensity={0.22} floatIntensity={0.38}>
         <group ref={rootRef}>
@@ -176,8 +176,8 @@ function NetworkCoreSculpture() {
           <mesh ref={outerIcoRef}>
             <icosahedronGeometry args={[0.62, 1]} />
             <meshPhysicalMaterial
-              color="#180b05"
-              emissive="#ff4400"
+              color="#0a1026"
+              emissive="#00e5ff"
               emissiveIntensity={0.65}
               metalness={0.85}
               roughness={0.18}
@@ -193,15 +193,15 @@ function NetworkCoreSculpture() {
             smoothness={4}
           >
             <meshStandardMaterial
-              color="#ff4d00"
-              emissive="#ff5500"
-              emissiveIntensity={1.1}
-              metalness={0.45}
-              roughness={0.22}
+              color="#2563eb"
+              emissive="#751fff"
+              emissiveIntensity={1.2}
+              metalness={0.5}
+              roughness={0.2}
             />
           </RoundedBox>
 
-          {/* 2. Orbiting Blades: 4 slim metallic RoundedBox panels at radius 1.08 + glowing #FF9500 LED bar */}
+          {/* 2. Orbiting Blades: 4 slim metallic RoundedBox panels at radius 1.08 + glowing #00E5FF LED bar */}
           <group ref={bladesRef}>
             {[0, 1, 2, 3].map((i) => {
               const angle = (i * Math.PI) / 2;
@@ -213,18 +213,18 @@ function NetworkCoreSculpture() {
                 >
                   <RoundedBox args={[0.46, 0.26, 0.06]} radius={0.015} smoothness={3}>
                     <meshPhysicalMaterial
-                      color="#160c07"
+                      color="#0d1326"
                       metalness={0.92}
-                      roughness={0.22}
+                      roughness={0.2}
                       clearcoat={0.9}
                     />
                   </RoundedBox>
-                  {/* Top Glowing #FF9500 LED Accent Bar */}
+                  {/* Top Glowing #00E5FF LED Accent Bar */}
                   <mesh position={[0, 0.145, 0]}>
                     <boxGeometry args={[0.38, 0.022, 0.04]} />
                     <meshStandardMaterial
-                      color="#ff9500"
-                      emissive="#ff9500"
+                      color="#00e5ff"
+                      emissive="#00e5ff"
                       emissiveIntensity={2.4}
                       toneMapped={false}
                     />
@@ -234,14 +234,14 @@ function NetworkCoreSculpture() {
             })}
           </group>
 
-          {/* 3. 14 3D Constellation Nodes (Alternating #FF9500 Octahedron Hubs & #FF4D00 Spheres) */}
+          {/* 3. 14 3D Constellation Nodes (Alternating #00E5FF Octahedron Hubs & #751FFF Spheres) */}
           {NODE_COORDS.map((pos, idx) =>
             idx % 2 === 0 ? (
               <mesh key={`node-${idx}`} position={pos}>
                 <octahedronGeometry args={[0.075, 0]} />
                 <meshStandardMaterial
-                  color="#ff9500"
-                  emissive="#ff9500"
+                  color="#00e5ff"
+                  emissive="#00e5ff"
                   emissiveIntensity={1.5}
                   metalness={0.6}
                   roughness={0.2}
@@ -251,8 +251,8 @@ function NetworkCoreSculpture() {
               <mesh key={`node-${idx}`} position={pos}>
                 <sphereGeometry args={[0.056, 16, 16]} />
                 <meshStandardMaterial
-                  color="#ff4d00"
-                  emissive="#ff4d00"
+                  color="#751fff"
+                  emissive="#8b5cf6"
                   emissiveIntensity={1.4}
                   metalness={0.5}
                   roughness={0.25}
@@ -266,7 +266,7 @@ function NetworkCoreSculpture() {
             <Line
               key={`link-${idx}`}
               points={[NODE_COORDS[a], NODE_COORDS[b]]}
-              color={idx % 2 === 0 ? "#ff7b1a" : "#ff4d00"}
+              color={idx % 2 === 0 ? "#38bdf8" : "#8b5cf6"}
               lineWidth={1}
               transparent
               opacity={0.34}
@@ -283,8 +283,8 @@ function NetworkCoreSculpture() {
             >
               <sphereGeometry args={[0.042, 12, 12]} />
               <meshStandardMaterial
-                color="#fff3df"
-                emissive="#ffaa33"
+                color="#e0f2fe"
+                emissive="#00e5ff"
                 emissiveIntensity={2.8}
                 toneMapped={false}
               />
@@ -295,8 +295,8 @@ function NetworkCoreSculpture() {
           <mesh ref={outerRingRef} rotation={[Math.PI * 0.38, 0.2, 0]}>
             <torusGeometry args={[1.92, 0.014, 16, 120]} />
             <meshStandardMaterial
-              color="#ff5500"
-              emissive="#ff5500"
+              color="#2563eb"
+              emissive="#38bdf8"
               emissiveIntensity={1.4}
               metalness={0.7}
               roughness={0.2}
@@ -306,9 +306,9 @@ function NetworkCoreSculpture() {
           <mesh ref={innerRingRef} rotation={[-Math.PI * 0.28, 0.5, 0.4]}>
             <torusGeometry args={[1.48, 0.012, 16, 100]} />
             <meshStandardMaterial
-              color="#ffaa44"
-              emissive="#ffaa44"
-              emissiveIntensity={1.2}
+              color="#a78bfa"
+              emissive="#751fff"
+              emissiveIntensity={1.3}
               metalness={0.75}
               roughness={0.2}
             />
@@ -322,7 +322,7 @@ function NetworkCoreSculpture() {
         scale={7}
         blur={2.5}
         far={4}
-        color="#ff3d00"
+        color="#2563eb"
       />
     </>
   );
@@ -338,9 +338,9 @@ function StaticSculptureFallback() {
       >
         <defs>
           <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FF9500" stopOpacity="0.9" />
-            <stop offset="55%" stopColor="#FF4D00" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#060504" stopOpacity="0" />
+            <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.9" />
+            <stop offset="55%" stopColor="#751FFF" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#05070E" stopOpacity="0" />
           </radialGradient>
         </defs>
         <circle cx="180" cy="180" r="148" fill="url(#coreGlow)" opacity="0.4" />
@@ -350,7 +350,7 @@ function StaticSculptureFallback() {
           rx="145"
           ry="58"
           fill="none"
-          stroke="#FF5500"
+          stroke="#38BDF8"
           strokeWidth="1.5"
           transform="rotate(-24 180 180)"
         />
@@ -360,14 +360,14 @@ function StaticSculptureFallback() {
           rx="116"
           ry="44"
           fill="none"
-          stroke="#FFAA44"
+          stroke="#8B5CF6"
           strokeWidth="1.2"
           transform="rotate(32 180 180)"
         />
         <polygon
           points="180,108 242,144 242,216 180,252 118,216 118,144"
-          fill="#180B05"
-          stroke="#FF4D00"
+          fill="#0B1124"
+          stroke="#00E5FF"
           strokeWidth="2"
         />
         <rect
@@ -376,8 +376,8 @@ function StaticSculptureFallback() {
           width="56"
           height="56"
           rx="10"
-          fill="#FF4D00"
-          stroke="#F0BC88"
+          fill="#2563EB"
+          stroke="#93C5FD"
           strokeWidth="1.5"
         />
         {[
@@ -388,7 +388,7 @@ function StaticSculptureFallback() {
           [180, 56],
           [180, 304],
         ].map(([cx, cy], i) => (
-          <circle key={i} cx={cx} cy={cy} r="5" fill={i % 2 === 0 ? "#FF9500" : "#FF4D00"} />
+          <circle key={i} cx={cx} cy={cy} r="5" fill={i % 2 === 0 ? "#00E5FF" : "#751FFF"} />
         ))}
       </svg>
     </div>

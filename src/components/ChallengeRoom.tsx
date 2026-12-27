@@ -232,7 +232,7 @@ export function ChallengeRoom() {
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div className="space-y-2.5 max-w-2xl">
-          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
+          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#00E5FF]">
             02/ {isAr ? "استوديو التحديات التجارية" : "THE CHALLENGE ROOM"}
           </div>
           <h2 className="font-display text-2xl sm:text-4xl uppercase leading-tight text-white">
@@ -252,7 +252,7 @@ export function ChallengeRoom() {
           className="obs-btn-secondary gap-2 px-5 py-2.5 text-xs shrink-0"
         >
           <span>{isAr ? "شاهد غرفة مشروع خاصة" : "Inspect a Private Project Room"}</span>
-          <ArrowUpRight className="h-3.5 w-3.5 text-[#FF9500]" />
+          <ArrowUpRight className="h-3.5 w-3.5 text-[#00E5FF]" />
         </Link>
       </div>
 
@@ -269,8 +269,8 @@ export function ChallengeRoom() {
                 onClick={() => setSelectedId(item.id)}
                 className={`group text-start rounded-2xl border px-4 py-3.5 transition-all duration-300 cursor-pointer flex items-center justify-between gap-3 ${
                   isSelected
-                    ? "obs-card-active border-[#FFAF5F]/65 text-white"
-                    : "obs-glass-card text-white/82 hover:border-[#FF9500]/45 hover:text-white"
+                    ? "obs-card-active border-[#93C5FD]/65 text-white"
+                    : "obs-glass-card text-white/82 hover:border-[#00E5FF]/45 hover:text-white"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -278,7 +278,7 @@ export function ChallengeRoom() {
                     className={`flex h-9 w-9 items-center justify-center rounded-xl border shrink-0 transition ${
                       isSelected
                         ? "border-white/30 bg-white/15 text-white"
-                        : "border-[#FF9500]/25 bg-[#FF4D00]/10 text-[#FF9500]"
+                        : "border-[#00E5FF]/25 bg-[#2563EB]/10 text-[#00E5FF]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -286,7 +286,7 @@ export function ChallengeRoom() {
                   <div className="min-w-0">
                     <div
                       className={`font-mono-tech text-[10px] tracking-[0.16em] ${
-                        isSelected ? "text-white/85" : "text-[#FF9500]"
+                        isSelected ? "text-white/85" : "text-[#00E5FF]"
                       }`}
                     >
                       {item.index}
@@ -299,8 +299,8 @@ export function ChallengeRoom() {
                 <span
                   className={`flex h-7 w-7 items-center justify-center rounded-full shrink-0 transition ${
                     isSelected
-                      ? "bg-white text-[#8F2804]"
-                      : "border border-white/15 text-white/50 group-hover:border-[#FF9500]/50 group-hover:text-[#FF9500]"
+                      ? "bg-white text-[#1E3A8A]"
+                      : "border border-white/15 text-white/50 group-hover:border-[#00E5FF]/50 group-hover:text-[#00E5FF]"
                   }`}
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -311,10 +311,10 @@ export function ChallengeRoom() {
         </div>
 
         {/* Right: Hand-Crafted Architectural Blueprint Panel */}
-        <div className="lg:col-span-7 obs-glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 border border-[#FF9500]/25">
+        <div className="lg:col-span-7 obs-glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 border border-[#00E5FF]/25">
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#FF9500]/35 bg-[#FF4D00]/12 px-3.5 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.16em] text-[#F0BC88]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/35 bg-[#2563EB]/12 px-3.5 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.16em] text-[#93C5FD]">
                 {active.index} {isAr ? "مخطط الحل الهندسي" : "ENGINEERED SOLUTION BLUEPRINT"}
               </span>
               <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.16em] text-white/50">
@@ -332,14 +332,14 @@ export function ChallengeRoom() {
             </div>
 
             {/* System Architecture Deliverables */}
-            <div className="rounded-2xl border border-white/10 bg-[#0A0701]/70 p-4 sm:p-5 space-y-3">
-              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF9500]">
+            <div className="rounded-2xl border border-white/10 bg-[#080B16]/70 p-4 sm:p-5 space-y-3">
+              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#00E5FF]">
                 {isAr ? "ما يبنيه فريقنا لحل هذا التحدي" : "WHAT OUR TEAM ENGINEERS TO SOLVE IT"}
               </div>
               <ul className="space-y-2.5">
                 {(isAr ? active.architectureAr : active.architectureEn).map((line) => (
                   <li key={line} className="flex items-start gap-2.5 text-sm text-white/85">
-                    <CheckCircle2 className="h-4 w-4 text-[#FF9500] mt-0.5 shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 text-[#00E5FF] mt-0.5 shrink-0" />
                     <span>{line}</span>
                   </li>
                 ))}
@@ -354,14 +354,14 @@ export function ChallengeRoom() {
                 </div>
                 <Link
                   href={active.proofHref}
-                  className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-[#F0BC88] hover:text-[#FF9500] transition"
+                  className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-[#93C5FD] hover:text-[#00E5FF] transition"
                 >
                   <span>{isAr ? active.proofProjectAr : active.proofProjectEn}</span>
                   <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
                 </Link>
               </div>
-              <div className="rounded-2xl border border-[#FF9500]/25 bg-[#FF4D00]/8 p-4">
-                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#F0BC88]">
+              <div className="rounded-2xl border border-[#00E5FF]/25 bg-[#2563EB]/8 p-4">
+                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#93C5FD]">
                   {isAr ? active.outcomeLabelAr : active.outcomeLabelEn}
                 </div>
                 <div className="mt-1 text-sm font-semibold text-white">
@@ -386,7 +386,7 @@ export function ChallengeRoom() {
               className="obs-btn-secondary gap-1.5 px-4 py-3 text-xs"
             >
               <span>{isAr ? "جرّب النظام الحي" : "Try Live Proof"}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#FF9500]" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#00E5FF]" />
             </Link>
           </div>
         </div>

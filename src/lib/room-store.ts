@@ -56,21 +56,21 @@ const ALIA_SAMPLE_HTML = `<!DOCTYPE html>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #0A0806; color: #FAF6F0; font-family: Georgia, 'Times New Roman', serif; line-height: 1.5; }
   header { display: flex; justify-content: space-between; align-items: center; padding: 28px 64px; border-bottom: 1px solid rgba(240,188,136,0.16); }
-  .logo { letter-spacing: 0.24em; font-size: 16px; text-transform: uppercase; color: #F0BC88; }
+  .logo { letter-spacing: 0.24em; font-size: 16px; text-transform: uppercase; color: #93C5FD; }
   nav { display: flex; gap: 32px; font-family: system-ui, sans-serif; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(250,246,240,0.72); }
   .hero { padding: 110px 64px 96px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center; max-width: 1320px; margin: 0 auto; }
-  .tag { font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #FF9500; margin-bottom: 20px; }
+  .tag { font-family: system-ui, sans-serif; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #00E5FF; margin-bottom: 20px; }
   h1 { font-size: 62px; line-height: 1.06; font-weight: 400; margin-bottom: 22px; }
   .sub { font-family: system-ui, sans-serif; font-size: 16px; color: rgba(250,246,240,0.72); max-width: 480px; margin-bottom: 36px; }
-  .btn { display: inline-block; padding: 15px 34px; border-radius: 999px; background: linear-gradient(95deg, #FF4D00, #FF9500); color: #fff; font-family: system-ui, sans-serif; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
-  .panel { border-radius: 28px; border: 1px solid rgba(255,149,0,0.25); background: linear-gradient(155deg, rgba(46,22,10,0.72), rgba(14,10,8,0.95)); padding: 36px; }
+  .btn { display: inline-block; padding: 15px 34px; border-radius: 999px; background: linear-gradient(95deg, #2563EB, #00E5FF); color: #fff; font-family: system-ui, sans-serif; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
+  .panel { border-radius: 28px; border: 1px solid rgba(117,31,255,0.25); background: linear-gradient(155deg, rgba(46,22,10,0.72), rgba(14,10,8,0.95)); padding: 36px; }
   .menu-row { display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-family: system-ui, sans-serif; }
   .menu-row:last-child { border-bottom: 0; }
-  .price { color: #F0BC88; font-weight: 600; }
+  .price { color: #93C5FD; font-weight: 600; }
   .section { max-width: 1320px; margin: 0 auto; padding: 72px 64px; border-top: 1px solid rgba(255,255,255,0.08); }
   .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 32px; }
   .card { padding: 28px; border-radius: 22px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); font-family: system-ui, sans-serif; }
-  .card h3 { font-family: Georgia, serif; font-size: 22px; font-weight: 400; margin-bottom: 10px; color: #F0BC88; }
+  .card h3 { font-family: Georgia, serif; font-size: 22px; font-weight: 400; margin-bottom: 10px; color: #93C5FD; }
   .card p { font-size: 14px; color: rgba(250,246,240,0.68); }
   @media (max-width: 820px) {
     header { padding: 20px 24px; }
@@ -121,8 +121,8 @@ export const SAMPLE_ALIA_ROOM: ProjectRoomRecord = {
   productType: "Hospitality Flagship & Ordering System",
   creativeDirection: "premium-sophisticated",
   stageIndex: 2,
-  primaryColor: "#FF4D00",
-  secondaryColor: "#F0BC88",
+  primaryColor: "#2563EB",
+  secondaryColor: "#93C5FD",
   estimatedKwd: 2850,
   timelineWeeks: "5 – 6 Weeks",
   features: [

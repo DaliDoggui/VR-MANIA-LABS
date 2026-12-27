@@ -157,7 +157,7 @@ export default function PrivateProjectRoomPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-24 text-center">
-        <div className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#FF9500]">
+        <div className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#00E5FF]">
           {isAr ? "جارٍ فتح غرفة المشروع الخاصة..." : "OPENING PRIVATE PROJECT ROOM..."}
         </div>
       </div>
@@ -167,7 +167,7 @@ export default function PrivateProjectRoomPage() {
   if (!room) {
     return (
       <div className="mx-auto max-w-3xl px-4 sm:px-6 py-24 text-center space-y-5">
-        <div className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#FF9500]">
+        <div className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#00E5FF]">
           PRIVATE PROJECT ROOM
         </div>
         <h1 className="font-display text-2xl sm:text-3xl uppercase text-white">
@@ -206,14 +206,14 @@ export default function PrivateProjectRoomPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/builder"
-              className="inline-flex items-center gap-1.5 text-xs text-white/65 hover:text-[#FF9500] transition"
+              className="inline-flex items-center gap-1.5 text-xs text-white/65 hover:text-[#00E5FF] transition"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>{isAr ? "العودة لاستوديو التصور" : "Back to Concept Studio"}</span>
             </Link>
             <span className="text-white/25">/</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF9500]/40 bg-[#FF4D00]/12 px-3 py-0.5 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#F0BC88]">
-              <Lock className="h-3 w-3 text-[#FF9500]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00E5FF]/40 bg-[#2563EB]/12 px-3 py-0.5 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#93C5FD]">
+              <Lock className="h-3 w-3 text-[#00E5FF]" />
               {isAr ? "غرفة مشروع خاصة" : "YOUR PRIVATE PROJECT ROOM"}
             </span>
           </div>
@@ -232,9 +232,9 @@ export default function PrivateProjectRoomPage() {
             className="obs-btn-secondary gap-2 px-5 py-3 text-xs cursor-pointer"
           >
             {copied ? (
-              <Check className="h-3.5 w-3.5 text-[#FF9500]" />
+              <Check className="h-3.5 w-3.5 text-[#00E5FF]" />
             ) : (
-              <Share2 className="h-3.5 w-3.5 text-[#FF9500]" />
+              <Share2 className="h-3.5 w-3.5 text-[#00E5FF]" />
             )}
             <span>
               {copied
@@ -264,7 +264,7 @@ export default function PrivateProjectRoomPage() {
       {/* 5-Stage Project Lifecycle Rail */}
       <div className="obs-glass-card rounded-3xl p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#FF9500]">
+          <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#00E5FF]">
             01/ {isAr ? "مسار المشروع من التصور حتى التسليم" : "PROJECT LIFECYCLE · CONCEPT TO DELIVERY"}
           </div>
           <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.16em] text-white/55">
@@ -281,10 +281,10 @@ export default function PrivateProjectRoomPage() {
                 key={st.id}
                 className={`rounded-2xl border px-3.5 py-3 transition ${
                   current
-                    ? "obs-card-active border-[#FFAF5F]/60 text-white"
+                    ? "obs-card-active border-[#93C5FD]/60 text-white"
                     : done
-                    ? "border-[#FF9500]/35 bg-[#FF4D00]/10 text-white"
-                    : "border-white/10 bg-[#0A0701]/65 text-white/55"
+                    ? "border-[#00E5FF]/35 bg-[#2563EB]/10 text-white"
+                    : "border-white/10 bg-[#080B16]/65 text-white/55"
                 }`}
               >
                 <div className="flex items-center justify-between mb-1.5">
@@ -293,7 +293,7 @@ export default function PrivateProjectRoomPage() {
                   </span>
                   {done || current ? (
                     <CheckCircle2
-                      className={`h-3.5 w-3.5 ${current ? "text-white" : "text-[#FF9500]"}`}
+                      className={`h-3.5 w-3.5 ${current ? "text-white" : "text-[#00E5FF]"}`}
                     />
                   ) : (
                     <span className="h-2 w-2 rounded-full bg-white/20" />
@@ -311,7 +311,7 @@ export default function PrivateProjectRoomPage() {
       {/* Main 2-Column Workspace: Left Saved Visual Concept Stage / Right Direction + Estimate + Partner Notes */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Saved Visual Concept Preview */}
-        <div className="lg:col-span-8 obs-glass-card rounded-3xl overflow-hidden border border-[#FF9146]/20">
+        <div className="lg:col-span-8 obs-glass-card rounded-3xl overflow-hidden border border-[#638AFF]/20">
           {room.previewHtml ? (
             <VisualConceptViewer
               html={room.previewHtml}
@@ -334,7 +334,7 @@ export default function PrivateProjectRoomPage() {
         <div className="lg:col-span-4 space-y-5">
           {/* Selected Creative Direction */}
           <div className="obs-glass-card rounded-3xl p-5 space-y-3.5">
-            <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#FF9500]">
+            <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#00E5FF]">
               02/ {isAr ? "الاتجاه الإبداعي المختار" : "SELECTED CREATIVE DIRECTION"}
             </div>
             <div className="grid grid-cols-1 gap-2">
@@ -347,8 +347,8 @@ export default function PrivateProjectRoomPage() {
                     onClick={() => handleUpdateDirection(dir.id)}
                     className={`text-start rounded-2xl border px-3.5 py-2.5 transition cursor-pointer ${
                       active
-                        ? "obs-card-active border-[#FFAF5F]/60 text-white"
-                        : "border-white/10 bg-[#0A0701]/70 text-white/75 hover:border-[#FF9500]/45"
+                        ? "obs-card-active border-[#93C5FD]/60 text-white"
+                        : "border-white/10 bg-[#080B16]/70 text-white/75 hover:border-[#00E5FF]/45"
                     }`}
                   >
                     <div className="text-xs font-semibold">
@@ -366,7 +366,7 @@ export default function PrivateProjectRoomPage() {
           {/* Scope & Transparent Estimate */}
           <div className="obs-glass-card rounded-3xl p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#FF9500]">
+              <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#00E5FF]">
                 03/ {isAr ? "النطاق والتقدير الأولي" : "INDICATIVE INVESTMENT"}
               </span>
               <span className="font-mono-tech text-[10.5px] text-white/55">
@@ -378,7 +378,7 @@ export default function PrivateProjectRoomPage() {
               <span className="text-xs text-white/65">
                 {isAr ? "التكلفة التقديرية للتأسيس" : "Estimated Build Range"}
               </span>
-              <span className="font-display text-xl text-[#F0BC88]">
+              <span className="font-display text-xl text-[#93C5FD]">
                 {formatMoney(room.estimatedKwd, currency)}
               </span>
             </div>
@@ -386,7 +386,7 @@ export default function PrivateProjectRoomPage() {
             <ul className="space-y-2">
               {room.features.map((feat) => (
                 <li key={feat} className="flex items-start gap-2 text-xs text-white/78">
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#FF9500] shrink-0" />
+                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#00E5FF] shrink-0" />
                   <span>{feat}</span>
                 </li>
               ))}
@@ -395,7 +395,7 @@ export default function PrivateProjectRoomPage() {
 
           {/* Client & Partner Notes Board */}
           <div className="obs-glass-card rounded-3xl p-5 space-y-4">
-            <div className="flex items-center gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#FF9500]">
+            <div className="flex items-center gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#00E5FF]">
               <MessageSquarePlus className="h-3.5 w-3.5" />
               <span>{isAr ? "ملاحظات العميل والشركاء" : "CLIENT & PARTNER NOTES"}</span>
             </div>
@@ -404,10 +404,10 @@ export default function PrivateProjectRoomPage() {
               {room.notes.map((n) => (
                 <div
                   key={n.id}
-                  className="rounded-2xl border border-white/10 bg-[#0A0701]/75 p-3 space-y-1"
+                  className="rounded-2xl border border-white/10 bg-[#080B16]/75 p-3 space-y-1"
                 >
                   <div className="flex items-center justify-between text-[10.5px]">
-                    <span className="font-semibold text-[#F0BC88]">{n.author}</span>
+                    <span className="font-semibold text-[#93C5FD]">{n.author}</span>
                     <span className="font-mono-tech text-white/40">
                       {new Date(n.createdAt).toLocaleDateString()}
                     </span>
@@ -423,7 +423,7 @@ export default function PrivateProjectRoomPage() {
                 value={noteAuthor}
                 onChange={(e) => setNoteAuthor(e.target.value)}
                 placeholder={isAr ? "اسمك (اختياري)" : "Your name (optional)"}
-                className="w-full rounded-xl border border-white/12 bg-[#060504]/80 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#FF9500]"
+                className="w-full rounded-xl border border-white/12 bg-[#05070E]/80 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#00E5FF]"
               />
               <div className="flex gap-2">
                 <input
@@ -435,7 +435,7 @@ export default function PrivateProjectRoomPage() {
                       ? "أضف ملاحظة أو تعديلاً لحفظه في الغرفة..."
                       : "Add feedback or revision notes for our team..."
                   }
-                  className="flex-1 rounded-xl border border-white/12 bg-[#060504]/80 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#FF9500]"
+                  className="flex-1 rounded-xl border border-white/12 bg-[#05070E]/80 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#00E5FF]"
                 />
                 <button
                   type="submit"
@@ -451,9 +451,9 @@ export default function PrivateProjectRoomPage() {
             <button
               type="button"
               onClick={handleCopyShareLink}
-              className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.03] py-2 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-white/65 hover:border-[#FF9500]/50 hover:text-white transition cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-white/12 bg-white/[0.03] py-2 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-white/65 hover:border-[#00E5FF]/50 hover:text-white transition cursor-pointer"
             >
-              <Copy className="h-3 w-3 text-[#FF9500]" />
+              <Copy className="h-3 w-3 text-[#00E5FF]" />
               <span>{copied ? "COPIED PRIVATE URL" : `COPY /room/${room.slug}`}</span>
             </button>
           </div>

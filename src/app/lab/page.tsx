@@ -80,7 +80,7 @@ function KineticFieldCanvas() {
           ctx.lineWidth = 1 + influence * 1.4;
           ctx.strokeStyle =
             influence > 0.12
-              ? `rgba(255, ${Math.round(77 + influence * 90)}, 0, ${0.28 + influence * 0.72})`
+              ? `rgba(${Math.round(56 + influence * 61)}, ${Math.round(189 - influence * 100)}, 255, ${0.28 + influence * 0.72})`
               : "rgba(255, 255, 255, 0.14)";
           ctx.stroke();
           ctx.restore();
@@ -111,7 +111,7 @@ function KineticFieldCanvas() {
       onPointerLeave={() => {
         pointerRef.current.active = false;
       }}
-      className="h-[260px] w-full rounded-2xl border border-white/10 bg-[#070504] cursor-crosshair"
+      className="h-[260px] w-full rounded-2xl border border-white/10 bg-[#060914] cursor-crosshair"
     />
   );
 }
@@ -123,16 +123,16 @@ const MATERIALS = [
   {
     id: "obsidian",
     label: "Brushed Obsidian",
-    base: "#120D0A",
-    highlight: "#FF9500",
-    edge: "rgba(255,149,0,0.45)",
+    base: "#0A1024",
+    highlight: "#00E5FF",
+    edge: "rgba(0,229,255,0.45)",
   },
   {
-    id: "vermilion",
-    label: "Anodized Vermilion",
-    base: "#8F2804",
-    highlight: "#FFD4A3",
-    edge: "rgba(255,175,95,0.6)",
+    id: "violet",
+    label: "Anodized Violet",
+    base: "#4C1D95",
+    highlight: "#C4B5FD",
+    edge: "rgba(167,139,250,0.6)",
   },
   {
     id: "porcelain",
@@ -185,8 +185,8 @@ export default function InnovationLabPage() {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#FF9500]/40 bg-[#FF4D00]/12 px-3.5 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#F0BC88]">
-            <Compass className="h-3.5 w-3.5 text-[#FF9500]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/40 bg-[#2563EB]/12 px-3.5 py-1 font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#93C5FD]">
+            <Compass className="h-3.5 w-3.5 text-[#00E5FF]" />
             <span>{isAr ? "مختبر الابتكار · تجارب تفاعلية حية" : "THE INNOVATION LAB · R&D ARCHIVE"}</span>
           </div>
           <h1 className="font-display text-3xl sm:text-5xl uppercase leading-tight text-white">
@@ -213,14 +213,14 @@ export default function InnovationLabPage() {
         <div className="obs-glass-card rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF9500]">
+              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#00E5FF]">
                 EXP 01/ · KINETIC INTERACTION
               </div>
               <h2 className="font-display text-lg uppercase text-white mt-0.5">
                 {isAr ? "سطح متفاعل مع حركة المؤشر" : "MAGNETIC CURSOR VECTOR FIELD"}
               </h2>
             </div>
-            <Cpu className="h-5 w-5 text-[#FF9500]" />
+            <Cpu className="h-5 w-5 text-[#00E5FF]" />
           </div>
           <p className="text-xs text-white/65">
             {isAr
@@ -234,25 +234,25 @@ export default function InnovationLabPage() {
         <div className="obs-glass-card rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF9500]">
+              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#00E5FF]">
                 EXP 02/ · SPATIAL FINISH & LIGHTING
               </div>
               <h2 className="font-display text-lg uppercase text-white mt-0.5">
                 {isAr ? "مختبر الخامات والإضاءة ثلاثية الأبعاد" : "SURFACE MATERIAL & SPECULAR RIG"}
               </h2>
             </div>
-            <Sliders className="h-5 w-5 text-[#FF9500]" />
+            <Sliders className="h-5 w-5 text-[#00E5FF]" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-            <div className="sm:col-span-6 h-[220px] rounded-2xl border border-white/10 bg-[#070504] flex items-center justify-center relative overflow-hidden">
+            <div className="sm:col-span-6 h-[220px] rounded-2xl border border-white/10 bg-[#060914] flex items-center justify-center relative overflow-hidden">
               <div
                 className="h-36 w-36 rounded-3xl transition-all duration-300 shadow-2xl"
                 style={{
                   transform: `perspective(600px) rotateY(${(lightAngle - 50) * 0.45}deg) rotateX(${(50 - gloss) * 0.2}deg)`,
                   border: `1px solid ${mat.edge}`,
                   background: `radial-gradient(circle at ${lightAngle}% ${100 - gloss * 0.6}%, ${mat.highlight} 0%, ${mat.base} 62%)`,
-                  boxShadow: `0 24px 55px -16px rgba(255,77,0,${0.2 + gloss / 220})`,
+                  boxShadow: `0 24px 55px -16px rgba(37,99,235,${0.2 + gloss / 220})`,
                 }}
               />
             </div>
@@ -266,7 +266,7 @@ export default function InnovationLabPage() {
                     onClick={() => setMatIdx(idx)}
                     className={`rounded-xl border px-2.5 py-2 text-[11px] font-medium transition cursor-pointer ${
                       idx === matIdx
-                        ? "border-[#FF9500] bg-[#FF4D00]/20 text-white"
+                        ? "border-[#00E5FF] bg-[#2563EB]/20 text-white"
                         : "border-white/12 bg-black/40 text-white/65 hover:text-white"
                     }`}
                   >
@@ -277,7 +277,7 @@ export default function InnovationLabPage() {
               <label className="block space-y-1">
                 <div className="flex justify-between font-mono-tech text-[10px] text-white/60">
                   <span>LIGHT AZIMUTH</span>
-                  <span className="text-[#FF9500]">{lightAngle}°</span>
+                  <span className="text-[#00E5FF]">{lightAngle}°</span>
                 </div>
                 <input
                   type="range"
@@ -285,13 +285,13 @@ export default function InnovationLabPage() {
                   max={90}
                   value={lightAngle}
                   onChange={(e) => setLightAngle(Number(e.target.value))}
-                  className="w-full accent-[#FF4D00] cursor-pointer"
+                  className="w-full accent-[#2563EB] cursor-pointer"
                 />
               </label>
               <label className="block space-y-1">
                 <div className="flex justify-between font-mono-tech text-[10px] text-white/60">
                   <span>SPECULAR GLOSS</span>
-                  <span className="text-[#FF9500]">{gloss}%</span>
+                  <span className="text-[#00E5FF]">{gloss}%</span>
                 </div>
                 <input
                   type="range"
@@ -299,7 +299,7 @@ export default function InnovationLabPage() {
                   max={95}
                   value={gloss}
                   onChange={(e) => setGloss(Number(e.target.value))}
-                  className="w-full accent-[#FF9500] cursor-pointer"
+                  className="w-full accent-[#00E5FF] cursor-pointer"
                 />
               </label>
             </div>
@@ -310,14 +310,14 @@ export default function InnovationLabPage() {
         <div className="obs-glass-card rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF9500]">
+              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#00E5FF]">
                 EXP 03/ · ADAPTIVE DESIGN TOKENS
               </div>
               <h2 className="font-display text-lg uppercase text-white mt-0.5">
                 {isAr ? "التحوّل اللحظي بين العوالم البصرية" : "INSTANT VISUAL-WORLD MORPH"}
               </h2>
             </div>
-            <Layers className="h-5 w-5 text-[#FF9500]" />
+            <Layers className="h-5 w-5 text-[#00E5FF]" />
           </div>
 
           <div className="flex flex-wrap gap-1.5">
@@ -335,7 +335,7 @@ export default function InnovationLabPage() {
                 onClick={() => setWorld(w.id)}
                 className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                   world === w.id
-                    ? "border-[#FF9500] bg-[#FF4D00]/20 text-white"
+                    ? "border-[#00E5FF] bg-[#2563EB]/20 text-white"
                     : "border-white/12 bg-black/40 text-white/65 hover:text-white"
                 }`}
               >
@@ -347,12 +347,12 @@ export default function InnovationLabPage() {
           <div
             className={`rounded-2xl p-6 transition-all duration-500 border ${
               world === "obsidian"
-                ? "bg-[#090605] border-[#FF9500]/30 text-white"
+                ? "bg-[#070B17] border-[#00E5FF]/30 text-white"
                 : world === "porcelain"
                 ? "bg-[#F6F1E9] border-[#1D1712]/15 text-[#1D1712]"
                 : world === "swiss"
                 ? "bg-white border-black/15 text-black"
-                : "bg-gradient-to-br from-[#3B1707] to-[#120804] border-[#F0BC88]/35 text-[#FAF2E8]"
+                : "bg-gradient-to-br from-[#3B1707] to-[#0E1429] border-[#93C5FD]/35 text-[#FAF2E8]"
             }`}
           >
             <div className="font-mono-tech text-[10px] uppercase tracking-[0.2em] opacity-65">
@@ -379,14 +379,14 @@ export default function InnovationLabPage() {
         <div className="obs-glass-card rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF9500]">
+              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#00E5FF]">
                 EXP 04/ · EVENT-DRIVEN ARCHITECTURE
               </div>
               <h2 className="font-display text-lg uppercase text-white mt-0.5">
                 {isAr ? "نبض الأنظمة التجارية المترابطة" : "LIVE CONNECTED OPERATIONS PULSE"}
               </h2>
             </div>
-            <Radio className="h-5 w-5 text-[#FF9500]" />
+            <Radio className="h-5 w-5 text-[#00E5FF]" />
           </div>
 
           <p className="text-xs text-white/65">
@@ -404,9 +404,9 @@ export default function InnovationLabPage() {
                   key={node.id}
                   className={`rounded-xl border p-3 text-center transition-all duration-300 ${
                     current
-                      ? "obs-card-active border-[#FFAF5F]/75 text-white scale-[1.03]"
+                      ? "obs-card-active border-[#93C5FD]/75 text-white scale-[1.03]"
                       : reached
-                      ? "border-[#FF9500]/45 bg-[#FF4D00]/15 text-white"
+                      ? "border-[#00E5FF]/45 bg-[#2563EB]/15 text-white"
                       : "border-white/10 bg-black/50 text-white/55"
                   }`}
                 >
@@ -414,7 +414,7 @@ export default function InnovationLabPage() {
                   <div className="text-[11px] font-semibold mt-1 leading-tight">
                     {node.label}
                   </div>
-                  <div className="font-mono-tech text-[9.5px] mt-1.5 text-[#F0BC88]">
+                  <div className="font-mono-tech text-[9.5px] mt-1.5 text-[#93C5FD]">
                     {reached ? node.ms : "IDLE"}
                   </div>
                 </div>
@@ -433,7 +433,7 @@ export default function InnovationLabPage() {
             </button>
             <Link
               href="/experience"
-              className="inline-flex items-center gap-1 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#F0BC88] hover:text-[#FF9500] transition"
+              className="inline-flex items-center gap-1 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#93C5FD] hover:text-[#00E5FF] transition"
             >
               <span>{isAr ? "افتح الساندبوكس الكامل" : "Open Full Sandbox"}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

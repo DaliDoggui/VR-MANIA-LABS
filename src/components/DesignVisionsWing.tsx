@@ -113,7 +113,7 @@ export function DesignVisionsWing() {
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div className="space-y-2.5 max-w-2xl">
-          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
+          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#00E5FF]">
             03/ {isAr ? "جناح التصميم · موجز واحد، ثلاث رؤى" : "DESIGN WING · ONE BRIEF, THREE VISIONS"}
           </div>
           <h2 className="font-display text-2xl sm:text-4xl uppercase leading-tight text-white">
@@ -139,8 +139,8 @@ export function DesignVisionsWing() {
                 onClick={() => setVision(v.id)}
                 className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                   isActive
-                    ? "obs-card-active border-[#FFAF5F]/65 text-white"
-                    : "border-white/15 bg-[#0E0906]/80 text-white/75 hover:border-[#FF9500]/55 hover:text-white"
+                    ? "obs-card-active border-[#93C5FD]/65 text-white"
+                    : "border-white/15 bg-[#0B1021]/80 text-white/75 hover:border-[#00E5FF]/55 hover:text-white"
                 }`}
               >
                 <span className="font-mono-tech me-1.5 opacity-80">{v.index}</span>
@@ -152,18 +152,18 @@ export function DesignVisionsWing() {
       </div>
 
       {/* Live Crafted Art-Direction Stage */}
-      <div className="obs-glass-card rounded-3xl overflow-hidden border border-[#FF9500]/22">
+      <div className="obs-glass-card rounded-3xl overflow-hidden border border-[#00E5FF]/22">
         {/* Top Mock Browser Chrome */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0A0705] px-5 py-3 font-mono-tech text-[10.5px] text-white/55">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#080B16] px-5 py-3 font-mono-tech text-[10.5px] text-white/55">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#FF4D00]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#FF9500]/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#F0BC88]/70" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#00E5FF]/80" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#93C5FD]/70" />
             <span className="ms-2 uppercase tracking-[0.14em] text-white/75">
               BRIEF: AL-MAWQEF ROASTERY · KUWAIT CITY
             </span>
           </div>
-          <span className="uppercase tracking-[0.16em] text-[#FF9500]">
+          <span className="uppercase tracking-[0.16em] text-[#00E5FF]">
             {active.index} {isAr ? active.titleAr : active.titleEn}
           </span>
         </div>
@@ -175,7 +175,7 @@ export function DesignVisionsWing() {
               ? "bg-[#F5EFE6] text-[#1D1712]"
               : vision === "simplicity"
               ? "bg-[#FFFFFF] text-[#0E1116]"
-              : "bg-gradient-to-br from-[#120804] via-[#070504] to-[#1D0B03] text-white"
+              : "bg-gradient-to-br from-[#0E1429] via-[#060914] to-[#161136] text-white"
           }`}
         >
           {/* Vision 1: Elegant Luxury */}
@@ -254,7 +254,7 @@ export function DesignVisionsWing() {
                   <span className="rounded-md bg-black/5 px-2.5 py-1 font-medium">
                     Pickup: 4 mins · Shuwaikh
                   </span>
-                  <span className="rounded-md bg-[#FF4D00] px-3 py-1 font-semibold text-white">
+                  <span className="rounded-md bg-[#2563EB] px-3 py-1 font-semibold text-white">
                     Bag (2) · 4.75 KWD
                   </span>
                 </div>
@@ -262,7 +262,7 @@ export function DesignVisionsWing() {
 
               <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
                 <div className="md:col-span-5 space-y-3">
-                  <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF4D00]">
+                  <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#2563EB]">
                     2-TAP MOBILE ORDERING · KNET READY
                   </div>
                   <h3 className="text-3xl sm:text-4xl font-bold tracking-tight leading-[1.06] text-[#0E1116]">
@@ -283,7 +283,7 @@ export function DesignVisionsWing() {
                       className="rounded-xl border border-black/10 bg-[#F7F8FA] p-4 flex flex-col justify-between gap-4"
                     >
                       <div>
-                        <span className="font-mono-tech text-[9.5px] font-semibold text-[#FF4D00]">
+                        <span className="font-mono-tech text-[9.5px] font-semibold text-[#2563EB]">
                           {item.tag}
                         </span>
                         <div className="mt-1 font-semibold text-sm text-[#0E1116]">
@@ -311,12 +311,12 @@ export function DesignVisionsWing() {
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-10 end-10 h-52 w-52 rounded-full blur-3xl opacity-45"
                 style={{
-                  background: "radial-gradient(circle, #FF4D00 0%, transparent 70%)",
+                  background: "radial-gradient(circle, #2563EB 0%, transparent 70%)",
                 }}
               />
               <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                 <div className="md:col-span-7 space-y-5">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#FF9500]/40 bg-[#FF4D00]/15 px-3.5 py-1 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#F0BC88]">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/40 bg-[#2563EB]/15 px-3.5 py-1 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#93C5FD]">
                     CHAPTER 01 · ROAST AT 204°C
                   </div>
                   <h3 className="font-display text-2xl sm:text-4xl uppercase leading-[1.12] text-white">
@@ -327,8 +327,8 @@ export function DesignVisionsWing() {
                     An immersive sensory theater where roast acoustics, thermal curves, and spatial lighting turn every launch into an event.
                   </p>
                 </div>
-                <div className="md:col-span-5 rounded-2xl border border-[#FF9500]/30 bg-black/55 backdrop-blur-md p-5 space-y-3.5">
-                  <div className="flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF9500]">
+                <div className="md:col-span-5 rounded-2xl border border-[#00E5FF]/30 bg-black/55 backdrop-blur-md p-5 space-y-3.5">
+                  <div className="flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#00E5FF]">
                     <span>ROAST TELEMETRY</span>
                     <span>BATCH #048</span>
                   </div>
@@ -343,12 +343,12 @@ export function DesignVisionsWing() {
                         className="rounded-xl border border-white/10 bg-white/[0.03] py-2.5"
                       >
                         <div className="font-mono-tech text-[9px] text-white/45">{m.k}</div>
-                        <div className="font-display text-sm text-[#F0BC88] mt-0.5">{m.v}</div>
+                        <div className="font-display text-sm text-[#93C5FD] mt-0.5">{m.v}</div>
                       </div>
                     ))}
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-[#FF4D00] to-[#FF9500]" />
+                    <div className="h-full w-4/5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#00E5FF]" />
                   </div>
                   <div className="text-[11px] text-white/60">
                     Interactive 3D origin map + live evening drop countdown.
@@ -360,7 +360,7 @@ export function DesignVisionsWing() {
         </div>
 
         {/* 5 Strategic Design-Decision Breakdown Cards */}
-        <div className="border-t border-white/10 bg-[#080504] p-6 sm:p-8">
+        <div className="border-t border-white/10 bg-[#070A14] p-6 sm:p-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             {[
               {
@@ -393,7 +393,7 @@ export function DesignVisionsWing() {
                 key={card.idx}
                 className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 space-y-1.5"
               >
-                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#FF9500]">
+                <div className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#00E5FF]">
                   {card.idx} {card.label}
                 </div>
                 <p className="text-xs text-white/75 leading-relaxed">{card.body}</p>

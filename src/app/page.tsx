@@ -154,14 +154,14 @@ export default function HomePage() {
             className="absolute inset-0 opacity-45"
             style={{
               background:
-                "radial-gradient(50% 55% at 28% 50%, rgba(255, 77, 0, 0.24) 0%, rgba(255, 149, 0, 0.08) 42%, transparent 72%)",
+                "radial-gradient(50% 55% at 28% 50%, rgba(37, 99, 235, 0.24) 0%, rgba(117, 31, 255, 0.08) 42%, transparent 72%)",
             }}
           />
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, #060504 0%, rgba(6,5,4,0.22) 28%, rgba(6,5,4,0.28) 72%, #060504 100%)",
+                "linear-gradient(180deg, #05070E 0%, rgba(5,7,14,0.22) 28%, rgba(5,7,14,0.28) 72%, #05070E 100%)",
             }}
           />
         </div>
@@ -185,8 +185,8 @@ export default function HomePage() {
             {/* RIGHT COLUMN: Pure Brand Authority — Zero Clutter, Zero Buzzwords */}
             <div className="lg:col-span-6 space-y-6 order-1 lg:order-2">
               <div className="obs-hero-stagger">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#FF9500]/40 bg-[#FF4D00]/10 px-4 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#F0BC88]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF9500]" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/40 bg-[#2563EB]/10 px-4 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#93C5FD]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#00E5FF]" />
                   {isAr
                     ? "بيت التجارب الرقمية والهندسة · الكويت"
                     : "THE DIGITAL EXPERIENCE HOUSE · KUWAIT"}
@@ -222,7 +222,7 @@ export default function HomePage() {
                   className="obs-btn-secondary gap-2 px-6 py-3.5 text-sm"
                 >
                   <span>{isAr ? "ابدأ مشروعك" : "Start a Project"}</span>
-                  <ArrowUpRight className="h-4 w-4 text-[#FF9500]" />
+                  <ArrowUpRight className="h-4 w-4 text-[#00E5FF]" />
                 </Link>
               </div>
 
@@ -234,7 +234,7 @@ export default function HomePage() {
                   { idx: "03/", label: isAr ? "أثر تجاري حقيقي" : "COMMERCIAL IMPACT" },
                 ].map((m) => (
                   <div key={m.idx}>
-                    <div className="font-mono-tech text-[11px] font-semibold tracking-[0.18em] text-[#FF9500]">
+                    <div className="font-mono-tech text-[11px] font-semibold tracking-[0.18em] text-[#00E5FF]">
                       {m.idx}
                     </div>
                     <div className="font-mono-tech text-[10px] tracking-[0.14em] text-white/62 mt-0.5">
@@ -257,7 +257,7 @@ export default function HomePage() {
       <section id="showcase" className="obs-scroll-reveal py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-2.5 max-w-2xl">
-            <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
+            <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#00E5FF]">
               01/ {isAr ? "أثبت لي · أنظمة حقيقية تعمل في السوق" : "PROVE IT · LIVE SHIPPED PLATFORMS"}
             </div>
             <h2 className="font-display text-2xl sm:text-4xl uppercase leading-tight text-white">
@@ -278,7 +278,7 @@ export default function HomePage() {
               href="/lab"
               className="obs-btn-secondary gap-2 px-5 py-2.5 text-xs"
             >
-              <Compass className="h-3.5 w-3.5 text-[#FF9500]" />
+              <Compass className="h-3.5 w-3.5 text-[#00E5FF]" />
               <span>{isAr ? "مختبر الابتكار" : "Innovation Lab"}</span>
             </Link>
           </div>
@@ -323,7 +323,7 @@ export default function HomePage() {
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div className="space-y-2.5 max-w-2xl">
-            <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
+            <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#00E5FF]">
               05/ {isAr ? "استوديو التصور الخاص وغرفة المشروع" : "PRIVATE CONCEPT STUDIO & PROJECT ROOM"}
             </div>
             <h2 className="font-display text-2xl sm:text-4xl uppercase leading-tight text-white">
@@ -337,7 +337,7 @@ export default function HomePage() {
             href="/room/alia-restaurant"
             className="obs-btn-secondary gap-2 px-5 py-2.5 text-xs shrink-0"
           >
-            <DoorOpen className="h-3.5 w-3.5 text-[#FF9500]" />
+            <DoorOpen className="h-3.5 w-3.5 text-[#00E5FF]" />
             <span>{isAr ? "افتح نموذج غرفة مشروع خاصة" : "View Sample Private Project Room"}</span>
           </Link>
         </div>
@@ -362,7 +362,7 @@ export default function HomePage() {
                     <div className="flex items-center gap-4">
                       <span
                         className={`font-mono-tech text-xs tracking-[0.18em] ${
-                          isOpen ? "text-white/90" : "text-[#FF9500]"
+                          isOpen ? "text-white/90" : "text-[#00E5FF]"
                         }`}
                       >
                         {cap.index}
@@ -374,7 +374,7 @@ export default function HomePage() {
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all ${
                         isOpen
-                          ? "bg-white text-[#8F2804] shadow-md"
+                          ? "bg-white text-[#1E3A8A] shadow-md"
                           : "border border-white/20 bg-white/5 text-white/75"
                       }`}
                     >
@@ -409,9 +409,9 @@ export default function HomePage() {
           </div>
 
           {/* RIGHT: Exclusive Private Concept Studio Launcher Card */}
-          <div className="lg:col-span-6 obs-glass-card rounded-3xl p-7 sm:p-9 space-y-6 border border-[#FF9500]/30">
+          <div className="lg:col-span-6 obs-glass-card rounded-3xl p-7 sm:p-9 space-y-6 border border-[#00E5FF]/30">
             <div className="space-y-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#FF9500]/40 bg-[#FF4D00]/15 px-3.5 py-1 font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#F0BC88]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#00E5FF]/40 bg-[#2563EB]/15 px-3.5 py-1 font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#93C5FD]">
                 {isAr ? "ميزة حصرية · استوديو التصور الخاص" : "EXCLUSIVE CONCEPT STUDIO"}
               </div>
               <h3 className="font-display text-xl sm:text-2xl uppercase text-white leading-snug">
@@ -428,7 +428,7 @@ export default function HomePage() {
 
             {/* 4 Creative Directions */}
             <div className="space-y-2">
-              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF9500]">
+              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#00E5FF]">
                 {isAr ? "اختر التوجه الإبداعي" : "CREATIVE DIRECTION"}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -441,8 +441,8 @@ export default function HomePage() {
                       onClick={() => setVisionDirection(dir.id)}
                       className={`rounded-2xl border px-3.5 py-2.5 text-start text-xs font-semibold transition cursor-pointer ${
                         active
-                          ? "obs-card-active border-[#FFAF5F]/65 text-white"
-                          : "border-white/12 bg-[#0A0701]/75 text-white/75 hover:border-[#FF9500]/50 hover:text-white"
+                          ? "obs-card-active border-[#93C5FD]/65 text-white"
+                          : "border-white/12 bg-[#080B16]/75 text-white/75 hover:border-[#00E5FF]/50 hover:text-white"
                       }`}
                     >
                       {isAr ? dir.ar : dir.en}
@@ -468,7 +468,7 @@ export default function HomePage() {
                     ? "اوصف مشروعك هنا... (مثال: مطعم فاخر في الصالحية أو منصة حجوزات عيادة)"
                     : "Tell us about your project... (e.g., Flagship dining concept in Salhiya or boutique clinic portal)"
                 }
-                className="w-full rounded-2xl border border-[#FF9500]/25 bg-[#060504]/85 px-4 py-3.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#FF9500]"
+                className="w-full rounded-2xl border border-[#00E5FF]/25 bg-[#05070E]/85 px-4 py-3.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#00E5FF]"
               />
 
               <button
@@ -509,7 +509,7 @@ export default function HomePage() {
       >
         <div className="obs-glass-card rounded-3xl p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="space-y-3 max-w-xl">
-            <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
+            <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#00E5FF]">
               07/ {isAr ? "تواصل مباشر مع فريق Q8 TECH LABS" : "DIRECT STUDIO ACCESS · KUWAIT & UAE"}
             </div>
             <h2 className="font-display text-2xl sm:text-3xl uppercase leading-snug text-white">
@@ -538,7 +538,7 @@ export default function HomePage() {
               href="/tools"
               className="obs-btn-secondary gap-2 px-6 py-3.5 text-sm"
             >
-              <Mail className="h-4 w-4 text-[#FF9500]" />
+              <Mail className="h-4 w-4 text-[#00E5FF]" />
               <span>{isAr ? "فحص الموقع وحاسبة العائد" : "Site Audit & ROI"}</span>
             </Link>
           </div>
@@ -546,12 +546,12 @@ export default function HomePage() {
       </section>
 
       {/* 3-ZONE OBSIDIAN FOOTER WITH TOP HORIZON GLOW & SLASH-DELIMITED (/) LINKS */}
-      <footer className="relative bg-[#060504]">
+      <footer className="relative bg-[#05070E]">
         <div className="obs-horizon-divider" aria-hidden="true" />
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-10 grid grid-cols-1 md:grid-cols-3 items-center gap-6">
           {/* Zone 1: Brand Monogram */}
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#FF4D00]/55 bg-[#120A06] p-1">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2563EB]/55 bg-[#0F152B] p-1">
               <Image
                 src="/brand/q8tech-logo.png"
                 alt="Q8 Tech Labs"
@@ -562,29 +562,29 @@ export default function HomePage() {
             </span>
             <div className="font-display text-[11px] leading-tight uppercase">
               <div className="text-white">Q8 TECH</div>
-              <div className="text-[#FF9500]">LABS · KUWAIT</div>
+              <div className="text-[#00E5FF]">LABS · KUWAIT</div>
             </div>
           </div>
 
           {/* Zone 2: Slash-Delimited Navigation Links */}
           <div className="flex flex-wrap items-center justify-start md:justify-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.16em] text-white/65">
-            <Link href="/builder" className="hover:text-[#FF9500] transition">
+            <Link href="/builder" className="hover:text-[#00E5FF] transition">
               CONCEPT STUDIO
             </Link>
-            <span className="text-[#FF4D00]">/</span>
-            <Link href="/lab" className="hover:text-[#FF9500] transition">
+            <span className="text-[#2563EB]">/</span>
+            <Link href="/lab" className="hover:text-[#00E5FF] transition">
               LAB
             </Link>
-            <span className="text-[#FF4D00]">/</span>
-            <Link href="/room/alia-restaurant" className="hover:text-[#FF9500] transition">
+            <span className="text-[#2563EB]">/</span>
+            <Link href="/room/alia-restaurant" className="hover:text-[#00E5FF] transition">
               PROJECT ROOM
             </Link>
-            <span className="text-[#FF4D00]">/</span>
-            <Link href="/experience" className="hover:text-[#FF9500] transition">
+            <span className="text-[#2563EB]">/</span>
+            <Link href="/experience" className="hover:text-[#00E5FF] transition">
               LIVE DEMO
             </Link>
-            <span className="text-[#FF4D00]">/</span>
-            <Link href="/admin" className="hover:text-[#FF9500] transition">
+            <span className="text-[#2563EB]">/</span>
+            <Link href="/admin" className="hover:text-[#00E5FF] transition">
               PORTAL
             </Link>
           </div>

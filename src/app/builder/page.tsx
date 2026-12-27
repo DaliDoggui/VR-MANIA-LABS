@@ -12,7 +12,7 @@ export default function BuilderPage() {
     <div className="min-h-screen">
       <Suspense
         fallback={
-          <div className="flex min-h-[70vh] items-center justify-center text-sm font-mono-tech text-[#FF9500]">
+          <div className="flex min-h-[70vh] items-center justify-center text-sm font-mono-tech text-[#00E5FF]">
             Opening Q8 Tech Private Concept Studio...
           </div>
         }

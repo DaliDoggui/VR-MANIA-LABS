@@ -202,7 +202,7 @@ export function BusinessXRay() {
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div className="space-y-2.5 max-w-2xl">
-          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
+          <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#00E5FF]">
             04/ {isAr ? "الأشعة الهندسية · شوف المشروع من الداخل" : "BUSINESS X-RAY · INSIDE THE ARCHITECTURE"}
           </div>
           <h2 className="font-display text-2xl sm:text-4xl uppercase leading-tight text-white">
@@ -226,8 +226,8 @@ export function BusinessXRay() {
               onClick={() => setSystemId(sys.id)}
               className={`rounded-full border px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
                 systemId === sys.id
-                  ? "obs-card-active border-[#FFAF5F]/65 text-white"
-                  : "border-white/15 bg-[#0E0906]/80 text-white/75 hover:border-[#FF9500]/55 hover:text-white"
+                  ? "obs-card-active border-[#93C5FD]/65 text-white"
+                  : "border-white/15 bg-[#0B1021]/80 text-white/75 hover:border-[#00E5FF]/55 hover:text-white"
               }`}
             >
               {isAr ? sys.ar : sys.en}
@@ -236,9 +236,9 @@ export function BusinessXRay() {
           <button
             type="button"
             onClick={() => setExploded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#FF9500]/45 bg-[#FF4D00]/12 px-3.5 py-2 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#F0BC88] hover:bg-[#FF4D00]/22 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#00E5FF]/45 bg-[#2563EB]/12 px-3.5 py-2 font-mono-tech text-[10.5px] uppercase tracking-[0.14em] text-[#93C5FD] hover:bg-[#2563EB]/22 transition cursor-pointer"
           >
-            <Layers className="h-3.5 w-3.5 text-[#FF9500]" />
+            <Layers className="h-3.5 w-3.5 text-[#00E5FF]" />
             <span>
               {exploded
                 ? isAr
@@ -257,7 +257,7 @@ export function BusinessXRay() {
         <div className="lg:col-span-6 obs-glass-card rounded-3xl p-6 sm:p-8 min-h-[450px] flex flex-col justify-center relative overflow-hidden">
           <div className="flex items-center justify-between mb-5 font-mono-tech text-[10px] uppercase tracking-[0.18em] text-white/50">
             <span>{isAr ? activeSystem.ar : activeSystem.en}</span>
-            <span className="text-[#FF9500]">
+            <span className="text-[#00E5FF]">
               {exploded ? "X-RAY EXPLODED · 6 LAYERS" : "ASSEMBLED PRODUCT"}
             </span>
           </div>
@@ -287,8 +287,8 @@ export function BusinessXRay() {
                   }}
                   className={`w-full text-start rounded-2xl border px-4 py-3 transition-all duration-300 cursor-pointer flex items-center justify-between gap-3 ${
                     isSelected
-                      ? "obs-card-active border-[#FFAF5F]/75 text-white z-20"
-                      : "border-[#FF9146]/22 bg-[#140B07]/90 text-white/80 hover:border-[#FF9500]/60 hover:text-white"
+                      ? "obs-card-active border-[#93C5FD]/75 text-white z-20"
+                      : "border-[#638AFF]/22 bg-[#10172E]/90 text-white/80 hover:border-[#00E5FF]/60 hover:text-white"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -296,7 +296,7 @@ export function BusinessXRay() {
                       className={`flex h-8 w-8 items-center justify-center rounded-xl border ${
                         isSelected
                           ? "border-white/35 bg-white/15 text-white"
-                          : "border-[#FF9500]/30 bg-[#FF4D00]/12 text-[#FF9500]"
+                          : "border-[#00E5FF]/30 bg-[#2563EB]/12 text-[#00E5FF]"
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -304,7 +304,7 @@ export function BusinessXRay() {
                     <div>
                       <div
                         className={`font-mono-tech text-[9.5px] tracking-[0.16em] ${
-                          isSelected ? "text-white/85" : "text-[#FF9500]"
+                          isSelected ? "text-white/85" : "text-[#00E5FF]"
                         }`}
                       >
                         LAYER {layer.index}
@@ -328,13 +328,13 @@ export function BusinessXRay() {
         </div>
 
         {/* Right: Deep Engineering Layer Inspection Panel */}
-        <div className="lg:col-span-6 obs-glass-card rounded-3xl p-6 sm:p-8 space-y-6 border border-[#FF9500]/25">
+        <div className="lg:col-span-6 obs-glass-card rounded-3xl p-6 sm:p-8 space-y-6 border border-[#00E5FF]/25">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FF9500]/45 bg-[#FF4D00]/15 text-[#FF9500]">
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#00E5FF]/45 bg-[#2563EB]/15 text-[#00E5FF]">
               <ActiveIcon className="h-5 w-5" />
             </span>
             <div>
-              <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#FF9500]">
+              <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#00E5FF]">
                 LAYER {activeLayer.index} · {isAr ? activeSystem.ar : activeSystem.en}
               </div>
               <h3 className="font-display text-xl sm:text-2xl uppercase text-white">
@@ -357,9 +357,9 @@ export function BusinessXRay() {
             ).map((spec, idx) => (
               <div
                 key={spec}
-                className="rounded-2xl border border-white/10 bg-[#0A0701]/75 px-4 py-3 flex items-start gap-3"
+                className="rounded-2xl border border-white/10 bg-[#080B16]/75 px-4 py-3 flex items-start gap-3"
               >
-                <span className="font-mono-tech text-[10.5px] text-[#FF9500] mt-0.5 shrink-0">
+                <span className="font-mono-tech text-[10.5px] text-[#00E5FF] mt-0.5 shrink-0">
                   0{idx + 1}/
                 </span>
                 <span className="text-sm text-white/86 leading-relaxed">{spec}</span>
@@ -367,7 +367,7 @@ export function BusinessXRay() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-[#FF9500]/20 bg-[#FF4D00]/8 px-4 py-3 text-xs text-[#F0BC88] leading-relaxed">
+          <div className="rounded-2xl border border-[#00E5FF]/20 bg-[#2563EB]/8 px-4 py-3 text-xs text-[#93C5FD] leading-relaxed">
             {isAr
               ? "كل مشروع ننفذه في Q8 Tech Labs يمر بهذه الطبقات الست بالكامل — لضمان الأداء والاستقرار والأمان بعد الإطلاق."
               : "Every platform shipped by Q8 Tech Labs passes through all six engineering disciplines so performance, reliability, and security hold under real commercial traffic."}

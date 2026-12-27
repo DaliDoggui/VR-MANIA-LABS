@@ -113,7 +113,7 @@ const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     cardCaption: { en: "q8techstore.com", ar: "q8techstore.com" },
     logo: "/brand/q8tech-logo.png",
     screenshot: "/showcase/q8techstore.png",
-    accent: "#FF4D00",
+    accent: "#2563EB",
     highlights: [
       { en: "Interactive 3D Studio", ar: "استوديو تخصيص 3D" },
       { en: "KNET / UPayments Checkout", ar: "دفع إلكتروني KNET" },
