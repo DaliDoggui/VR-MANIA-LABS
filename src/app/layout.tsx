@@ -38,9 +38,9 @@ const ibmArabic = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "Q8 Tech Labs — Independent Technology & Creative Studio | Kuwait",
+  title: "Q8 Tech Labs — The Digital Experience House | Kuwait",
   description:
-    "We make digital work. Independent technology and creative studio in Kuwait engineering bespoke software, AI automation, interactive experiences, and digital products.",
+    "Ordinary is not what we build. Digital products designed and engineered in Kuwait to make businesses extraordinary.",
   icons: {
     icon: "/brand/q8tech-logo.png",
   },

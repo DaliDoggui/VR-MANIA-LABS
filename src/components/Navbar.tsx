@@ -27,12 +27,12 @@ export function Navbar() {
 
   const navItems = [
     { href: "/", label: isAr ? "الرئيسية" : "Home" },
-    { href: "/builder", label: isAr ? "استوديو AI" : "AI Studio" },
-    { href: "/#services", label: isAr ? "الخدمات" : "Services" },
     { href: "/#showcase", label: isAr ? "أعمالنا" : "Our Work" },
+    { href: "/#challenges", label: isAr ? "التحديات" : "Challenges" },
+    { href: "/#visions", label: isAr ? "الرؤى" : "3 Visions" },
+    { href: "/lab", label: isAr ? "المختبر" : "Lab" },
+    { href: "/builder", label: isAr ? "استوديو التصور" : "Concept Studio" },
     { href: "/experience", label: isAr ? "التجربة" : "Live Demo" },
-    { href: "/tools", label: isAr ? "فحص و ROI" : "Audit & ROI" },
-    { href: "/#contact", label: isAr ? "تواصل" : "Contact" },
   ];
 
   const isActive = (href: string) => {

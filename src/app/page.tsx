@@ -1,97 +1,78 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   ArrowUpRight,
-  CheckCircle2,
+  Compass,
+  DoorOpen,
   Mail,
   MessageCircle,
-  Sparkles,
 } from "lucide-react";
 import { ObsidianCore3D } from "@/components/ObsidianCore3D";
 import { PortfolioNavigator } from "@/components/PortfolioNavigator";
+import { ChallengeRoom } from "@/components/ChallengeRoom";
+import { DesignVisionsWing } from "@/components/DesignVisionsWing";
+import { BusinessXRay } from "@/components/BusinessXRay";
+import { PeopleBehindProduct } from "@/components/PeopleBehindProduct";
 import { usePlatform } from "@/lib/platform-store";
+import type { CreativeDirectionId } from "@/lib/room-store";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SERVICE_PILLARS = [
+const CAPABILITIES = [
   {
     index: "01/",
-    titleEn: "SOFTWARE & DIGITAL PRODUCTS",
-    titleAr: "البرمجيات والمنتجات الرقمية",
-    descEn:
-      "Custom web platforms, SaaS architectures, mobile apps, and commercial POS ecosystems engineered for speed.",
-    descAr:
-      "منصات ويب مخصصة، أنظمة SaaS، تطبيقات موبايل، وأنظمة POS تجارية فائقة السرعة.",
-    metaEn: "NEXT.JS · REACT · POS · CLOUD",
-    metaAr: "أنظمة سحابية · تطبيقات · POS",
+    title: { en: "SOFTWARE & DIGITAL PRODUCTS", ar: "البرمجيات والمنتجات الرقمية" },
+    summary: {
+      en: "Bespoke web platforms, commerce ecosystems, mobile applications, and touchscreen POS engineered for real operational scale.",
+      ar: "منصات ويب متكاملة، متاجر إلكترونية، تطبيقات موبايل، وأنظمة كاشير POS مصممة للتشغيل الفعلي والتوسع.",
+    },
+    tags: ["Next.js", "iOS / Android", "Cloud POS", "KNET"],
   },
   {
     index: "02/",
-    titleEn: "AI & AUTOMATION",
-    titleAr: "الذكاء الاصطناعي والأتمتة",
-    descEn:
-      "Bespoke LLM workflows, intelligent business assistants, CRM pipelines, and automated operational tools.",
-    descAr:
-      "أنظمة ذكاء اصطناعي مخصصة، مساعدات أعمال ذكية، وأتمتة متكاملة للعمليات.",
-    metaEn: "CUSTOM LLMS · AGENTS · WORKFLOWS",
-    metaAr: "نماذج ذكية · أتمتة · CRM",
+    title: { en: "INTELLIGENT WORKFLOWS & AUTOMATION", ar: "الأتمتة والأنظمة التشغيلية الذكية" },
+    summary: {
+      en: "Connected order pipelines, real-time inventory deduction, automated billing, and executive mobile dashboards.",
+      ar: "ربط لحظي بين الطلبات والمخزون والفوترة الآلية ولوحات متابعة فورية للمالك من الهاتف.",
+    },
+    tags: ["Workflows", "ERP Sync", "Live Telemetry", "CRM"],
   },
   {
     index: "03/",
-    titleEn: "GAMES & INTERACTIVE",
-    titleAr: "الألعاب والتجارب التفاعلية",
-    descEn:
-      "Real-time 3D web spaces, VR entertainment attractions, interactive showrooms, and spatial product twins.",
-    descAr:
-      "عوالم ثلاثية الأبعاد، تجارب واقع افتراضي، ومعارض تفاعلية متطورة.",
-    metaEn: "WEBGL · THREE.JS · VR ARENAS",
-    metaAr: "واقع افتراضي · 3D · معارض تفاعلية",
+    title: { en: "SPATIAL & INTERACTIVE EXPERIENCES", ar: "التجارب التفاعلية والعوالم ثلاثية الأبعاد" },
+    summary: {
+      en: "Real-time WebGL product showcases, interactive 3D showrooms, and brand worlds built for instant 60 FPS response.",
+      ar: "معارض منتجات ثلاثية الأبعاد وتجارب ويب تفاعلية فائقة السلاسة ترفع قيمة العلامة التجارية.",
+    },
+    tags: ["Three.js", "WebGL", "GSAP", "60 FPS"],
   },
   {
     index: "04/",
-    titleEn: "BRAND & EXPERIENCE",
-    titleAr: "الهوية البصرية وتجربة المستخدم",
-    descEn:
-      "Human-crafted art direction, Swiss-grade design systems, bilingual AR/EN interfaces, and conversion UX.",
-    descAr:
-      "هوية بصرية مبتكرة، أنظمة تصميم احترافية، وتجارب عربية وإنجليزية عالية التحويل.",
-    metaEn: "DESIGN SYSTEMS · AR/EN · UX",
-    metaAr: "أنظمة تصميم · تجربة مستخدم",
+    title: { en: "BRAND DIRECTION & EXPERIENCE DESIGN", ar: "الإخراج الفني وتجربة المستخدم" },
+    summary: {
+      en: "Bespoke design systems, bilingual Arabic/English typographic craft, and high-conversion customer journeys.",
+      ar: "أنظمة تصميم مخصصة، تايبوغرافي عربي وإنجليزي راقٍ، ورحلات عملاء مصممة للثقة والتحويل.",
+    },
+    tags: ["Art Direction", "Design Systems", "RTL / LTR", "UX"],
   },
-];
+] as const;
 
-const QUICK_IDEAS = [
-  {
-    en: "Specialty Café POS & Digital Menu",
-    ar: "نظام كاشير POS ومنيو لكافيه",
-    prompt:
-      "Build a luxury specialty coffee roastery POS and digital menu in Kuwait with KWD pricing",
-  },
-  {
-    en: "Luxury Real Estate Platform",
-    ar: "منصة عقارات فاخرة",
-    prompt:
-      "Build a luxury real estate brokerage website in Kuwait & Dubai with interactive map and property catalog",
-  },
-  {
-    en: "SaaS Revenue & Operations App",
-    ar: "منصة SaaS لإدارة العمليات",
-    prompt:
-      "Build a clean B2B SaaS analytics and operations platform with KPIs, charts, and workflow management",
-  },
-  {
-    en: "Exotic Car 3D Showroom",
-    ar: "معرض سيارات 3D تفاعلي",
-    prompt:
-      "Build a luxury automotive showroom website with 3D Porsche 911 GT3 RS inspection and booking flow",
-  },
+const STUDIO_DIRECTIONS: {
+  id: CreativeDirectionId;
+  en: string;
+  ar: string;
+}[] = [
+  { id: "premium-sophisticated", en: "Premium & Sophisticated", ar: "فاخر وراقٍ" },
+  { id: "modern-minimal", en: "Modern & Minimal", ar: "عصري وبسيط" },
+  { id: "bold-unconventional", en: "Bold & Unconventional", ar: "جريء ومختلف" },
+  { id: "immersive-cinematic", en: "Immersive & Cinematic", ar: "سينمائي وتفاعلي" },
 ];
 
 export default function HomePage() {
@@ -100,17 +81,17 @@ export default function HomePage() {
   const isAr = locale === "ar";
 
   const pageRef = useRef<HTMLDivElement | null>(null);
-  const [activeCardIdx, setActiveCardIdx] = useState(0);
   const [openAccordionIdx, setOpenAccordionIdx] = useState(0);
-  const [heroPrompt, setHeroPrompt] = useState("");
+  const [visionPrompt, setVisionPrompt] = useState("");
+  const [visionDirection, setVisionDirection] =
+    useState<CreativeDirectionId>("premium-sophisticated");
 
-  // GSAP + ScrollTrigger Motion Choreography (strictly respecting prefers-reduced-motion)
+  // GSAP + ScrollTrigger Motion Choreography (respecting prefers-reduced-motion)
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced || !pageRef.current) return;
 
     const ctx = gsap.context(() => {
-      // 1. Staggered Hero Entrance (y: 26, opacity: 0, duration: 0.85, stagger: 0.09, power3.out)
       gsap.from(".obs-hero-stagger", {
         y: 26,
         opacity: 0,
@@ -120,7 +101,6 @@ export default function HomePage() {
         clearProps: "transform,opacity",
       });
 
-      // 2. Scroll-triggered Section Reveals (y: 32, opacity: 0, duration: 0.8, power2.out, start: "top 86%", once: true)
       gsap.utils.toArray<HTMLElement>(".obs-scroll-reveal").forEach((section) => {
         gsap.from(section, {
           y: 32,
@@ -139,7 +119,7 @@ export default function HomePage() {
     }, pageRef);
 
     const refresh = () => ScrollTrigger.refresh();
-    const t1 = window.setTimeout(refresh, 400);
+    const t1 = window.setTimeout(refresh, 450);
     const t2 = window.setTimeout(refresh, 1200);
     window.addEventListener("load", refresh);
 
@@ -151,34 +131,25 @@ export default function HomePage() {
     };
   }, []);
 
-  const handleLaunchConcept = (customPrompt?: string) => {
-    const q = (customPrompt ?? heroPrompt).trim();
-    if (!q) {
-      router.push("/builder");
-      return;
-    }
-    router.push(`/builder?prompt=${encodeURIComponent(q)}`);
+  const handleExploreVision = () => {
+    const q = visionPrompt.trim();
+    const params = new URLSearchParams();
+    params.set("direction", visionDirection);
+    if (q) params.set("prompt", q);
+    router.push(`/builder?${params.toString()}`);
   };
 
   return (
     <div ref={pageRef} className="relative overflow-x-clip">
       {/* ===================================================================== */}
-      {/* 1. HERO SECTION — 2-COLUMN SPLIT (LEFT 3D SCULPTURE / RIGHT COPY)     */}
+      {/* 01. FIRST 5 SECONDS — FULL-SCREEN CINEMATIC 3D HERO                   */}
       {/* ===================================================================== */}
       <section className="relative min-h-[calc(100vh-72px)] flex items-center py-12 sm:py-16 lg:py-20 overflow-hidden">
-        {/* Ambient Background Video / Atmospheric Grade Layer (35% opacity, mix-blend-screen, vermilion-amber vignette) */}
+        {/* Ambient Atmospheric Grade Layer */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         >
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-hidden="true"
-            className="obs-ambient-video-grade absolute inset-0 h-full w-full object-cover opacity-35"
-          />
           <div
             className="absolute inset-0 opacity-45"
             style={{
@@ -211,60 +182,62 @@ export default function HomePage() {
               <ObsidianCore3D />
             </div>
 
-            {/* RIGHT COLUMN: Eyebrow Pill, 2-Line Uppercase Michroma Headline, Subtitle & Pill CTAs */}
+            {/* RIGHT COLUMN: Pure Brand Authority — Zero Clutter, Zero Buzzwords */}
             <div className="lg:col-span-6 space-y-6 order-1 lg:order-2">
               <div className="obs-hero-stagger">
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#FF9500]/40 bg-[#FF4D00]/10 px-4 py-1.5 font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#F0BC88]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#FF9500]" />
                   {isAr
-                    ? "استوديو تكنولوجيا وإبداع مستقل · الكويت"
-                    : "INDEPENDENT TECHNOLOGY & CREATIVE STUDIO · KUWAIT"}
+                    ? "بيت التجارب الرقمية والهندسة · الكويت"
+                    : "THE DIGITAL EXPERIENCE HOUSE · KUWAIT"}
                 </span>
               </div>
 
-              <h1 className="obs-hero-stagger font-display text-3xl sm:text-5xl lg:text-[3.35rem] leading-[1.15] tracking-[0.03em] uppercase text-white">
-                <span className="block">{isAr ? "نصنع" : "WE MAKE"}</span>
+              <h1 className="obs-hero-stagger font-display text-3xl sm:text-5xl lg:text-[3.2rem] leading-[1.15] tracking-[0.03em] uppercase text-white">
+                <span className="block">
+                  {isAr ? "لا نبني ما هو" : "ORDINARY IS NOT"}
+                </span>
                 <span className="obs-gradient-text block mt-1">
-                  {isAr ? "الرقمنة بإتقان." : "DIGITAL WORK."}
+                  {isAr ? "تقليدي أو عادي." : "WHAT WE BUILD."}
                 </span>
               </h1>
 
-              <p className="obs-hero-stagger max-w-xl text-sm sm:text-base leading-relaxed text-white/72">
+              <p className="obs-hero-stagger max-w-xl text-sm sm:text-base leading-relaxed text-white/74">
                 {isAr
-                  ? "من الفكرة إلى الأثر الفعلي — نبني حلولاً ذكية، نصمم تجارب استثنائية، ونقود الابتكار الرقمي بأيدي مهندسينا في الكويت."
-                  : "From ideas to impact — we build smart solutions, create immersive experiences, and power innovation."}
+                  ? "منتجات رقمية مصممة ومهندَسة لتجعل أعمالك استثنائية — نجمع بين الإخراج الفني، الذكاء التجاري، والهندسة البرمجية المتقنة."
+                  : "Digital products designed to make businesses extraordinary — uniting creative direction, commercial precision, and systems engineering."}
               </p>
 
               <div className="obs-hero-stagger flex flex-wrap items-center gap-3.5 pt-2">
-                <Link
-                  href="/builder"
-                  className="obs-btn-primary gap-2.5 px-7 py-3.5 text-sm"
-                >
-                  <span>{isAr ? "ابدأ مشروعك" : "Start a project"}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-
                 <a
                   href="#showcase"
+                  className="obs-btn-primary gap-2.5 px-7 py-3.5 text-sm"
+                >
+                  <span>{isAr ? "استكشف أعمالنا" : "Explore Our Work"}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+
+                <Link
+                  href="/builder"
                   className="obs-btn-secondary gap-2 px-6 py-3.5 text-sm"
                 >
-                  <span>{isAr ? "استكشف أعمالنا المختارة" : "Explore selected work"}</span>
+                  <span>{isAr ? "ابدأ مشروعك" : "Start a Project"}</span>
                   <ArrowUpRight className="h-4 w-4 text-[#FF9500]" />
-                </a>
+                </Link>
               </div>
 
-              {/* Technical Slash-Indexed Meta Strip */}
+              {/* Technical Slash-Indexed Discipline Strip */}
               <div className="obs-hero-stagger pt-4 border-t border-white/10 grid grid-cols-3 gap-4">
                 {[
-                  { idx: "01/", label: isAr ? "أنظمة ومنصات" : "IDEAS INTO SYSTEMS" },
-                  { idx: "02/", label: isAr ? "تصميم وتجربة" : "DESIGN INTO EXPERIENCE" },
-                  { idx: "03/", label: isAr ? "تكنولوجيا هادفة" : "TECH WITH PURPOSE" },
+                  { idx: "01/", label: isAr ? "إبهار وإخراج" : "CREATIVE DIRECTION" },
+                  { idx: "02/", label: isAr ? "هندسة متكاملة" : "SYSTEMS ENGINEERING" },
+                  { idx: "03/", label: isAr ? "أثر تجاري حقيقي" : "COMMERCIAL IMPACT" },
                 ].map((m) => (
-                  <div key={m.idx} className="space-y-1">
+                  <div key={m.idx}>
                     <div className="font-mono-tech text-[11px] font-semibold tracking-[0.18em] text-[#FF9500]">
                       {m.idx}
                     </div>
-                    <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-white/55 leading-snug">
+                    <div className="font-mono-tech text-[10px] tracking-[0.14em] text-white/62 mt-0.5">
                       {m.label}
                     </div>
                   </div>
@@ -279,231 +252,36 @@ export default function HomePage() {
       <div className="obs-horizon-divider" aria-hidden="true" />
 
       {/* ===================================================================== */}
-      {/* 2. SERVICES — 3-COL INTERACTIVE CARDS + 2-COL ACCORDION & STUDIO CARD */}
+      {/* 02. PROVE IT — DON'T TAKE OUR WORD FOR IT. EXPERIENCE OUR WORK.       */}
       {/* ===================================================================== */}
-      <section
-        id="services"
-        className="obs-scroll-reveal mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-20 sm:py-28 space-y-16"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-7 space-y-3">
+      <section id="showcase" className="obs-scroll-reveal py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-2.5 max-w-2xl">
             <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
-              01/ {isAr ? "قدراتنا الهندسية · Q8 TECH LABS" : "WHAT WE ENGINEER · Q8 TECH LABS"}
+              01/ {isAr ? "أثبت لي · أنظمة حقيقية تعمل في السوق" : "PROVE IT · LIVE SHIPPED PLATFORMS"}
             </div>
-            <h2 className="font-display text-2xl sm:text-4xl leading-[1.22] uppercase text-white">
-              {isAr ? "هندسة بشرية متقنة — " : "HUMAN-CRAFTED ENGINEERING — "}
-              <span className="obs-gradient-text">
-                {isAr ? "نصنع الذكاء الاصطناعي." : "WE BUILD AI SYSTEMS."}
-              </span>
+            <h2 className="font-display text-2xl sm:text-4xl uppercase leading-tight text-white">
+              {isAr
+                ? "لا تكتفِ بكلامنا — جرّب أعمالنا بنفسك."
+                : "DON'T TAKE OUR WORD FOR IT. EXPERIENCE OUR WORK."}
             </h2>
           </div>
-          <p className="lg:col-span-5 text-sm sm:text-base leading-relaxed text-white/72">
-            {isAr
-              ? "كل منصة، تطبيق، أو نظام POS يخرج من أيدي مهندسي Q8 Tech Labs في الكويت مصمم خصيصاً لسرعة الأداء، الهوية الحقيقية، والنمو التجاري."
-              : "Every platform, mobile app, and commercial POS built inside Q8 Tech Labs is hand-architected in Kuwait for zero-lag performance, unmistakable brand authority, and real business ROI."}
-          </p>
-        </div>
-
-        {/* 3-Column Interactive Glass-to-Terracotta Card Grid (Primary 3 Core Pillars) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {SERVICE_PILLARS.slice(0, 3).map((pillar, idx) => {
-            const isActive = activeCardIdx === idx;
-            return (
-              <div
-                key={pillar.index}
-                onMouseEnter={() => setActiveCardIdx(idx)}
-                onClick={() => setActiveCardIdx(idx)}
-                className={`rounded-3xl p-7 flex flex-col justify-between gap-7 cursor-pointer obs-card-interactive ${
-                  isActive ? "obs-card-active" : "obs-glass-card"
-                }`}
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`font-mono-tech text-[11px] font-semibold tracking-[0.2em] ${
-                        isActive ? "text-[#F0BC88]" : "text-[#FF9500]"
-                      }`}
-                    >
-                      {pillar.index}
-                    </span>
-                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-white/60">
-                      {isAr ? pillar.metaAr : pillar.metaEn}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-base uppercase leading-snug text-white">
-                    {isAr ? pillar.titleAr : pillar.titleEn}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-white/75">
-                    {isAr ? pillar.descAr : pillar.descEn}
-                  </p>
-                </div>
-
-                <Link
-                  href="/builder"
-                  className="inline-flex items-center justify-between border-t border-white/15 pt-4 font-mono-tech text-[11px] uppercase tracking-[0.16em] text-white hover:text-[#F0BC88] transition"
-                >
-                  <span>{isAr ? "تصوّر مشروعك" : "PREVIEW CONCEPT"}</span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#060504]">
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </Link>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* 2-Column Expandable Accordion (Burnt-Terracotta Active Row) + Glowing Glass Feature Card (AI Visual Concept Launcher) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left: Expandable Accordion across all 4 Q8 Tech Pillars */}
-          <div className="lg:col-span-6 space-y-3">
-            {SERVICE_PILLARS.map((item, idx) => {
-              const open = openAccordionIdx === idx;
-              return (
-                <button
-                  key={item.index}
-                  type="button"
-                  onClick={() => setOpenAccordionIdx(idx)}
-                  className={`w-full text-start rounded-3xl p-5 sm:p-6 transition-all cursor-pointer ${
-                    open ? "obs-card-active" : "obs-glass-card hover:border-[#FF9500]/45"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span
-                        className={`font-mono-tech text-[11px] font-semibold tracking-[0.18em] ${
-                          open ? "text-[#F0BC88]" : "text-[#FF9500]"
-                        }`}
-                      >
-                        {item.index}
-                      </span>
-                      <span className="font-display text-xs sm:text-sm uppercase text-white truncate">
-                        {isAr ? item.titleAr : item.titleEn}
-                      </span>
-                    </div>
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition ${
-                        open
-                          ? "bg-white text-[#060504] rotate-45"
-                          : "border border-white/20 bg-white/5 text-white"
-                      }`}
-                    >
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
-                  </div>
-                  {open && (
-                    <div className="mt-3.5 pt-3.5 border-t border-white/20 space-y-2">
-                      <p className="text-sm leading-relaxed text-white/90">
-                        {isAr ? item.descAr : item.descEn}
-                      </p>
-                      <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#F0BC88]">
-                        {isAr ? item.metaAr : item.metaEn}
-                      </div>
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Right: Glowing Glass Q8 Tech Visual Concept Studio Card */}
-          <div className="lg:col-span-6 obs-glass-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.18em] text-[#FF9500]">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {isAr
-                    ? "استوديو التصور البصري · Q8 TECH"
-                    : "Q8 TECH VISUAL CONCEPT STUDIO"}
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#F0BC88]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#FF9500]" />
-                  {isAr ? "لقطات + فيديو عرض آلي" : "SNAPSHOTS + REEL"}
-                </span>
-              </div>
-
-              <h3 className="font-display text-xl sm:text-2xl uppercase leading-snug text-white">
-                {isAr
-                  ? "شاهد صورة تقريبية لمشروعك على الكمبيوتر والآيباد والموبايل"
-                  : "PREVIEW YOUR CONCEPT ACROSS PC, IPAD & PHONE"}
-              </h3>
-
-              <p className="text-sm text-white/72 leading-relaxed">
-                {isAr
-                  ? "اكتب فكرة مشروعك وسنولّد لك معاينة بصرية تقريبية (لقطات ثابتة وتسجيل عرض آلي) بأبعاد الكمبيوتر والآيباد والموبايل."
-                  : "Describe your product idea and generate locked visual snapshots plus an automated screen-record reel across PC, iPad, and Phone dimensions."}
-              </p>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleLaunchConcept();
-              }}
-              className="space-y-4"
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              href="/experience"
+              className="obs-btn-primary gap-2 px-5 py-2.5 text-xs"
             >
-              <input
-                type="text"
-                value={heroPrompt}
-                onChange={(e) => setHeroPrompt(e.target.value)}
-                placeholder={
-                  isAr
-                    ? "اوصف مشروعك هنا... (مثال: متجر إلكتروني فاخر أو نظام كاشير كافيه في الكويت)"
-                    : "Describe what you want to build... (e.g., Luxury clinic booking platform in Kuwait, Café POS)"
-                }
-                className="w-full rounded-2xl border border-[#FF9500]/25 bg-[#060504]/80 px-4 py-3.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#FF9500]"
-              />
-
-              <div className="flex flex-wrap gap-2">
-                {QUICK_IDEAS.map((idea) => (
-                  <button
-                    key={idea.en}
-                    type="button"
-                    onClick={() => handleLaunchConcept(idea.prompt)}
-                    className="rounded-full border border-white/15 bg-[#0A0701]/80 px-3 py-1.5 text-[11px] text-white/75 hover:border-[#FF9500] hover:bg-[#FF4D00]/15 hover:text-white transition cursor-pointer"
-                  >
-                    {isAr ? idea.ar : idea.en}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="submit"
-                className="obs-btn-primary w-full gap-2.5 px-6 py-3.5 text-sm cursor-pointer"
-              >
-                <span>{isAr ? "توليد المعاينة البصرية" : "Generate Visual Preview"}</span>
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </form>
+              <span>{isAr ? "جرّب الساندبوكس المترابط" : "Try Connected Live Systems"}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              href="/lab"
+              className="obs-btn-secondary gap-2 px-5 py-2.5 text-xs"
+            >
+              <Compass className="h-3.5 w-3.5 text-[#FF9500]" />
+              <span>{isAr ? "مختبر الابتكار" : "Innovation Lab"}</span>
+            </Link>
           </div>
-        </div>
-      </section>
-
-      {/* HORIZON GLOW DIVIDER */}
-      <div className="obs-horizon-divider" aria-hidden="true" />
-
-      {/* ===================================================================== */}
-      {/* 3. SELECTED WORK SHOWCASE (Existing Live Portfolio Unchanged!)        */}
-      {/* ===================================================================== */}
-      <section
-        id="showcase"
-        className="obs-scroll-reveal py-20 sm:py-24"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-2">
-            <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
-              02/ {isAr ? "مشاريع حقيقية من تنفيذ فريقنا" : "SELECTED WORK · ENGINEERED IN KUWAIT"}
-            </div>
-            <h2 className="font-display text-2xl sm:text-4xl uppercase text-white">
-              {isAr ? "أنظمة ومنصات تعمل فعلياً في السوق" : "REAL SYSTEMS LIVE IN PRODUCTION"}
-            </h2>
-          </div>
-          <Link
-            href="/experience"
-            className="obs-btn-secondary gap-2 px-5 py-2.5 text-xs"
-          >
-            <span>{isAr ? "جرّب مركز التجربة المترابطة" : "Try Connected Live Sandbox"}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#FF9500]" />
-          </Link>
         </div>
 
         <PortfolioNavigator />
@@ -513,7 +291,217 @@ export default function HomePage() {
       <div className="obs-horizon-divider" aria-hidden="true" />
 
       {/* ===================================================================== */}
-      {/* 4. DIRECT STUDIO CONTACT + 3-ZONE OBSIDIAN FOOTER                     */}
+      {/* 03. THE CHALLENGE ROOM — WHAT WOULD YOU CHANGE ABOUT YOUR BUSINESS?   */}
+      {/* ===================================================================== */}
+      <ChallengeRoom />
+
+      {/* HORIZON GLOW DIVIDER */}
+      <div className="obs-horizon-divider" aria-hidden="true" />
+
+      {/* ===================================================================== */}
+      {/* 04. DESIGN WING — ONE BRIEF, THREE VISIONS                            */}
+      {/* ===================================================================== */}
+      <DesignVisionsWing />
+
+      {/* HORIZON GLOW DIVIDER */}
+      <div className="obs-horizon-divider" aria-hidden="true" />
+
+      {/* ===================================================================== */}
+      {/* 05. BUSINESS X-RAY — 6-LAYER EXPLODED ARCHITECTURE INSPECTOR          */}
+      {/* ===================================================================== */}
+      <BusinessXRay />
+
+      {/* HORIZON GLOW DIVIDER */}
+      <div className="obs-horizon-divider" aria-hidden="true" />
+
+      {/* ===================================================================== */}
+      {/* 06. PRIVATE CONCEPT STUDIO + PRIVATE PROJECT ROOM (AFTER PROOF!)      */}
+      {/* ===================================================================== */}
+      <section
+        id="concept-studio"
+        className="obs-scroll-reveal mx-auto max-w-7xl px-4 sm:px-6 lg:px-10 py-20 sm:py-24"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
+              05/ {isAr ? "استوديو التصور الخاص وغرفة المشروع" : "PRIVATE CONCEPT STUDIO & PROJECT ROOM"}
+            </div>
+            <h2 className="font-display text-2xl sm:text-4xl uppercase leading-tight text-white">
+              {isAr
+                ? "شاهد مشروعك قبل بدء التنفيذ."
+                : "SEE YOUR PROJECT BEFORE PRODUCTION BEGINS."}
+            </h2>
+          </div>
+
+          <Link
+            href="/room/alia-restaurant"
+            className="obs-btn-secondary gap-2 px-5 py-2.5 text-xs shrink-0"
+          >
+            <DoorOpen className="h-3.5 w-3.5 text-[#FF9500]" />
+            <span>{isAr ? "افتح نموذج غرفة مشروع خاصة" : "View Sample Private Project Room"}</span>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* LEFT: Expandable Capabilities Accordion (Active Row in Burnt-Terracotta) */}
+          <div className="lg:col-span-6 space-y-3">
+            {CAPABILITIES.map((cap, idx) => {
+              const isOpen = openAccordionIdx === idx;
+              return (
+                <div
+                  key={cap.index}
+                  className={`rounded-3xl transition-all duration-300 overflow-hidden ${
+                    isOpen ? "obs-card-active" : "obs-glass-card"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenAccordionIdx(idx)}
+                    className="w-full flex items-center justify-between gap-4 px-6 py-5 text-start cursor-pointer"
+                  >
+                    <div className="flex items-center gap-4">
+                      <span
+                        className={`font-mono-tech text-xs tracking-[0.18em] ${
+                          isOpen ? "text-white/90" : "text-[#FF9500]"
+                        }`}
+                      >
+                        {cap.index}
+                      </span>
+                      <span className="font-display text-sm sm:text-base uppercase text-white">
+                        {cap.title[locale]}
+                      </span>
+                    </div>
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-all ${
+                        isOpen
+                          ? "bg-white text-[#8F2804] shadow-md"
+                          : "border border-white/20 bg-white/5 text-white/75"
+                      }`}
+                    >
+                      <ArrowRight
+                        className={`h-4 w-4 transition-transform ${
+                          isOpen ? "rotate-0" : "-rotate-45"
+                        }`}
+                      />
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <div className="px-6 pb-6 pt-1 space-y-4">
+                      <p className="text-sm text-white/90 leading-relaxed">
+                        {cap.summary[locale]}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {cap.tags.map((t) => (
+                          <span
+                            key={t}
+                            className="font-mono-tech rounded-full border border-white/30 bg-black/25 px-3 py-1 text-[10px] uppercase tracking-[0.14em] text-white"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* RIGHT: Exclusive Private Concept Studio Launcher Card */}
+          <div className="lg:col-span-6 obs-glass-card rounded-3xl p-7 sm:p-9 space-y-6 border border-[#FF9500]/30">
+            <div className="space-y-2.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#FF9500]/40 bg-[#FF4D00]/15 px-3.5 py-1 font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#F0BC88]">
+                {isAr ? "ميزة حصرية · استوديو التصور الخاص" : "EXCLUSIVE CONCEPT STUDIO"}
+              </div>
+              <h3 className="font-display text-xl sm:text-2xl uppercase text-white leading-snug">
+                {isAr
+                  ? "كل مشروع استثنائي يبدأ برؤية. أخبرنا برؤيتك."
+                  : "EVERY EXTRAORDINARY PROJECT STARTS WITH A VISION. TELL US ABOUT YOURS."}
+              </h3>
+              <p className="text-sm text-white/70 leading-relaxed">
+                {isAr
+                  ? "اختر التوجه الإبداعي واكتب فكرة مشروعك لمشاهدة تصور بصري أولي بأبعاد الكمبيوتر والآيباد والموبايل — ثم احفظه في غرفة مشروعك الخاصة لمشاركته مع شركائك."
+                  : "Select your creative direction and share your brief to preview an initial concept across PC, iPad, and Phone — then save it straight into your Private Project Room."}
+              </p>
+            </div>
+
+            {/* 4 Creative Directions */}
+            <div className="space-y-2">
+              <div className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#FF9500]">
+                {isAr ? "اختر التوجه الإبداعي" : "CREATIVE DIRECTION"}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {STUDIO_DIRECTIONS.map((dir) => {
+                  const active = visionDirection === dir.id;
+                  return (
+                    <button
+                      key={dir.id}
+                      type="button"
+                      onClick={() => setVisionDirection(dir.id)}
+                      className={`rounded-2xl border px-3.5 py-2.5 text-start text-xs font-semibold transition cursor-pointer ${
+                        active
+                          ? "obs-card-active border-[#FFAF5F]/65 text-white"
+                          : "border-white/12 bg-[#0A0701]/75 text-white/75 hover:border-[#FF9500]/50 hover:text-white"
+                      }`}
+                    >
+                      {isAr ? dir.ar : dir.en}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleExploreVision();
+              }}
+              className="space-y-3.5"
+            >
+              <input
+                type="text"
+                value={visionPrompt}
+                onChange={(e) => setVisionPrompt(e.target.value)}
+                placeholder={
+                  isAr
+                    ? "اوصف مشروعك هنا... (مثال: مطعم فاخر في الصالحية أو منصة حجوزات عيادة)"
+                    : "Tell us about your project... (e.g., Flagship dining concept in Salhiya or boutique clinic portal)"
+                }
+                className="w-full rounded-2xl border border-[#FF9500]/25 bg-[#060504]/85 px-4 py-3.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#FF9500]"
+              />
+
+              <button
+                type="submit"
+                className="obs-btn-primary w-full gap-2.5 px-6 py-3.5 text-sm cursor-pointer"
+              >
+                <span>{isAr ? "استكشف رؤيتي الآن" : "Explore My Vision"}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <p className="text-[11px] text-white/50 text-center">
+                {isAr
+                  ? "من هنا تبدأ الرؤية — وفريقنا في Q8 Tech يأخذها إلى أبعد من ذلك."
+                  : "This is where the imagination begins. Our team takes it further."}
+              </p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* HORIZON GLOW DIVIDER */}
+      <div className="obs-horizon-divider" aria-hidden="true" />
+
+      {/* ===================================================================== */}
+      {/* 07. THE PEOPLE BEHIND THE PRODUCT                                     */}
+      {/* ===================================================================== */}
+      <PeopleBehindProduct />
+
+      {/* HORIZON GLOW DIVIDER */}
+      <div className="obs-horizon-divider" aria-hidden="true" />
+
+      {/* ===================================================================== */}
+      {/* 08. DIRECT STUDIO ACCESS & 3-ZONE OBSIDIAN FOOTER                     */}
       {/* ===================================================================== */}
       <section
         id="contact"
@@ -522,36 +510,36 @@ export default function HomePage() {
         <div className="obs-glass-card rounded-3xl p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="space-y-3 max-w-xl">
             <div className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#FF9500]">
-              03/ {isAr ? "تواصل مباشر مع فريق Q8 TECH LABS" : "DIRECT STUDIO ACCESS · KUWAIT & UAE"}
+              07/ {isAr ? "تواصل مباشر مع فريق Q8 TECH LABS" : "DIRECT STUDIO ACCESS · KUWAIT & UAE"}
             </div>
             <h2 className="font-display text-2xl sm:text-3xl uppercase leading-snug text-white">
               {isAr
-                ? "جاهز لتحويل فكرتك إلى منتج رقمي حقيقي؟"
-                : "READY TO ENGINEER YOUR NEXT FLAGSHIP PRODUCT?"}
+                ? "جاهز لنمسك مشروعك بالكامل من الرؤية حتى الإطلاق؟"
+                : "READY TO BUILD SOMETHING EXTRAORDINARY TOGETHER?"}
             </h2>
             <p className="text-sm text-white/72 leading-relaxed">
               {isAr
-                ? "تحدث مباشرة مع مهندسينا لمناقشة نطاق مشروعك، الجدول الزمني، والتكلفة الدقيقة بالدينار الكويتي أو الدرهم الإماراتي."
-                : "Speak directly with our lead engineers in Kuwait to scope architecture, timeline, and transparent KWD / AED pricing."}
+                ? "تحدث مباشرة مع فريق التصميم والهندسة في الكويت لتحديد نطاق مشروعك، الجدول الزمني، والتكلفة الدقيقة بالدينار الكويتي أو الدرهم الإماراتي."
+                : "Speak directly with our design and engineering leads in Kuwait to scope architecture, timeline, and transparent KWD / AED investment."}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-3">
             <a
-              href="https://wa.me/96500000000?text=Hello%20Q8%20Tech%20Labs%2C%20I%20would%20like%20to%20start%20a%20digital%20project."
+              href="https://wa.me/96500000000?text=Hello%20Q8%20Tech%20Labs%2C%20I%20would%20like%20to%20schedule%20a%20design%20consultation."
               target="_blank"
               rel="noopener noreferrer"
               className="obs-btn-primary gap-2 px-7 py-3.5 text-sm"
             >
               <MessageCircle className="h-4 w-4" />
-              <span>{isAr ? "تواصل عبر واتساب" : "WhatsApp Studio"}</span>
+              <span>{isAr ? "احجز جلسة استشارة عبر واتساب" : "Schedule Consultation"}</span>
             </a>
             <Link
               href="/tools"
               className="obs-btn-secondary gap-2 px-6 py-3.5 text-sm"
             >
               <Mail className="h-4 w-4 text-[#FF9500]" />
-              <span>{isAr ? "حاسبة العائد وفحص الموقع" : "Free Audit & ROI"}</span>
+              <span>{isAr ? "فحص الموقع وحاسبة العائد" : "Site Audit & ROI"}</span>
             </Link>
           </div>
         </div>
@@ -581,15 +569,19 @@ export default function HomePage() {
           {/* Zone 2: Slash-Delimited Navigation Links */}
           <div className="flex flex-wrap items-center justify-start md:justify-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.16em] text-white/65">
             <Link href="/builder" className="hover:text-[#FF9500] transition">
-              AI STUDIO
+              CONCEPT STUDIO
+            </Link>
+            <span className="text-[#FF4D00]">/</span>
+            <Link href="/lab" className="hover:text-[#FF9500] transition">
+              LAB
+            </Link>
+            <span className="text-[#FF4D00]">/</span>
+            <Link href="/room/alia-restaurant" className="hover:text-[#FF9500] transition">
+              PROJECT ROOM
             </Link>
             <span className="text-[#FF4D00]">/</span>
             <Link href="/experience" className="hover:text-[#FF9500] transition">
               LIVE DEMO
-            </Link>
-            <span className="text-[#FF4D00]">/</span>
-            <Link href="/tools" className="hover:text-[#FF9500] transition">
-              AUDIT & ROI
             </Link>
             <span className="text-[#FF4D00]">/</span>
             <Link href="/admin" className="hover:text-[#FF9500] transition">

@@ -490,7 +490,7 @@ export function VisualConceptViewer({
         )}
       </div>
 
-      {/* MANDATORY BOSS NOTE DIRECTLY UNDER RESULT (Approximate Preview · Soura Ta9ribeya · Q8 Tech Dev Team!) */}
+      {/* CLOSING STUDIO STATEMENT & APPROXIMATE PREVIEW NOTE (Zero "AI" buzzwords!) */}
       <div className="border-t border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3 shrink-0">
         <div className="flex items-start gap-2.5 max-w-4xl mx-auto">
           <Info className="w-4 h-4 text-[#FF9500] mt-0.5 shrink-0" />
@@ -498,24 +498,24 @@ export function VisualConceptViewer({
             {isAr ? (
               <>
                 <strong className="text-[var(--fg-primary)]">
-                  صورة تقريبية للمشروع (معاينة أولية):
+                  من هنا تبدأ الرؤية — وفريقنا يأخذها إلى أبعد من ذلك.
                 </strong>{" "}
-                هذه النتيجة هي معاينة تقريبية للنتيجة النهائية تم توليدها بالذكاء الاصطناعي المطوّر من قِبل فريق التطوير في{" "}
-                <strong className="text-[var(--fg-primary)]">Q8 Tech</strong>، ومشروعك النهائي سيكون بنفس هذا المستوى أو أفضل وبأيدي مهندسينا.
+                معاينة بصرية أولية (صورة تقريبية): منتجك النهائي يُدرس ويُصمَّم ويُطوَّر بالكامل على أيدي فريق{" "}
+                <strong className="text-[var(--fg-primary)]">Q8 Tech</strong> ليصل لهذا المستوى أو يتجاوزه.
               </>
             ) : (
               <>
                 <strong className="text-[var(--fg-primary)]">
-                  Approximate Visual Preview (صورة تقريبية):
+                  This is where the imagination begins. Our team takes it further.
                 </strong>{" "}
-                This visual preview is an approximate representation of the final outcome generated with AI built by our development team at{" "}
-                <strong className="text-[var(--fg-primary)]">Q8 Tech</strong>. Your final project will match this result — or exceed it — handcrafted by our engineers.
+                Initial visual concept preview (صورة تقريبية) — your final product is researched, designed, and engineered by our team at{" "}
+                <strong className="text-[var(--fg-primary)]">Q8 Tech</strong> to match this direction or surpass it.
               </>
             )}
           </p>
           <span className="hidden md:inline-flex items-center gap-1 rounded border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono-tech text-[9.5px] text-[var(--fg-muted)] shrink-0">
             <Lock className="w-2.5 h-2.5" />
-            VISUAL ONLY
+            CONCEPT PREVIEW
           </span>
         </div>
       </div>
